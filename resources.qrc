@@ -1,0 +1,24 @@
+<RCC>
+  <qresource prefix="images">
+    <file>images/logo/mainLogo.jpg</file>
+    <file>images/images/PERMAS_graph.ico</file>
+    <file>images/images/PERMAS_intespad.ico</file>
+    <file>images/images/PERMAS_Logo.ico</file>
+  </qresource>
+  <qresource prefix="icon">
+    <file>images/logo/reduce.png</file>
+    <file>images/logo/minimize.png</file>
+    <file>images/logo/reject.png</file>
+    <file>images/logo/mainLogo.jpg</file>
+    <file>images/logo/resize.png</file>
+    <file>images/logo/experiment.png</file>
+    <file>images/logo/overlays.png</file>
+    <file>images/logo/fatigue.png</file>
+    <file>images/logo/shape.png</file>
+    <file>images/logo/menu-bar.png</file>
+    <file>images/logo/topo.png</file>
+    <file>images/logo/menu.png</file>
+    <file>images/logo/casting.png</file>
+    <file>images/logo/reduce.png</file>
+  </qresource>
+</RCC>
