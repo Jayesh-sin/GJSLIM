@@ -11,3 +11,4 @@ from . setting_ui import Settings
 from . resources_rc import *
 from . functions_ui import Functions
 
+

@@ -15,16 +15,17 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
-    QMainWindow, QPushButton, QSizePolicy, QStackedWidget,
-    QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QHeaderView,
+    QLabel, QMainWindow, QPushButton, QSizePolicy,
+    QStackedWidget, QTreeView, QVBoxLayout, QWidget)
 from . resources_rc import *
+
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(800, 600)
+        MainWindow.resize(991, 748)
         MainWindow.setMinimumSize(QSize(800, 600))
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
@@ -93,27 +94,33 @@ class Ui_MainWindow(object):
 "    background-repeat: no-repeat;\n"
 "    border: none;\n"
 "    border-left: 18px solid transparent;\n"
-"    background-color: rgb(100, 104, 110); /* Default button color */\n"
 "    text-align: left;\n"
 "    padding-left: 44px;\n"
 "}\n"
-"\n"
+"/* Top Menu Buttons */\n"
+"#topMenu .QPushButton {\n"
+"    background-position: left center;\n"
+"    background-repeat: no-repeat;\n"
+"    border: none;\n"
+"    border-left: 18px solid transparent;\n"
+"    text-align: left;\n"
+"    padding-left: 44px;\n"
+"}\n"
 "#topMenu .QPushButton:hover {\n"
 "    background-color: rgb(80, 85, 90); /* Hover state color */\n"
 "}\n"
 "\n"
 "#topMenu .QPushButton:pressed {\n"
 "    background-color: rgb(140, 144, 150);\n"
-"    color: rgb(255, 255, 255); /* Text color for pressed state */\n"
+"    color: rgb(255, 255, 255); /* Text color for pressed state"
+                        " */\n"
 "}\n"
-"\n"
 "/* Bottom Menu Buttons */\n"
 "#bottomMenu .QPushButton {\n"
 "    background-position: left center;\n"
 "    background-repeat: no-repeat;\n"
 "    border: none;\n"
-"  "
-                        "  border-left: 20px solid transparent;\n"
+"    border-left: 20px solid transparent;\n"
 "    background-color: rgb(100, 104, 110); /* Default button color */\n"
 "    text-align: left;\n"
 "    padding-left: 44px;\n"
@@ -128,6 +135,37 @@ class Ui_MainWindow(object):
 "    color: rgb(255, 255, 255); /* Text color for pressed state */\n"
 "}\n"
 "\n"
+"/* General Style for Tool Menu Buttons */\n"
+"#toolMenu .QPushButton {\n"
+"    background-position: left center;\n"
+"    background-repeat: no-repeat;\n"
+"    border: none;\n"
+"    border-left: 20px solid transparent;\n"
+"    background-color: rgb(100, 104, 110); /* Default button color */\n"
+"    text-align: left;\n"
+"    padding-left: 44px;\n"
+"}\n"
+"\n"
+"/* Hover State for Butto"
+                        "ns */\n"
+"#toolMenu .QPushButton:hover {\n"
+"background-color: rgb(80, 85, 90); /* Hover state color */\n"
+"}\n"
+"\n"
+"/* Pressed State for Buttons */\n"
+"#toolMenu .QPushButton:pressed {\n"
+"    background-color: rgb(140, 144, 150);\n"
+"    color: rgb(255, 255, 255); /* Text color for pressed state */\n"
+"}\n"
+"\n"
+"/* Active/Selected Button Style */\n"
+"#toolMenu .QPushButton:checked {\n"
+"    background-color: rgb(100, 110, 120); /* Different background for active state */\n"
+"    color: rgb(255, 255, 255); /* White text */\n"
+"    border-left: 4px solid rgb(0, 150, 100); /* Green accent for active state */\n"
+"    font-style: italic; /* Optional italic style for active buttons */\n"
+"}\n"
+"\n"
 "/* Exit Frame Buttons */\n"
 "#exitFrame .QPushButton {\n"
 "    background-position: center;\n"
@@ -138,14 +176,14 @@ class Ui_MainWindow(object):
 "    padding-left: 44px;\n"
 "}\n"
 "\n"
-"#exitFrame .QPushButton:hover {\n"
+"#exitFrame .QPushButton"
+                        ":hover {\n"
 "    background-color: rgb(120, 124, 130); /* Hover state color */\n"
 "}\n"
 "\n"
 "#exitFrame .QPushButton:pressed {\n"
 "    background-color: rgb(80, 85, 90); /* Pressed state color */\n"
-"    color: rgb(255, 255, 255); /* Text color "
-                        "for pressed state */\n"
+"    color: rgb(255, 255, 255); /* Text color for pressed state */\n"
 "}\n"
 "\n"
 "/* Extra Left Box Frame Buttons */\n"
@@ -165,7 +203,8 @@ class Ui_MainWindow(object):
 "\n"
 "#extraleftBox .QPushButton:pressed {\n"
 "    background-color: rgb(110, 114, 120); /* Pressed state color */\n"
-"    color: rgb(255, 255, 255); /* Text color for pressed state */\n"
+"    color"
+                        ": rgb(255, 255, 255); /* Text color for pressed state */\n"
 "}\n"
 "\n"
 "/* -------------------------------------------------------------------------- */\n"
@@ -174,8 +213,7 @@ class Ui_MainWindow(object):
 "\n"
 "/* Left Menu Frame */\n"
 "#leftMenuFrame {\n"
-"    "
-                        "border-top: 3px solid rgb(44, 49, 58);\n"
+"    border-top: 3px solid rgb(44, 49, 58);\n"
 "}\n"
 "\n"
 "/* Top Logo Info */\n"
@@ -183,16 +221,131 @@ class Ui_MainWindow(object):
 "    font: 10pt \"Segoe UI\";\n"
 "    padding: 5px;            /* Add spacing inside the frame */\n"
 "    margin: -2px;            /* Reduce outer space to bring it visually closer */\n"
-"    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.5); /* Simulated shadow effect */\n"
 "    background-color: rgb(100, 104, 110); /* Optional: Add a background color */\n"
 "}\n"
 "\n"
 "/* Title Menu */\n"
 "#titleLabel { padding-left: 10px; }\n"
+"\n"
+"\n"
+"\n"
+"/* -------------------------------------------------------------------------- */\n"
+"/* QTreeView Styling */\n"
+"/* Base QTreeView Styling */\n"
+"QTreeView {\n"
+"    background-color: rgb(110, 114, 120);  /* Matches your app's theme */\n"
+"    border: 1px solid rgb(64, 64, 64);\n"
+"    border-radius: 4px;\n"
+"    padding:"
+                        " 5px;\n"
+"    font-size: 13px;\n"
+"    color: rgb(110, 110, 110);  /* White text for better visibility */\n"
+"}\n"
+"\n"
+"/* Item Styling */\n"
+"QTreeView::item {\n"
+"    padding: 5px;\n"
+"    border-radius: 2px;\n"
+"    margin: 2px 0;\n"
+"    min-height: 25px;\n"
+"}\n"
+"\n"
+"/* Hover State */\n"
+"QTreeView::item:hover {\n"
+"    background-color: rgb(120, 124, 130);\n"
+"    border: 1px solid rgb(80, 80, 80);\n"
+"}\n"
+"\n"
+"/* Selected State */\n"
+"QTreeView::item:selected {\n"
+"    background-color: rgb(80, 85, 90);\n"
+"    color: rgb(255, 255, 255);\n"
+"    border: none;\n"
+"}\n"
+"\n"
+"/* Selected + Hover State */\n"
+"QTreeView::item:selected:hover {\n"
+"    background-color: rgb(90, 95, 100);\n"
+"}\n"
+"\n"
+"/* Branch (Arrow) Styling */\n"
+"QTreeView::branch {\n"
+"    background-color: transparent;\n"
+"    padding-left: 5px;\n"
+"}\n"
+"\n"
+"QTreeView::branch:has-siblings:!adjoins-item {\n"
+"    border-image: url(vline.png) 0;\n"
+"}\n"
+"\n"
+"QTreeView::branch:has-siblings:adjoins-item {\n"
+"    border-image: url"
+                        "(branch-more.png) 0;\n"
+"}\n"
+"\n"
+"QTreeView::branch:!has-children:!has-siblings:adjoins-item {\n"
+"    border-image: url(branch-end.png) 0;\n"
+"}\n"
+"\n"
+"/* Header Styling */\n"
+"QHeaderView::section {\n"
+"    background-color: rgb(100, 104, 110);\n"
+"    color: rgb(255, 255, 255);\n"
+"    padding: 5px;\n"
+"    border: 1px solid rgb(64, 64, 64);\n"
+"    border-radius: 2px;\n"
+"}\n"
+"\n"
+"QHeaderView::section:hover {\n"
+"    background-color: rgb(110, 114, 120);\n"
+"}\n"
+"\n"
+"/* Scrollbar Styling */\n"
+"QTreeView QScrollBar:vertical {\n"
+"    background: rgb(100, 104, 110);\n"
+"    width: 10px;\n"
+"    margin: 0;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical {\n"
+"    background: rgb(80, 85, 90);\n"
+"    border-radius: 5px;\n"
+"    min-height: 20px;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical:hover {\n"
+"    background: rgb(90, 95, 100);\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::add-line:vertical,\n"
+"QTreeView QScrollBar::sub-line:vertical {\n"
+"    height: 0px;\n"
+"}\n"
+"\n"
+"/* Alternate Row C"
+                        "olors */\n"
+"QTreeView::item:alternate {\n"
+"    background-color: rgb(100, 104, 110);\n"
+"}\n"
+"\n"
+"/* Focus Indication */\n"
+"QTreeView:focus {\n"
+"    border: 1px solid rgb(80, 85, 90);\n"
+"}\n"
+"\n"
+"/* Disabled State */\n"
+"QTreeView:disabled {\n"
+"    background-color: rgb(90, 94, 100);\n"
+"    color: rgb(180, 180, 180);\n"
+"}\n"
+"\n"
+"/* -------------------------------------------------------------------------- */\n"
+"\n"
+"\n"
 "")
-        self.horizontalLayout_10 = QHBoxLayout(self.centeralSheet)
-        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
-        self.horizontalLayout_10.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout = QVBoxLayout(self.centeralSheet)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
         self.bgApp = QFrame(self.centeralSheet)
         self.bgApp.setObjectName(u"bgApp")
         self.bgApp.setMinimumSize(QSize(0, 0))
@@ -350,12 +503,49 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_4.addWidget(self.bottomMenu)
 
-        self.frame_5 = QFrame(self.menuFrame)
-        self.frame_5.setObjectName(u"frame_5")
-        self.frame_5.setFrameShape(QFrame.StyledPanel)
-        self.frame_5.setFrameShadow(QFrame.Raised)
+        self.toolMenu = QFrame(self.menuFrame)
+        self.toolMenu.setObjectName(u"toolMenu")
+        self.toolMenu.setFrameShape(QFrame.StyledPanel)
+        self.toolMenu.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_28 = QVBoxLayout(self.toolMenu)
+        self.verticalLayout_28.setObjectName(u"verticalLayout_28")
+        self.verticalLayout_28.setContentsMargins(0, 0, 0, 0)
+        self.frame_8 = QFrame(self.toolMenu)
+        self.frame_8.setObjectName(u"frame_8")
+        self.frame_8.setMinimumSize(QSize(50, 0))
+        self.frame_8.setFrameShape(QFrame.StyledPanel)
+        self.frame_8.setFrameShadow(QFrame.Raised)
 
-        self.verticalLayout_4.addWidget(self.frame_5)
+        self.verticalLayout_28.addWidget(self.frame_8)
+
+        self.frame_9 = QFrame(self.toolMenu)
+        self.frame_9.setObjectName(u"frame_9")
+        self.frame_9.setMinimumSize(QSize(60, 50))
+        self.frame_9.setMaximumSize(QSize(16777215, 50))
+        self.frame_9.setFrameShape(QFrame.StyledPanel)
+        self.frame_9.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_29 = QVBoxLayout(self.frame_9)
+        self.verticalLayout_29.setSpacing(0)
+        self.verticalLayout_29.setObjectName(u"verticalLayout_29")
+        self.verticalLayout_29.setContentsMargins(0, 0, 0, 0)
+        self.toolBtn = QPushButton(self.frame_9)
+        self.toolBtn.setObjectName(u"toolBtn")
+        sizePolicy2 = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed)
+        sizePolicy2.setHorizontalStretch(0)
+        sizePolicy2.setVerticalStretch(0)
+        sizePolicy2.setHeightForWidth(self.toolBtn.sizePolicy().hasHeightForWidth())
+        self.toolBtn.setSizePolicy(sizePolicy2)
+        self.toolBtn.setMinimumSize(QSize(0, 50))
+        self.toolBtn.setMaximumSize(QSize(16777215, 16777215))
+        self.toolBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/tools.png);")
+
+        self.verticalLayout_29.addWidget(self.toolBtn)
+
+
+        self.verticalLayout_28.addWidget(self.frame_9)
+
+
+        self.verticalLayout_4.addWidget(self.toolMenu)
 
 
         self.verticalLayout_2.addWidget(self.menuFrame)
@@ -714,6 +904,78 @@ class Ui_MainWindow(object):
         self.experimentSubMenu = QWidget()
         self.experimentSubMenu.setObjectName(u"experimentSubMenu")
         self.stackedWidget.addWidget(self.experimentSubMenu)
+        self.toolsSubMenu = QWidget()
+        self.toolsSubMenu.setObjectName(u"toolsSubMenu")
+        self.verticalLayout_21 = QVBoxLayout(self.toolsSubMenu)
+        self.verticalLayout_21.setSpacing(0)
+        self.verticalLayout_21.setObjectName(u"verticalLayout_21")
+        self.verticalLayout_21.setContentsMargins(0, 0, 0, 0)
+        self.toolsSubMenuFrame1 = QFrame(self.toolsSubMenu)
+        self.toolsSubMenuFrame1.setObjectName(u"toolsSubMenuFrame1")
+        self.toolsSubMenuFrame1.setMinimumSize(QSize(0, 50))
+        self.toolsSubMenuFrame1.setMaximumSize(QSize(16777215, 50))
+        self.toolsSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
+        self.toolsSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.toolsSubMenuFrame1.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_10 = QHBoxLayout(self.toolsSubMenuFrame1)
+        self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
+        self.label_8 = QLabel(self.toolsSubMenuFrame1)
+        self.label_8.setObjectName(u"label_8")
+
+        self.horizontalLayout_10.addWidget(self.label_8)
+
+
+        self.verticalLayout_21.addWidget(self.toolsSubMenuFrame1)
+
+        self.toolSubMenuFrame2 = QFrame(self.toolsSubMenu)
+        self.toolSubMenuFrame2.setObjectName(u"toolSubMenuFrame2")
+        self.toolSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.toolSubMenuFrame2.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_22 = QVBoxLayout(self.toolSubMenuFrame2)
+        self.verticalLayout_22.setSpacing(0)
+        self.verticalLayout_22.setObjectName(u"verticalLayout_22")
+        self.verticalLayout_22.setContentsMargins(0, 0, 0, 0)
+        self.toolBtnFrame = QFrame(self.toolSubMenuFrame2)
+        self.toolBtnFrame.setObjectName(u"toolBtnFrame")
+        self.toolBtnFrame.setMaximumSize(QSize(16777215, 150))
+        self.toolBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.toolBtnFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_23 = QVBoxLayout(self.toolBtnFrame)
+        self.verticalLayout_23.setSpacing(0)
+        self.verticalLayout_23.setObjectName(u"verticalLayout_23")
+        self.verticalLayout_23.setContentsMargins(0, 0, 0, 0)
+        self.toolBtn1 = QPushButton(self.toolBtnFrame)
+        self.toolBtn1.setObjectName(u"toolBtn1")
+        self.toolBtn1.setMinimumSize(QSize(0, 50))
+
+        self.verticalLayout_23.addWidget(self.toolBtn1)
+
+        self.toolBtn3 = QPushButton(self.toolBtnFrame)
+        self.toolBtn3.setObjectName(u"toolBtn3")
+        self.toolBtn3.setMinimumSize(QSize(0, 50))
+
+        self.verticalLayout_23.addWidget(self.toolBtn3)
+
+        self.toolBtn2 = QPushButton(self.toolBtnFrame)
+        self.toolBtn2.setObjectName(u"toolBtn2")
+        self.toolBtn2.setMinimumSize(QSize(0, 50))
+
+        self.verticalLayout_23.addWidget(self.toolBtn2)
+
+
+        self.verticalLayout_22.addWidget(self.toolBtnFrame)
+
+        self.frame_4 = QFrame(self.toolSubMenuFrame2)
+        self.frame_4.setObjectName(u"frame_4")
+        self.frame_4.setFrameShape(QFrame.StyledPanel)
+        self.frame_4.setFrameShadow(QFrame.Raised)
+
+        self.verticalLayout_22.addWidget(self.frame_4)
+
+
+        self.verticalLayout_21.addWidget(self.toolSubMenuFrame2)
+
+        self.stackedWidget.addWidget(self.toolsSubMenu)
 
         self.verticalLayout_5.addWidget(self.stackedWidget)
 
@@ -832,6 +1094,194 @@ class Ui_MainWindow(object):
         self.furnaceCompPage = QWidget()
         self.furnaceCompPage.setObjectName(u"furnaceCompPage")
         self.stackedWidget_2.addWidget(self.furnaceCompPage)
+        self.loadToolsPage = QWidget()
+        self.loadToolsPage.setObjectName(u"loadToolsPage")
+        self.horizontalLayout_13 = QHBoxLayout(self.loadToolsPage)
+        self.horizontalLayout_13.setSpacing(0)
+        self.horizontalLayout_13.setObjectName(u"horizontalLayout_13")
+        self.horizontalLayout_13.setContentsMargins(0, 0, 0, 0)
+        self.driveTreeFrame = QFrame(self.loadToolsPage)
+        self.driveTreeFrame.setObjectName(u"driveTreeFrame")
+        self.driveTreeFrame.setStyleSheet(u"")
+        self.driveTreeFrame.setFrameShape(QFrame.StyledPanel)
+        self.driveTreeFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_27 = QVBoxLayout(self.driveTreeFrame)
+        self.verticalLayout_27.setSpacing(0)
+        self.verticalLayout_27.setObjectName(u"verticalLayout_27")
+        self.verticalLayout_27.setContentsMargins(0, 0, 0, 0)
+        self.driveTreeView = QTreeView(self.driveTreeFrame)
+        self.driveTreeView.setObjectName(u"driveTreeView")
+        self.driveTreeView.setStyleSheet(u"\n"
+"            QTreeView {\n"
+"                background-color: #f5f5f5;\n"
+"                alternate-background-color: #e8e8e8;\n"
+"                border: 1px solid #ccc;\n"
+"            }\n"
+"            QTreeView::item:hover {\n"
+"                background-color: #d0eaff;\n"
+"                color: #000;\n"
+"            }\n"
+"            QTreeView::item:selected {\n"
+"                background-color: #a0c4ff;\n"
+"                color: #000;\n"
+"}")
+
+        self.verticalLayout_27.addWidget(self.driveTreeView)
+
+
+        self.horizontalLayout_13.addWidget(self.driveTreeFrame)
+
+        self.toolLoadFrame = QFrame(self.loadToolsPage)
+        self.toolLoadFrame.setObjectName(u"toolLoadFrame")
+        self.toolLoadFrame.setMinimumSize(QSize(50, 0))
+        self.toolLoadFrame.setMaximumSize(QSize(50, 16777215))
+        self.toolLoadFrame.setFrameShape(QFrame.StyledPanel)
+        self.toolLoadFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_24 = QVBoxLayout(self.toolLoadFrame)
+        self.verticalLayout_24.setSpacing(0)
+        self.verticalLayout_24.setObjectName(u"verticalLayout_24")
+        self.verticalLayout_24.setContentsMargins(0, 0, 0, 0)
+        self.frame = QFrame(self.toolLoadFrame)
+        self.frame.setObjectName(u"frame")
+        self.frame.setFrameShape(QFrame.StyledPanel)
+        self.frame.setFrameShadow(QFrame.Raised)
+
+        self.verticalLayout_24.addWidget(self.frame)
+
+        self.frame_5 = QFrame(self.toolLoadFrame)
+        self.frame_5.setObjectName(u"frame_5")
+        self.frame_5.setMinimumSize(QSize(0, 0))
+        self.frame_5.setMaximumSize(QSize(16777215, 250))
+        self.frame_5.setStyleSheet(u"/* Frame 5 Buttons */\n"
+"#frame_5 .QPushButton {\n"
+"    background-position: center; /* Center align background or icon */\n"
+"    background-repeat: no-repeat; /* Prevent repeating background */\n"
+"    border: 1px solid rgb(200, 200, 205); /* Lighter border color */\n"
+"    border-radius: 8px; /* Slightly rounded corners */\n"
+"    background-color: rgb(230, 230, 235); /* Light default button color */\n"
+"    text-align: left; /* Align text to the left */\n"
+"    padding-left: 48px; /* Adjust padding for text */\n"
+"    color: rgb(50, 50, 55); /* Darker text for contrast */\n"
+"}\n"
+"\n"
+"/* Hover State for Frame 5 Buttons */\n"
+"#frame_5 .QPushButton:hover {\n"
+"    background-color: rgb(210, 215, 220); /* Slightly darker hover color */\n"
+"    color: rgb(30, 30, 35); /* Slightly darker text on hover */\n"
+"}\n"
+"\n"
+"/* Pressed State for Frame 5 Buttons */\n"
+"#frame_5 .QPushButton:pressed {\n"
+"    background-color: rgb(180, 185, 190); /* Darker pressed state color */\n"
+"    color: rgb(70, 70, 75); /* "
+                        "Dimmer text for pressed state */\n"
+"}\n"
+"\n"
+"/* Active State (Optional, for toggle buttons) */\n"
+"#frame_5 .QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210); /* Light active state color */\n"
+"    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
+"}\n"
+"")
+        self.frame_5.setFrameShape(QFrame.StyledPanel)
+        self.frame_5.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_25 = QVBoxLayout(self.frame_5)
+        self.verticalLayout_25.setSpacing(5)
+        self.verticalLayout_25.setObjectName(u"verticalLayout_25")
+        self.verticalLayout_25.setContentsMargins(5, 5, 5, 5)
+        self.importToolBtn = QPushButton(self.frame_5)
+        self.importToolBtn.setObjectName(u"importToolBtn")
+        self.importToolBtn.setMinimumSize(QSize(0, 40))
+        self.importToolBtn.setMaximumSize(QSize(16777215, 40))
+        self.importToolBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.importToolBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
+
+        self.verticalLayout_25.addWidget(self.importToolBtn)
+
+        self.deleteToolBtn = QPushButton(self.frame_5)
+        self.deleteToolBtn.setObjectName(u"deleteToolBtn")
+        self.deleteToolBtn.setMinimumSize(QSize(0, 40))
+        self.deleteToolBtn.setMaximumSize(QSize(16777215, 40))
+        self.deleteToolBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.deleteToolBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/delete.png);")
+
+        self.verticalLayout_25.addWidget(self.deleteToolBtn)
+
+        self.clearToolBtn = QPushButton(self.frame_5)
+        self.clearToolBtn.setObjectName(u"clearToolBtn")
+        self.clearToolBtn.setMinimumSize(QSize(0, 40))
+        self.clearToolBtn.setMaximumSize(QSize(16777215, 40))
+        self.clearToolBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.clearToolBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/broom.png);")
+
+        self.verticalLayout_25.addWidget(self.clearToolBtn)
+
+        self.saveToolBtn = QPushButton(self.frame_5)
+        self.saveToolBtn.setObjectName(u"saveToolBtn")
+        self.saveToolBtn.setMinimumSize(QSize(0, 40))
+        self.saveToolBtn.setMaximumSize(QSize(1561651, 40))
+        self.saveToolBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.saveToolBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
+
+        self.verticalLayout_25.addWidget(self.saveToolBtn)
+
+        self.infoToolBtn = QPushButton(self.frame_5)
+        self.infoToolBtn.setObjectName(u"infoToolBtn")
+        self.infoToolBtn.setMinimumSize(QSize(0, 40))
+        self.infoToolBtn.setMaximumSize(QSize(50, 40))
+        self.infoToolBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.infoToolBtn.setStyleSheet(u"\n"
+"background-image: url(:/icon/images/logo/questions.png);")
+
+        self.verticalLayout_25.addWidget(self.infoToolBtn)
+
+
+        self.verticalLayout_24.addWidget(self.frame_5)
+
+        self.frame_7 = QFrame(self.toolLoadFrame)
+        self.frame_7.setObjectName(u"frame_7")
+        self.frame_7.setFrameShape(QFrame.StyledPanel)
+        self.frame_7.setFrameShadow(QFrame.Raised)
+
+        self.verticalLayout_24.addWidget(self.frame_7)
+
+
+        self.horizontalLayout_13.addWidget(self.toolLoadFrame)
+
+        self.loadTreeFrame = QFrame(self.loadToolsPage)
+        self.loadTreeFrame.setObjectName(u"loadTreeFrame")
+        self.loadTreeFrame.setStyleSheet(u"")
+        self.loadTreeFrame.setFrameShape(QFrame.StyledPanel)
+        self.loadTreeFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_26 = QVBoxLayout(self.loadTreeFrame)
+        self.verticalLayout_26.setSpacing(0)
+        self.verticalLayout_26.setObjectName(u"verticalLayout_26")
+        self.verticalLayout_26.setContentsMargins(0, 0, 0, 0)
+        self.loadTreeView = QTreeView(self.loadTreeFrame)
+        self.loadTreeView.setObjectName(u"loadTreeView")
+        self.loadTreeView.viewport().setProperty(u"cursor", QCursor(Qt.CursorShape.ArrowCursor))
+        self.loadTreeView.setStyleSheet(u"\n"
+"            QTreeView {\n"
+"                background-color: #f5f5f5;\n"
+"                alternate-background-color: #e8e8e8;\n"
+"                border: 1px solid #ccc;\n"
+"            }\n"
+"            QTreeView::item:hover {\n"
+"                background-color: #d0eaff;\n"
+"                color: #000;\n"
+"            }\n"
+"            QTreeView::item:selected {\n"
+"                background-color: #a0c4ff;\n"
+"                color: #000;\n"
+"            }\n"
+"")
+
+        self.verticalLayout_26.addWidget(self.loadTreeView)
+
+
+        self.horizontalLayout_13.addWidget(self.loadTreeFrame)
+
+        self.stackedWidget_2.addWidget(self.loadToolsPage)
 
         self.verticalLayout_20.addWidget(self.stackedWidget_2)
 
@@ -873,14 +1323,14 @@ class Ui_MainWindow(object):
         self.horizontalLayout.addWidget(self.contentBox)
 
 
-        self.horizontalLayout_10.addWidget(self.bgApp)
+        self.verticalLayout.addWidget(self.bgApp)
 
         MainWindow.setCentralWidget(self.centeralSheet)
 
         self.retranslateUi(MainWindow)
 
-        self.stackedWidget.setCurrentIndex(1)
-        self.stackedWidget_2.setCurrentIndex(0)
+        self.stackedWidget.setCurrentIndex(6)
+        self.stackedWidget_2.setCurrentIndex(3)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -898,6 +1348,7 @@ class Ui_MainWindow(object):
         self.fatigueBtn.setText(QCoreApplication.translate("MainWindow", u"Fatigue Analysis", None))
         self.overlaysBtn.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlays", None))
         self.experimentBtn.setText(QCoreApplication.translate("MainWindow", u"Experiment Validation", None))
+        self.toolBtn.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
         self.label_4.setText(QCoreApplication.translate("MainWindow", u" Casting Operation", None))
         self.castBtn1.setText(QCoreApplication.translate("MainWindow", u"Coating Comparison", None))
         self.castBtn2.setText(QCoreApplication.translate("MainWindow", u"Furnace Comparison", None))
@@ -917,11 +1368,20 @@ class Ui_MainWindow(object):
         self.fatBtn1.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 1", None))
         self.fatBtn2.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 2", None))
         self.fatBtn3.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 3", None))
+        self.label_8.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
+        self.toolBtn1.setText(QCoreApplication.translate("MainWindow", u"Load", None))
+        self.toolBtn3.setText(QCoreApplication.translate("MainWindow", u"Save", None))
+        self.toolBtn2.setText(QCoreApplication.translate("MainWindow", u"Export", None))
         self.titelLabel.setText("")
         self.minimBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.maximBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
+        self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.clearToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.saveToolBtn.setText(QCoreApplication.translate("MainWindow", u"Load", None))
+        self.infoToolBtn.setText(QCoreApplication.translate("MainWindow", u"Delete", None))
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"v1.0.0", None))
     # retranslateUi
 

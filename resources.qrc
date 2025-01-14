@@ -6,6 +6,12 @@
     <file>images/images/PERMAS_Logo.ico</file>
   </qresource>
   <qresource prefix="icon">
+    <file>images/logo/questions.png</file>
+    <file>images/logo/broom.png</file>
+    <file>images/logo/delete.png</file>
+    <file>images/logo/diskette.png</file>
+    <file>images/logo/delete.png</file>
+    <file>images/logo/load.png</file>
     <file>images/logo/reduce.png</file>
     <file>images/logo/minimize.png</file>
     <file>images/logo/reject.png</file>
@@ -20,5 +26,6 @@
     <file>images/logo/menu.png</file>
     <file>images/logo/casting.png</file>
     <file>images/logo/reduce.png</file>
+    <file>images/logo/tools.png</file>
   </qresource>
 </RCC>

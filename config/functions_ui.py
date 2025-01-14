@@ -2,7 +2,7 @@ from main import *  # Import the main file
 
 GLOBAL_STATE = False
 
-class Functions(MainWindow):
+class Functions(Ui_MainWindow):
 
     def uiDefinations(self):   
         
@@ -80,13 +80,16 @@ class Functions(MainWindow):
         if status:
             self.showNormal()
             GLOBAL_STATE = False
-            self.maximBtn.setToolTip("Maximize")  # Update tooltip
+            
             self.maximBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/resize.png);")
         else:
             self.showMaximized()
             GLOBAL_STATE = True
-            self.maximBtn.setToolTip("Restore")  # Update tooltip
+            
             self.maximBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/reduce.png);")
+            
+ 
+        
     def uiButtons(self):
         # Menu Button
         
@@ -95,6 +98,18 @@ class Functions(MainWindow):
         self.topoBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.topoSubMenu, self.topoBtn))
         self.shapeBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.shapeSubMenu, self.shapeBtn))
         self.fatigueBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.fatigueSubMenu, self.fatigueBtn))
+        self.toolBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.toolsSubMenu, self.toolBtn))
+        
+    def subMenuButtons(self):
+        # SUBMENU BUTTONS
+        self.toolBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.loadToolsPage))
+
+    def subBtnClidked(self, page):
+        # Navigate to the selected page
+        if page in [self.stackedWidget_2.widget(i) for i in range(self.stackedWidget_2.count())]:
+            self.stackedWidget_2.setCurrentWidget(page)
+        else:
+            print("Error: Page not found in stacked widget.")
         
     def toggleSubMenu(self, Size, Page, btn):
         width = self.extraleftBox.width()

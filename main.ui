@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>991</width>
+    <height>748</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -92,11 +92,18 @@ QWidget {
     background-repeat: no-repeat;
     border: none;
     border-left: 18px solid transparent;
-    background-color: rgb(100, 104, 110); /* Default button color */
     text-align: left;
     padding-left: 44px;
 }
-
+/* Top Menu Buttons */
+#topMenu .QPushButton {
+    background-position: left center;
+    background-repeat: no-repeat;
+    border: none;
+    border-left: 18px solid transparent;
+    text-align: left;
+    padding-left: 44px;
+}
 #topMenu .QPushButton:hover {
     background-color: rgb(80, 85, 90); /* Hover state color */
 }
@@ -105,7 +112,6 @@ QWidget {
     background-color: rgb(140, 144, 150);
     color: rgb(255, 255, 255); /* Text color for pressed state */
 }
-
 /* Bottom Menu Buttons */
 #bottomMenu .QPushButton {
     background-position: left center;
@@ -124,6 +130,36 @@ QWidget {
 #bottomMenu .QPushButton:pressed {
     background-color: rgb(140, 144, 150);
     color: rgb(255, 255, 255); /* Text color for pressed state */
+}
+
+/* General Style for Tool Menu Buttons */
+#toolMenu .QPushButton {
+    background-position: left center;
+    background-repeat: no-repeat;
+    border: none;
+    border-left: 20px solid transparent;
+    background-color: rgb(100, 104, 110); /* Default button color */
+    text-align: left;
+    padding-left: 44px;
+}
+
+/* Hover State for Buttons */
+#toolMenu .QPushButton:hover {
+background-color: rgb(80, 85, 90); /* Hover state color */
+}
+
+/* Pressed State for Buttons */
+#toolMenu .QPushButton:pressed {
+    background-color: rgb(140, 144, 150);
+    color: rgb(255, 255, 255); /* Text color for pressed state */
+}
+
+/* Active/Selected Button Style */
+#toolMenu .QPushButton:checked {
+    background-color: rgb(100, 110, 120); /* Different background for active state */
+    color: rgb(255, 255, 255); /* White text */
+    border-left: 4px solid rgb(0, 150, 100); /* Green accent for active state */
+    font-style: italic; /* Optional italic style for active buttons */
 }
 
 /* Exit Frame Buttons */
@@ -179,15 +215,127 @@ QWidget {
     font: 10pt &quot;Segoe UI&quot;;
     padding: 5px;            /* Add spacing inside the frame */
     margin: -2px;            /* Reduce outer space to bring it visually closer */
-    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.5); /* Simulated shadow effect */
     background-color: rgb(100, 104, 110); /* Optional: Add a background color */
 }
 
 /* Title Menu */
 #titleLabel { padding-left: 10px; }
+
+
+
+/* -------------------------------------------------------------------------- */
+/* QTreeView Styling */
+/* Base QTreeView Styling */
+QTreeView {
+    background-color: rgb(110, 114, 120);  /* Matches your app's theme */
+    border: 1px solid rgb(64, 64, 64);
+    border-radius: 4px;
+    padding: 5px;
+    font-size: 13px;
+    color: rgb(110, 110, 110);  /* White text for better visibility */
+}
+
+/* Item Styling */
+QTreeView::item {
+    padding: 5px;
+    border-radius: 2px;
+    margin: 2px 0;
+    min-height: 25px;
+}
+
+/* Hover State */
+QTreeView::item:hover {
+    background-color: rgb(120, 124, 130);
+    border: 1px solid rgb(80, 80, 80);
+}
+
+/* Selected State */
+QTreeView::item:selected {
+    background-color: rgb(80, 85, 90);
+    color: rgb(255, 255, 255);
+    border: none;
+}
+
+/* Selected + Hover State */
+QTreeView::item:selected:hover {
+    background-color: rgb(90, 95, 100);
+}
+
+/* Branch (Arrow) Styling */
+QTreeView::branch {
+    background-color: transparent;
+    padding-left: 5px;
+}
+
+QTreeView::branch:has-siblings:!adjoins-item {
+    border-image: url(vline.png) 0;
+}
+
+QTreeView::branch:has-siblings:adjoins-item {
+    border-image: url(branch-more.png) 0;
+}
+
+QTreeView::branch:!has-children:!has-siblings:adjoins-item {
+    border-image: url(branch-end.png) 0;
+}
+
+/* Header Styling */
+QHeaderView::section {
+    background-color: rgb(100, 104, 110);
+    color: rgb(255, 255, 255);
+    padding: 5px;
+    border: 1px solid rgb(64, 64, 64);
+    border-radius: 2px;
+}
+
+QHeaderView::section:hover {
+    background-color: rgb(110, 114, 120);
+}
+
+/* Scrollbar Styling */
+QTreeView QScrollBar:vertical {
+    background: rgb(100, 104, 110);
+    width: 10px;
+    margin: 0;
+}
+
+QTreeView QScrollBar::handle:vertical {
+    background: rgb(80, 85, 90);
+    border-radius: 5px;
+    min-height: 20px;
+}
+
+QTreeView QScrollBar::handle:vertical:hover {
+    background: rgb(90, 95, 100);
+}
+
+QTreeView QScrollBar::add-line:vertical,
+QTreeView QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+/* Alternate Row Colors */
+QTreeView::item:alternate {
+    background-color: rgb(100, 104, 110);
+}
+
+/* Focus Indication */
+QTreeView:focus {
+    border: 1px solid rgb(80, 85, 90);
+}
+
+/* Disabled State */
+QTreeView:disabled {
+    background-color: rgb(90, 94, 100);
+    color: rgb(180, 180, 180);
+}
+
+/* -------------------------------------------------------------------------- */
+
+
 </string>
    </property>
-   <layout class="QHBoxLayout" name="horizontalLayout_10">
+   <layout class="QVBoxLayout" name="verticalLayout">
     <property name="leftMargin">
      <number>0</number>
     </property>
@@ -629,13 +777,110 @@ QWidget {
               </widget>
              </item>
              <item>
-              <widget class="QFrame" name="frame_5">
+              <widget class="QFrame" name="toolMenu">
                <property name="frameShape">
                 <enum>QFrame::StyledPanel</enum>
                </property>
                <property name="frameShadow">
                 <enum>QFrame::Raised</enum>
                </property>
+               <layout class="QVBoxLayout" name="verticalLayout_28">
+                <property name="leftMargin">
+                 <number>0</number>
+                </property>
+                <property name="topMargin">
+                 <number>0</number>
+                </property>
+                <property name="rightMargin">
+                 <number>0</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>0</number>
+                </property>
+                <item>
+                 <widget class="QFrame" name="frame_8">
+                  <property name="minimumSize">
+                   <size>
+                    <width>50</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="frameShape">
+                   <enum>QFrame::StyledPanel</enum>
+                  </property>
+                  <property name="frameShadow">
+                   <enum>QFrame::Raised</enum>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="frame_9">
+                  <property name="minimumSize">
+                   <size>
+                    <width>60</width>
+                    <height>50</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>16777215</width>
+                    <height>50</height>
+                   </size>
+                  </property>
+                  <property name="frameShape">
+                   <enum>QFrame::StyledPanel</enum>
+                  </property>
+                  <property name="frameShadow">
+                   <enum>QFrame::Raised</enum>
+                  </property>
+                  <layout class="QVBoxLayout" name="verticalLayout_29">
+                   <property name="spacing">
+                    <number>0</number>
+                   </property>
+                   <property name="leftMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QPushButton" name="toolBtn">
+                     <property name="sizePolicy">
+                      <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+                       <horstretch>0</horstretch>
+                       <verstretch>0</verstretch>
+                      </sizepolicy>
+                     </property>
+                     <property name="minimumSize">
+                      <size>
+                       <width>0</width>
+                       <height>50</height>
+                      </size>
+                     </property>
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="styleSheet">
+                      <string notr="true">background-image: url(:/icon/images/logo/tools.png);</string>
+                     </property>
+                     <property name="text">
+                      <string>Tools</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
               </widget>
              </item>
             </layout>
@@ -686,7 +931,7 @@ QWidget {
           <item>
            <widget class="QStackedWidget" name="stackedWidget">
             <property name="currentIndex">
-             <number>1</number>
+             <number>6</number>
             </property>
             <widget class="QWidget" name="castingSubMenu">
              <property name="maximumSize">
@@ -1512,6 +1757,168 @@ QWidget {
             </widget>
             <widget class="QWidget" name="overlaysSubMenu"/>
             <widget class="QWidget" name="experimentSubMenu"/>
+            <widget class="QWidget" name="toolsSubMenu">
+             <layout class="QVBoxLayout" name="verticalLayout_21">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QFrame" name="toolsSubMenuFrame1">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">background-color: rgb(120, 124, 140);</string>
+                </property>
+                <property name="frameShape">
+                 <enum>QFrame::StyledPanel</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
+                </property>
+                <layout class="QHBoxLayout" name="horizontalLayout_10">
+                 <item>
+                  <widget class="QLabel" name="label_8">
+                   <property name="text">
+                    <string>Tools</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+              <item>
+               <widget class="QFrame" name="toolSubMenuFrame2">
+                <property name="frameShape">
+                 <enum>QFrame::StyledPanel</enum>
+                </property>
+                <property name="frameShadow">
+                 <enum>QFrame::Raised</enum>
+                </property>
+                <layout class="QVBoxLayout" name="verticalLayout_22">
+                 <property name="spacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="toolBtnFrame">
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>150</height>
+                    </size>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_23">
+                    <property name="spacing">
+                     <number>0</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <item>
+                     <widget class="QPushButton" name="toolBtn1">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>Load</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="toolBtn3">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>Save</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="toolBtn2">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="text">
+                       <string>Export</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="frame_4">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+              </item>
+             </layout>
+            </widget>
            </widget>
           </item>
          </layout>
@@ -1782,7 +2189,7 @@ QWidget {
              <item>
               <widget class="QStackedWidget" name="stackedWidget_2">
                <property name="currentIndex">
-                <number>0</number>
+                <number>3</number>
                </property>
                <widget class="QWidget" name="homePage">
                 <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -1805,6 +2212,385 @@ background-position: center center;</string>
                </widget>
                <widget class="QWidget" name="coatingCompPage"/>
                <widget class="QWidget" name="furnaceCompPage"/>
+               <widget class="QWidget" name="loadToolsPage">
+                <layout class="QHBoxLayout" name="horizontalLayout_13">
+                 <property name="spacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
+                 <item>
+                  <widget class="QFrame" name="driveTreeFrame">
+                   <property name="styleSheet">
+                    <string notr="true"/>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_27">
+                    <property name="spacing">
+                     <number>0</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <item>
+                     <widget class="QTreeView" name="driveTreeView">
+                      <property name="styleSheet">
+                       <string notr="true">
+            QTreeView {
+                background-color: #f5f5f5;
+                alternate-background-color: #e8e8e8;
+                border: 1px solid #ccc;
+            }
+            QTreeView::item:hover {
+                background-color: #d0eaff;
+                color: #000;
+            }
+            QTreeView::item:selected {
+                background-color: #a0c4ff;
+                color: #000;
+}</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="toolLoadFrame">
+                   <property name="minimumSize">
+                    <size>
+                     <width>50</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>50</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_24">
+                    <property name="spacing">
+                     <number>0</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <item>
+                     <widget class="QFrame" name="frame">
+                      <property name="frameShape">
+                       <enum>QFrame::StyledPanel</enum>
+                      </property>
+                      <property name="frameShadow">
+                       <enum>QFrame::Raised</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_5">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>250</height>
+                       </size>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true">/* Frame 5 Buttons */
+#frame_5 .QPushButton {
+    background-position: center; /* Center align background or icon */
+    background-repeat: no-repeat; /* Prevent repeating background */
+    border: 1px solid rgb(200, 200, 205); /* Lighter border color */
+    border-radius: 8px; /* Slightly rounded corners */
+    background-color: rgb(230, 230, 235); /* Light default button color */
+    text-align: left; /* Align text to the left */
+    padding-left: 48px; /* Adjust padding for text */
+    color: rgb(50, 50, 55); /* Darker text for contrast */
+}
+
+/* Hover State for Frame 5 Buttons */
+#frame_5 .QPushButton:hover {
+    background-color: rgb(210, 215, 220); /* Slightly darker hover color */
+    color: rgb(30, 30, 35); /* Slightly darker text on hover */
+}
+
+/* Pressed State for Frame 5 Buttons */
+#frame_5 .QPushButton:pressed {
+    background-color: rgb(180, 185, 190); /* Darker pressed state color */
+    color: rgb(70, 70, 75); /* Dimmer text for pressed state */
+}
+
+/* Active State (Optional, for toggle buttons) */
+#frame_5 .QPushButton:checked {
+    background-color: rgb(200, 205, 210); /* Light active state color */
+    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */
+}
+</string>
+                      </property>
+                      <property name="frameShape">
+                       <enum>QFrame::StyledPanel</enum>
+                      </property>
+                      <property name="frameShadow">
+                       <enum>QFrame::Raised</enum>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_25">
+                       <property name="spacing">
+                        <number>5</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>5</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>5</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>5</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>5</number>
+                       </property>
+                       <item>
+                        <widget class="QPushButton" name="importToolBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="cursor">
+                          <cursorShape>PointingHandCursor</cursorShape>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-image: url(:/icon/images/logo/load.png);</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="deleteToolBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="cursor">
+                          <cursorShape>PointingHandCursor</cursorShape>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-image: url(:/icon/images/logo/delete.png);</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="clearToolBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="cursor">
+                          <cursorShape>PointingHandCursor</cursorShape>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-image: url(:/icon/images/logo/broom.png);</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="saveToolBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>1561651</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="cursor">
+                          <cursorShape>PointingHandCursor</cursorShape>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-image: url(:/icon/images/logo/diskette.png);</string>
+                         </property>
+                         <property name="text">
+                          <string>Load</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="infoToolBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>50</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="cursor">
+                          <cursorShape>PointingHandCursor</cursorShape>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">
+background-image: url(:/icon/images/logo/questions.png);</string>
+                         </property>
+                         <property name="text">
+                          <string>Delete</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_7">
+                      <property name="frameShape">
+                       <enum>QFrame::StyledPanel</enum>
+                      </property>
+                      <property name="frameShadow">
+                       <enum>QFrame::Raised</enum>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="loadTreeFrame">
+                   <property name="styleSheet">
+                    <string notr="true"/>
+                   </property>
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_26">
+                    <property name="spacing">
+                     <number>0</number>
+                    </property>
+                    <property name="leftMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <item>
+                     <widget class="QTreeView" name="loadTreeView">
+                      <property name="cursor" stdset="0">
+                       <cursorShape>ArrowCursor</cursorShape>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true">
+            QTreeView {
+                background-color: #f5f5f5;
+                alternate-background-color: #e8e8e8;
+                border: 1px solid #ccc;
+            }
+            QTreeView::item:hover {
+                background-color: #d0eaff;
+                color: #000;
+            }
+            QTreeView::item:selected {
+                background-color: #a0c4ff;
+                color: #000;
+            }
+</string>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
               </widget>
              </item>
             </layout>
