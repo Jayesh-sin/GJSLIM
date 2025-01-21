@@ -1,125 +1,118 @@
 from PySide6.QtWidgets import (
-    QApplication, QMainWindow, QTreeView, QFileSystemModel,
-    QVBoxLayout, QWidget, QPushButton, QMessageBox, QHBoxLayout
+    QApplication, QMainWindow, QVBoxLayout, QHBoxLayout,
+    QWidget, QMenuBar, QFileDialog, QLabel, QComboBox, QPushButton
 )
-from PySide6.QtCore import QDir, QModelIndex, Qt
+from PySide6.QtGui import QAction  # Corrected import for QAction
+from PySide6.QtCore import Qt
+import h5py
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 import sys
-import os
-import shutil
 
 
-class DragDropTreeView(QTreeView):
-    def __init__(self, parent=None, handle_drop=None):
-        super().__init__(parent)
-        self.setDragEnabled(True)
-        self.setAcceptDrops(True)
-        self.setDropIndicatorShown(True)
-        self.handle_drop = handle_drop
-
-    def dragEnterEvent(self, event):
-        if event.mimeData().hasUrls():
-            event.acceptProposedAction()
-        else:
-            super().dragEnterEvent(event)
-
-    def dragMoveEvent(self, event):
-        if event.mimeData().hasUrls():
-            event.acceptProposedAction()
-        else:
-            super().dragMoveEvent(event)
-
-    def dropEvent(self, event):
-        if event.mimeData().hasUrls() and self.handle_drop:
-            file_paths = [url.toLocalFile() for url in event.mimeData().urls()]
-            self.handle_drop(file_paths)
-            event.acceptProposedAction()
-        else:
-            super().dropEvent(event)
-
-
-class TempFileManager(QMainWindow):
+class HDFPlotter(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Temporary File Organizer with Drag-and-Drop")
-        self.setGeometry(100, 100, 1000, 600)
+        self.setWindowTitle("HDF File Plotter")
+        self.setGeometry(100, 100, 800, 600)
 
-        # Temporary folder path
-        self.temp_dir = "temp"
-        if not os.path.exists(self.temp_dir):
-            os.makedirs(self.temp_dir)
+        # Variables to store file data
+        self.hdf_file = None
+        self.properties = []
 
-        # Source file system model
-        self.source_model = QFileSystemModel()
-        self.source_model.setRootPath("")
-        self.source_tree_view = DragDropTreeView(handle_drop=None)
-        self.source_tree_view.setModel(self.source_model)
-        self.source_tree_view.setRootIndex(self.source_model.index(QDir.homePath()))
-        self.source_tree_view.setSelectionMode(QTreeView.ExtendedSelection)
+        # Central Widget
+        self.central_widget = QWidget()
+        self.setCentralWidget(self.central_widget)
+        self.layout = QVBoxLayout(self.central_widget)
 
-        # Temp folder file system model
-        self.temp_model = QFileSystemModel()
-        self.temp_model.setRootPath(self.temp_dir)
-        self.temp_tree_view = DragDropTreeView(handle_drop=self.handle_drop_to_temp)
-        self.temp_tree_view.setModel(self.temp_model)
-        self.temp_tree_view.setRootIndex(self.temp_model.index(self.temp_dir))
+        # Menu Bar
+        self.menu_bar = QMenuBar(self)
+        self.setMenuBar(self.menu_bar)
+        file_menu = self.menu_bar.addMenu("File")
+        open_action = QAction("Open HDF File", self)
+        open_action.triggered.connect(self.open_hdf_file)
+        file_menu.addAction(open_action)
 
-        # Buttons
-        self.clear_button = QPushButton("Clear Temp")
-        self.clear_button.clicked.connect(self.clear_temp)
+        # Dropdowns for X and Y
+        self.dropdown_layout = QHBoxLayout()
+        self.x_label = QLabel("X-Axis:")
+        self.x_dropdown = QComboBox()
+        self.x_dropdown.setEnabled(False)
 
-        # Layout
-        layout = QHBoxLayout()
-        layout.addWidget(self.source_tree_view)  # Source Tree View
-        layout.addWidget(self.temp_tree_view)    # Temp Tree View
+        self.y_label = QLabel("Y-Axis:")
+        self.y_dropdown = QComboBox()
+        self.y_dropdown.setEnabled(False)
 
-        button_layout = QVBoxLayout()
-        button_layout.addWidget(self.clear_button)
+        self.dropdown_layout.addWidget(self.x_label)
+        self.dropdown_layout.addWidget(self.x_dropdown)
+        self.dropdown_layout.addWidget(self.y_label)
+        self.dropdown_layout.addWidget(self.y_dropdown)
 
-        main_layout = QVBoxLayout()
-        main_layout.addLayout(layout)
-        main_layout.addLayout(button_layout)
+        # Plot Button
+        self.plot_button = QPushButton("Plot")
+        self.plot_button.setEnabled(False)
+        self.plot_button.clicked.connect(self.plot_data)
 
-        container = QWidget()
-        container.setLayout(main_layout)
-        self.setCentralWidget(container)
+        self.dropdown_layout.addWidget(self.plot_button)
+        self.layout.addLayout(self.dropdown_layout)
 
-    def handle_drop_to_temp(self, file_paths):
+        # Matplotlib Figure
+        self.figure = plt.figure()
+        self.canvas = FigureCanvas(self.figure)
+        self.layout.addWidget(self.canvas)
+
+    def open_hdf_file(self):
+        # Open a file dialog to select an HDF file
+        file_name, _ = QFileDialog.getOpenFileName(self, "Open HDF File", "", "HDF Files (*.hdf *.h5)")
+        if file_name:
+            self.load_hdf_file(file_name)
+
+    def load_hdf_file(self, file_name):
+        # Load HDF file and populate dropdowns
         try:
-            for file_path in file_paths:
-                if os.path.isfile(file_path):
-                    file_name = os.path.basename(file_path)
-                    file_ext = os.path.splitext(file_name)[-1].lower()
-                    section_folder = os.path.join(self.temp_dir, file_ext[1:].upper())
-
-                    if not os.path.exists(section_folder):
-                        os.makedirs(section_folder)
-
-                    shutil.copy(file_path, section_folder)
-
-            self.temp_model.setRootPath(self.temp_dir)
-            QMessageBox.information(self, "Success", "Files moved to temp folder!")
+            with h5py.File(file_name, 'r') as f:
+                self.hdf_file = file_name
+                self.properties = list(f.keys())
+                self.x_dropdown.clear()
+                self.y_dropdown.clear()
+                self.x_dropdown.addItems(self.properties)
+                self.y_dropdown.addItems(self.properties)
+                self.x_dropdown.setEnabled(True)
+                self.y_dropdown.setEnabled(True)
+                self.plot_button.setEnabled(True)
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to handle drop: {str(e)}")
+            self.show_error(f"Error loading HDF file: {e}")
 
-    def clear_temp(self):
+    def plot_data(self):
+        # Plot data based on selected X and Y properties
+        x_property = self.x_dropdown.currentText()
+        y_property = self.y_dropdown.currentText()
+
+        if not x_property or not y_property:
+            self.show_error("Please select properties for both X and Y axes.")
+            return
+
         try:
-            shutil.rmtree(self.temp_dir)
-            os.makedirs(self.temp_dir)  # Recreate the temp folder
-            self.temp_model.setRootPath(self.temp_dir)
-            QMessageBox.information(self, "Success", "Temporary folder cleared!")
+            with h5py.File(self.hdf_file, 'r') as f:
+                x_data = f[x_property][:]
+                y_data = f[y_property][:]
+                self.figure.clear()
+                ax = self.figure.add_subplot(111)
+                ax.plot(x_data, y_data, label=f"{x_property} vs {y_property}")
+                ax.set_xlabel(x_property)
+                ax.set_ylabel(y_property)
+                ax.legend()
+                self.canvas.draw()
         except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to clear temp folder: {str(e)}")
+            self.show_error(f"Error plotting data: {e}")
 
-    def closeEvent(self, event):
-        try:
-            shutil.rmtree(self.temp_dir)
-        except Exception as e:
-            print(f"Failed to delete temp folder: {str(e)}")
-        event.accept()
+    def show_error(self, message):
+        # Display an error message (can be extended with QMessageBox)
+        print(f"Error: {message}")
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = TempFileManager()
-    window.show()
+    main_window = HDFPlotter()
+    main_window.show()
     sys.exit(app.exec())

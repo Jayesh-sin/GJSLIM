@@ -15,17 +15,16 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QHeaderView,
-    QLabel, QMainWindow, QPushButton, QSizePolicy,
-    QStackedWidget, QTreeView, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
+    QHBoxLayout, QHeaderView, QLabel, QMainWindow,
+    QPushButton, QSizePolicy, QStackedWidget, QTreeView,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 from . resources_rc import *
-
-
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(991, 748)
+        MainWindow.resize(1028, 793)
         MainWindow.setMinimumSize(QSize(800, 600))
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
@@ -229,117 +228,7 @@ class Ui_MainWindow(object):
 "\n"
 "\n"
 "\n"
-"/* -------------------------------------------------------------------------- */\n"
-"/* QTreeView Styling */\n"
-"/* Base QTreeView Styling */\n"
-"QTreeView {\n"
-"    background-color: rgb(110, 114, 120);  /* Matches your app's theme */\n"
-"    border: 1px solid rgb(64, 64, 64);\n"
-"    border-radius: 4px;\n"
-"    padding:"
-                        " 5px;\n"
-"    font-size: 13px;\n"
-"    color: rgb(110, 110, 110);  /* White text for better visibility */\n"
-"}\n"
 "\n"
-"/* Item Styling */\n"
-"QTreeView::item {\n"
-"    padding: 5px;\n"
-"    border-radius: 2px;\n"
-"    margin: 2px 0;\n"
-"    min-height: 25px;\n"
-"}\n"
-"\n"
-"/* Hover State */\n"
-"QTreeView::item:hover {\n"
-"    background-color: rgb(120, 124, 130);\n"
-"    border: 1px solid rgb(80, 80, 80);\n"
-"}\n"
-"\n"
-"/* Selected State */\n"
-"QTreeView::item:selected {\n"
-"    background-color: rgb(80, 85, 90);\n"
-"    color: rgb(255, 255, 255);\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"/* Selected + Hover State */\n"
-"QTreeView::item:selected:hover {\n"
-"    background-color: rgb(90, 95, 100);\n"
-"}\n"
-"\n"
-"/* Branch (Arrow) Styling */\n"
-"QTreeView::branch {\n"
-"    background-color: transparent;\n"
-"    padding-left: 5px;\n"
-"}\n"
-"\n"
-"QTreeView::branch:has-siblings:!adjoins-item {\n"
-"    border-image: url(vline.png) 0;\n"
-"}\n"
-"\n"
-"QTreeView::branch:has-siblings:adjoins-item {\n"
-"    border-image: url"
-                        "(branch-more.png) 0;\n"
-"}\n"
-"\n"
-"QTreeView::branch:!has-children:!has-siblings:adjoins-item {\n"
-"    border-image: url(branch-end.png) 0;\n"
-"}\n"
-"\n"
-"/* Header Styling */\n"
-"QHeaderView::section {\n"
-"    background-color: rgb(100, 104, 110);\n"
-"    color: rgb(255, 255, 255);\n"
-"    padding: 5px;\n"
-"    border: 1px solid rgb(64, 64, 64);\n"
-"    border-radius: 2px;\n"
-"}\n"
-"\n"
-"QHeaderView::section:hover {\n"
-"    background-color: rgb(110, 114, 120);\n"
-"}\n"
-"\n"
-"/* Scrollbar Styling */\n"
-"QTreeView QScrollBar:vertical {\n"
-"    background: rgb(100, 104, 110);\n"
-"    width: 10px;\n"
-"    margin: 0;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical {\n"
-"    background: rgb(80, 85, 90);\n"
-"    border-radius: 5px;\n"
-"    min-height: 20px;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical:hover {\n"
-"    background: rgb(90, 95, 100);\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::add-line:vertical,\n"
-"QTreeView QScrollBar::sub-line:vertical {\n"
-"    height: 0px;\n"
-"}\n"
-"\n"
-"/* Alternate Row C"
-                        "olors */\n"
-"QTreeView::item:alternate {\n"
-"    background-color: rgb(100, 104, 110);\n"
-"}\n"
-"\n"
-"/* Focus Indication */\n"
-"QTreeView:focus {\n"
-"    border: 1px solid rgb(80, 85, 90);\n"
-"}\n"
-"\n"
-"/* Disabled State */\n"
-"QTreeView:disabled {\n"
-"    background-color: rgb(90, 94, 100);\n"
-"    color: rgb(180, 180, 180);\n"
-"}\n"
-"\n"
-"/* -------------------------------------------------------------------------- */\n"
 "\n"
 "\n"
 "")
@@ -1088,6 +977,397 @@ class Ui_MainWindow(object):
         self.horizontalLayout_9.addWidget(self.label_7)
 
         self.stackedWidget_2.addWidget(self.homePage)
+        self.topologyPlot = QWidget()
+        self.topologyPlot.setObjectName(u"topologyPlot")
+        self.topologyPlot.setStyleSheet(u"/* Base QTreeView Styling */\n"
+"QTreeView {\n"
+"    background-color: rgb(40, 44, 52);  /* Darker background for better contrast */\n"
+"    border: 1px solid rgb(64, 69, 82);\n"
+"    border-radius: 8px;\n"
+"    padding: 8px;\n"
+"    font-size: 14px;\n"
+"    color: rgb(220, 220, 220);  /* Lighter text color */\n"
+"    selection-background-color: rgb(61, 90, 254);\n"
+"    font-family: \"Segoe UI\", Arial, sans-serif;\n"
+"}\n"
+"\n"
+"/* Item Styling */\n"
+"QTreeView::item {\n"
+"    padding: 8px;\n"
+"    border-radius: 4px;\n"
+"    margin: 3px 0;\n"
+"    min-height: 30px;\n"
+"}\n"
+"\n"
+"/* Hover State */\n"
+"QTreeView::item:hover {\n"
+"    background-color: rgba(61, 90, 254, 0.2);  /* Semi-transparent blue */\n"
+"    border: 1px solid rgba(61, 90, 254, 0.3);\n"
+"}\n"
+"\n"
+"/* Selected State */\n"
+"QTreeView::item:selected {\n"
+"    background-color: rgb(61, 90, 254);\n"
+"    color: white;\n"
+"    border: none;\n"
+"}\n"
+"\n"
+"/* Selected + Hover State */\n"
+"QTreeView::item:selected:hover {\n"
+"    background-color"
+                        ": rgb(71, 100, 255);\n"
+"}\n"
+"\n"
+"/* Branch (Arrow) Styling */\n"
+"QTreeView::branch {\n"
+"    background-color: transparent;\n"
+"    padding-left: 8px;\n"
+"}\n"
+"\n"
+"QTreeView::branch:has-children:!has-siblings:closed,\n"
+"QTreeView::branch:closed:has-children:has-siblings {\n"
+"    image: url(:/icons/right-arrow.png);  /* Make sure to have these icons */\n"
+"}\n"
+"\n"
+"QTreeView::branch:open:has-children:!has-siblings,\n"
+"QTreeView::branch:open:has-children:has-siblings {\n"
+"    image: url(:/icons/down-arrow.png);  /* Make sure to have these icons */\n"
+"}\n"
+"\n"
+"/* Header Styling */\n"
+"QHeaderView::section {\n"
+"    background-color: rgb(30, 34, 42);  /* Slightly darker than background */\n"
+"    color: rgb(220, 220, 220);\n"
+"    padding: 10px;\n"
+"    border: none;\n"
+"    border-right: 1px solid rgb(64, 69, 82);\n"
+"    border-bottom: 1px solid rgb(64, 69, 82);\n"
+"    font-weight: bold;\n"
+"}\n"
+"\n"
+"QHeaderView::section:hover {\n"
+"    background-color: rgb(45, 49, 57);\n"
+"}\n"
+"\n"
+"/* Scrol"
+                        "lbar Styling */\n"
+"QTreeView QScrollBar:vertical {\n"
+"    background: rgb(30, 34, 42);\n"
+"    width: 12px;\n"
+"    margin: 0;\n"
+"    border-radius: 6px;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical {\n"
+"    background: rgb(61, 90, 254);\n"
+"    border-radius: 6px;\n"
+"    min-height: 30px;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical:hover {\n"
+"    background: rgb(71, 100, 255);\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::add-line:vertical,\n"
+"QTreeView QScrollBar::sub-line:vertical {\n"
+"    height: 0px;\n"
+"}\n"
+"\n"
+"/* Grid Lines */\n"
+"QTreeView::item {\n"
+"    border-bottom: 1px solid rgba(64, 69, 82, 0.5);\n"
+"}\n"
+"\n"
+"/* Alternate Row Colors */\n"
+"QTreeView::item:alternate {\n"
+"    background-color: rgb(45, 49, 57);\n"
+"}\n"
+"\n"
+"/* Focus Indication */\n"
+"QTreeView:focus {\n"
+"    border: 2px solid rgb(61, 90, 254);\n"
+"}\n"
+"\n"
+"/* Disabled State */\n"
+"QTreeView:disabled {\n"
+"    background-color: rgb(35, 39, 47);\n"
+"    color: rgb(140, 140, 140);\n"
+"}\n"
+"\n"
+"/* Column Siz"
+                        "ing */\n"
+"QTreeView QHeaderView {\n"
+"    min-height: 40px;\n"
+"}\n"
+"\n"
+"QTreeView QHeaderView::section:first {\n"
+"    border-top-left-radius: 8px;\n"
+"}\n"
+"\n"
+"QTreeView QHeaderView::section:last {\n"
+"    border-top-right-radius: 8px;\n"
+"    border-right: none;\n"
+"}\n"
+"\n"
+"QPushButton {\n"
+"    /* Align icon or background image at the center without repetition */\n"
+"    \n"
+"    background-repeat: no-repeat;\n"
+"\n"
+"    /* Button appearance */\n"
+"    border: 1px solid rgb(200, 200, 205); /* Subtle border for definition */\n"
+"    border-radius: 8px; /* Smooth, rounded corners */\n"
+"    background-color: rgb(230, 230, 235); /* Light background color */\n"
+"    \n"
+"    /* Text settings */\n"
+"    text-align: center; /* Align text to the left */\n"
+"    padding-left: 0; /* Add space for text positioning */\n"
+"    color: rgb(50, 50, 55); /* Dark text for clear readability */\n"
+"}\n"
+"\n"
+"/* Hover State */\n"
+"QPushButton:hover {\n"
+"    background-color: rgb(210, 215, 220); /* Darken background"
+                        " slightly on hover */\n"
+"    color: rgb(30, 30, 35); /* Use darker text for better contrast */\n"
+"}\n"
+"\n"
+"/* Pressed State */\n"
+"QPushButton:pressed {\n"
+"    background-color: rgb(180, 185, 190); /* Darker background to indicate pressing */\n"
+"    color: rgb(70, 70, 75); /* Subtly dim text for pressed state feedback */\n"
+"}\n"
+"\n"
+"/* Checked State (For toggle buttons) */\n"
+"QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210); /* Moderate active state color */\n"
+"    color: rgb(30, 30, 35); /* Maintain legible text with a slightly bold feel */\n"
+"}\n"
+"")
+        self.horizontalLayout_12 = QHBoxLayout(self.topologyPlot)
+        self.horizontalLayout_12.setSpacing(0)
+        self.horizontalLayout_12.setObjectName(u"horizontalLayout_12")
+        self.horizontalLayout_12.setContentsMargins(0, 0, 0, 0)
+        self.topologyView = QFrame(self.topologyPlot)
+        self.topologyView.setObjectName(u"topologyView")
+        self.topologyView.setFrameShape(QFrame.StyledPanel)
+        self.topologyView.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_14 = QHBoxLayout(self.topologyView)
+        self.horizontalLayout_14.setSpacing(0)
+        self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
+        self.horizontalLayout_14.setContentsMargins(0, 0, 0, 0)
+        self.topoPlotToolView = QFrame(self.topologyView)
+        self.topoPlotToolView.setObjectName(u"topoPlotToolView")
+        self.topoPlotToolView.setMinimumSize(QSize(250, 0))
+        self.topoPlotToolView.setMaximumSize(QSize(250, 16777215))
+        self.topoPlotToolView.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotToolView.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_31 = QVBoxLayout(self.topoPlotToolView)
+        self.verticalLayout_31.setSpacing(0)
+        self.verticalLayout_31.setObjectName(u"verticalLayout_31")
+        self.verticalLayout_31.setContentsMargins(0, 0, 0, 0)
+        self.topoPlotToolView1_2 = QFrame(self.topoPlotToolView)
+        self.topoPlotToolView1_2.setObjectName(u"topoPlotToolView1_2")
+        self.topoPlotToolView1_2.setMaximumSize(QSize(16777215, 50))
+        self.topoPlotToolView1_2.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotToolView1_2.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_32 = QVBoxLayout(self.topoPlotToolView1_2)
+        self.verticalLayout_32.setSpacing(0)
+        self.verticalLayout_32.setObjectName(u"verticalLayout_32")
+        self.verticalLayout_32.setContentsMargins(0, 0, 0, 0)
+        self.topoPlotImportFile = QPushButton(self.topoPlotToolView1_2)
+        self.topoPlotImportFile.setObjectName(u"topoPlotImportFile")
+        sizePolicy2.setHeightForWidth(self.topoPlotImportFile.sizePolicy().hasHeightForWidth())
+        self.topoPlotImportFile.setSizePolicy(sizePolicy2)
+        self.topoPlotImportFile.setMinimumSize(QSize(0, 50))
+        self.topoPlotImportFile.setMaximumSize(QSize(250, 50))
+        self.topoPlotImportFile.setFont(font)
+
+        self.verticalLayout_32.addWidget(self.topoPlotImportFile)
+
+
+        self.verticalLayout_31.addWidget(self.topoPlotToolView1_2)
+
+        self.topoPlotToolView2_2 = QFrame(self.topoPlotToolView)
+        self.topoPlotToolView2_2.setObjectName(u"topoPlotToolView2_2")
+        self.topoPlotToolView2_2.setMinimumSize(QSize(0, 250))
+        self.topoPlotToolView2_2.setMaximumSize(QSize(16777215, 250))
+        self.topoPlotToolView2_2.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotToolView2_2.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_33 = QVBoxLayout(self.topoPlotToolView2_2)
+        self.verticalLayout_33.setSpacing(0)
+        self.verticalLayout_33.setObjectName(u"verticalLayout_33")
+        self.verticalLayout_33.setContentsMargins(0, 0, 0, 0)
+        self.TopoPlotTreeView = QTreeWidget(self.topoPlotToolView2_2)
+        __qtreewidgetitem = QTreeWidgetItem()
+        __qtreewidgetitem.setText(0, u"1");
+        self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem)
+        self.TopoPlotTreeView.setObjectName(u"TopoPlotTreeView")
+
+        self.verticalLayout_33.addWidget(self.TopoPlotTreeView)
+
+
+        self.verticalLayout_31.addWidget(self.topoPlotToolView2_2)
+
+        self.frame_14 = QFrame(self.topoPlotToolView)
+        self.frame_14.setObjectName(u"frame_14")
+        self.frame_14.setMinimumSize(QSize(0, 100))
+        self.frame_14.setMaximumSize(QSize(16777215, 100))
+        self.frame_14.setFrameShape(QFrame.StyledPanel)
+        self.frame_14.setFrameShadow(QFrame.Raised)
+        self.gridLayout = QGridLayout(self.frame_14)
+        self.gridLayout.setSpacing(0)
+        self.gridLayout.setObjectName(u"gridLayout")
+        self.gridLayout.setContentsMargins(0, 0, 0, 0)
+        self.topoPlotRemoveEntry = QPushButton(self.frame_14)
+        self.topoPlotRemoveEntry.setObjectName(u"topoPlotRemoveEntry")
+        self.topoPlotRemoveEntry.setMaximumSize(QSize(125, 50))
+
+        self.gridLayout.addWidget(self.topoPlotRemoveEntry, 3, 0, 1, 1)
+
+        self.topoPlotDeleteEntry = QPushButton(self.frame_14)
+        self.topoPlotDeleteEntry.setObjectName(u"topoPlotDeleteEntry")
+        self.topoPlotDeleteEntry.setMaximumSize(QSize(125, 50))
+
+        self.gridLayout.addWidget(self.topoPlotDeleteEntry, 3, 2, 1, 1)
+
+        self.topoPlotselectall = QPushButton(self.frame_14)
+        self.topoPlotselectall.setObjectName(u"topoPlotselectall")
+        self.topoPlotselectall.setMinimumSize(QSize(125, 0))
+        self.topoPlotselectall.setMaximumSize(QSize(125, 50))
+
+        self.gridLayout.addWidget(self.topoPlotselectall, 0, 2, 1, 1)
+
+        self.topoPlotselectnone = QPushButton(self.frame_14)
+        self.topoPlotselectnone.setObjectName(u"topoPlotselectnone")
+        self.topoPlotselectnone.setMaximumSize(QSize(125, 50))
+
+        self.gridLayout.addWidget(self.topoPlotselectnone, 0, 0, 1, 1)
+
+
+        self.verticalLayout_31.addWidget(self.frame_14)
+
+        self.topoPlotToolView3 = QFrame(self.topoPlotToolView)
+        self.topoPlotToolView3.setObjectName(u"topoPlotToolView3")
+        self.topoPlotToolView3.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotToolView3.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_34 = QVBoxLayout(self.topoPlotToolView3)
+        self.verticalLayout_34.setSpacing(0)
+        self.verticalLayout_34.setObjectName(u"verticalLayout_34")
+        self.verticalLayout_34.setContentsMargins(0, 0, 0, 0)
+        self.frame_15 = QFrame(self.topoPlotToolView3)
+        self.frame_15.setObjectName(u"frame_15")
+        self.frame_15.setFrameShape(QFrame.StyledPanel)
+        self.frame_15.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_18 = QHBoxLayout(self.frame_15)
+        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
+        self.label_12 = QLabel(self.frame_15)
+        self.label_12.setObjectName(u"label_12")
+
+        self.horizontalLayout_18.addWidget(self.label_12)
+
+        self.topoFileComboBox = QComboBox(self.frame_15)
+        self.topoFileComboBox.setObjectName(u"topoFileComboBox")
+
+        self.horizontalLayout_18.addWidget(self.topoFileComboBox)
+
+
+        self.verticalLayout_34.addWidget(self.frame_15)
+
+        self.frame_11 = QFrame(self.topoPlotToolView3)
+        self.frame_11.setObjectName(u"frame_11")
+        self.frame_11.setFrameShape(QFrame.StyledPanel)
+        self.frame_11.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_15 = QHBoxLayout(self.frame_11)
+        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.label_9 = QLabel(self.frame_11)
+        self.label_9.setObjectName(u"label_9")
+
+        self.horizontalLayout_15.addWidget(self.label_9)
+
+        self.topoXComboBox = QComboBox(self.frame_11)
+        self.topoXComboBox.setObjectName(u"topoXComboBox")
+
+        self.horizontalLayout_15.addWidget(self.topoXComboBox)
+
+
+        self.verticalLayout_34.addWidget(self.frame_11)
+
+        self.frame_12 = QFrame(self.topoPlotToolView3)
+        self.frame_12.setObjectName(u"frame_12")
+        self.frame_12.setFrameShape(QFrame.StyledPanel)
+        self.frame_12.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_16 = QHBoxLayout(self.frame_12)
+        self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
+        self.label_10 = QLabel(self.frame_12)
+        self.label_10.setObjectName(u"label_10")
+
+        self.horizontalLayout_16.addWidget(self.label_10)
+
+        self.topoYComboBox = QComboBox(self.frame_12)
+        self.topoYComboBox.setObjectName(u"topoYComboBox")
+
+        self.horizontalLayout_16.addWidget(self.topoYComboBox)
+
+
+        self.verticalLayout_34.addWidget(self.frame_12)
+
+        self.frame_13 = QFrame(self.topoPlotToolView3)
+        self.frame_13.setObjectName(u"frame_13")
+        self.frame_13.setFrameShape(QFrame.StyledPanel)
+        self.frame_13.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_17 = QHBoxLayout(self.frame_13)
+        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.label_11 = QLabel(self.frame_13)
+        self.label_11.setObjectName(u"label_11")
+
+        self.horizontalLayout_17.addWidget(self.label_11)
+
+        self.topoZComboBox = QComboBox(self.frame_13)
+        self.topoZComboBox.setObjectName(u"topoZComboBox")
+
+        self.horizontalLayout_17.addWidget(self.topoZComboBox)
+
+
+        self.verticalLayout_34.addWidget(self.frame_13)
+
+
+        self.verticalLayout_31.addWidget(self.topoPlotToolView3)
+
+        self.topoPlotToolView4 = QFrame(self.topoPlotToolView)
+        self.topoPlotToolView4.setObjectName(u"topoPlotToolView4")
+        self.topoPlotToolView4.setMaximumSize(QSize(16777215, 50))
+        self.topoPlotToolView4.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotToolView4.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_35 = QVBoxLayout(self.topoPlotToolView4)
+        self.verticalLayout_35.setSpacing(0)
+        self.verticalLayout_35.setObjectName(u"verticalLayout_35")
+        self.verticalLayout_35.setContentsMargins(0, 0, 0, 0)
+        self.pushButton_2 = QPushButton(self.topoPlotToolView4)
+        self.pushButton_2.setObjectName(u"pushButton_2")
+        self.pushButton_2.setMinimumSize(QSize(0, 50))
+
+        self.verticalLayout_35.addWidget(self.pushButton_2)
+
+
+        self.verticalLayout_31.addWidget(self.topoPlotToolView4)
+
+
+        self.horizontalLayout_14.addWidget(self.topoPlotToolView)
+
+        self.topoPlotPlotView = QFrame(self.topologyView)
+        self.topoPlotPlotView.setObjectName(u"topoPlotPlotView")
+        self.topoPlotPlotView.setFrameShape(QFrame.StyledPanel)
+        self.topoPlotPlotView.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_30 = QVBoxLayout(self.topoPlotPlotView)
+        self.verticalLayout_30.setObjectName(u"verticalLayout_30")
+
+        self.horizontalLayout_14.addWidget(self.topoPlotPlotView)
+
+
+        self.horizontalLayout_12.addWidget(self.topologyView)
+
+        self.stackedWidget_2.addWidget(self.topologyPlot)
         self.coatingCompPage = QWidget()
         self.coatingCompPage.setObjectName(u"coatingCompPage")
         self.stackedWidget_2.addWidget(self.coatingCompPage)
@@ -1096,6 +1376,116 @@ class Ui_MainWindow(object):
         self.stackedWidget_2.addWidget(self.furnaceCompPage)
         self.loadToolsPage = QWidget()
         self.loadToolsPage.setObjectName(u"loadToolsPage")
+        self.loadToolsPage.setStyleSheet(u"/* -------------------------------------------------------------------------- */\n"
+"/* QTreeView Styling */\n"
+"/* Base QTreeView Styling */\n"
+"QTreeView {\n"
+"    background-color: rgb(110, 114, 120);  /* Matches your app's theme */\n"
+"    border: 1px solid rgb(64, 64, 64);\n"
+"    border-radius: 4px;\n"
+"    padding: 5px;\n"
+"    font-size: 13px;\n"
+"    color: rgb(110, 110, 110);  /* White text for better visibility */\n"
+"}\n"
+"\n"
+"/* Item Styling */\n"
+"QTreeView::item {\n"
+"    padding: 5px;\n"
+"    border-radius: 2px;\n"
+"    margin: 2px 0;\n"
+"    min-height: 25px;\n"
+"}\n"
+"\n"
+"/* Hover State */\n"
+"QTreeView::item:hover {\n"
+"    background-color: rgb(120, 124, 130);\n"
+"    border: 1px solid rgb(80, 80, 80);\n"
+"}\n"
+"\n"
+"/* Selected State */\n"
+"QTreeView::item:selected {\n"
+"    background-color: rgb(80, 85, 90);\n"
+"    color: rgb(255, 255, 255);\n"
+"    border: none;\n"
+"}\n"
+"\n"
+"/* Selected + Hover State */\n"
+"QTreeView::item:selected:hover {\n"
+"    background-color: rgb(90, 95, 100);"
+                        "\n"
+"}\n"
+"\n"
+"/* Branch (Arrow) Styling */\n"
+"QTreeView::branch {\n"
+"    background-color: transparent;\n"
+"    padding-left: 5px;\n"
+"}\n"
+"\n"
+"QTreeView::branch:has-siblings:!adjoins-item {\n"
+"    border-image: url(vline.png) 0;\n"
+"}\n"
+"\n"
+"QTreeView::branch:has-siblings:adjoins-item {\n"
+"    border-image: url(branch-more.png) 0;\n"
+"}\n"
+"\n"
+"QTreeView::branch:!has-children:!has-siblings:adjoins-item {\n"
+"    border-image: url(branch-end.png) 0;\n"
+"}\n"
+"\n"
+"/* Header Styling */\n"
+"QHeaderView::section {\n"
+"    background-color: rgb(100, 104, 110);\n"
+"    color: rgb(255, 255, 255);\n"
+"    padding: 5px;\n"
+"    border: 1px solid rgb(64, 64, 64);\n"
+"    border-radius: 2px;\n"
+"}\n"
+"\n"
+"QHeaderView::section:hover {\n"
+"    background-color: rgb(110, 114, 120);\n"
+"}\n"
+"\n"
+"/* Scrollbar Styling */\n"
+"QTreeView QScrollBar:vertical {\n"
+"    background: rgb(100, 104, 110);\n"
+"    width: 10px;\n"
+"    margin: 0;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical {\n"
+"    background: rgb"
+                        "(80, 85, 90);\n"
+"    border-radius: 5px;\n"
+"    min-height: 20px;\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::handle:vertical:hover {\n"
+"    background: rgb(90, 95, 100);\n"
+"}\n"
+"\n"
+"QTreeView QScrollBar::add-line:vertical,\n"
+"QTreeView QScrollBar::sub-line:vertical {\n"
+"    height: 0px;\n"
+"}\n"
+"\n"
+"/* Alternate Row Colors */\n"
+"QTreeView::item:alternate {\n"
+"    background-color: rgb(100, 104, 110);\n"
+"}\n"
+"\n"
+"/* Focus Indication */\n"
+"QTreeView:focus {\n"
+"    border: 1px solid rgb(80, 85, 90);\n"
+"}\n"
+"\n"
+"/* Disabled State */\n"
+"QTreeView:disabled {\n"
+"    background-color: rgb(90, 94, 100);\n"
+"    color: rgb(180, 180, 180);\n"
+"}\n"
+"\n"
+"/* -------------------------------------------------------------------------- */")
         self.horizontalLayout_13 = QHBoxLayout(self.loadToolsPage)
         self.horizontalLayout_13.setSpacing(0)
         self.horizontalLayout_13.setObjectName(u"horizontalLayout_13")
@@ -1330,7 +1720,7 @@ class Ui_MainWindow(object):
         self.retranslateUi(MainWindow)
 
         self.stackedWidget.setCurrentIndex(6)
-        self.stackedWidget_2.setCurrentIndex(3)
+        self.stackedWidget_2.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -1377,6 +1767,16 @@ class Ui_MainWindow(object):
         self.maximBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
+        self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))
+        self.topoPlotRemoveEntry.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
+        self.topoPlotDeleteEntry.setText(QCoreApplication.translate("MainWindow", u"Delete", None))
+        self.topoPlotselectall.setText(QCoreApplication.translate("MainWindow", u"Select All", None))
+        self.topoPlotselectnone.setText(QCoreApplication.translate("MainWindow", u"Select None", None))
+        self.label_12.setText(QCoreApplication.translate("MainWindow", u"File", None))
+        self.label_9.setText(QCoreApplication.translate("MainWindow", u"X-axes", None))
+        self.label_10.setText(QCoreApplication.translate("MainWindow", u"Y-axes", None))
+        self.label_11.setText(QCoreApplication.translate("MainWindow", u"Z-axes", None))
+        self.pushButton_2.setText(QCoreApplication.translate("MainWindow", u"Plot", None))
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.clearToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))

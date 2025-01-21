@@ -34,6 +34,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Tools Module
         data_collector = DataCollector.main(self)
         
+        # TopoLogy SubModule Plotting
+        TopologyPlotting.main(self)
+        
+        
     # RESIZE EVENTS
     def resizeEvent(self, event):
         # Update Size Grips
