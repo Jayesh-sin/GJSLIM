@@ -34,6 +34,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Tools Module
         data_collector = DataCollector.main(self)
         
+        CO2_Emission_Process = CO2EmissionProcess(parent=self)
+        
+        
         # TopoLogy SubModule Plotting
         TopologyPlotting.main(self)
         

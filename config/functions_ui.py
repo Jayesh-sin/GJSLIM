@@ -22,7 +22,8 @@ class Functions(Ui_MainWindow):
         
         # Maximize/Restore button action
         self.maximBtn.clicked.connect(lambda: Functions.toggleMaximizeRestore(self))
-        
+        #Set the home page
+        self.stackedWidget_2.setCurrentWidget(self.homePage)
         # Drop shadow effect for visual enhancement
         self.shadow = QGraphicsDropShadowEffect(self)
         self.shadow.setBlurRadius(15)
@@ -103,6 +104,7 @@ class Functions(Ui_MainWindow):
     def subMenuButtons(self):
         # SUBMENU BUTTONS
         self.toolBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.loadToolsPage))
+        self.castBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.CO2EmissionCastingPage))
 
     def subBtnClidked(self, page):
         # Navigate to the selected page

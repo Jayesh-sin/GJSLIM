@@ -6,4 +6,5 @@ from PySide6.QtWidgets import *
 # GUI FILE
 from . dataCollector import DataCollector
 from . topologyPlotting import TopologyPlotting
+from . CastingProcess import *
 

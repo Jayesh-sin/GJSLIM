@@ -6,13 +6,13 @@ import os
 class DataCollector:
     
     
-    @staticmethod
+    
     def show_info_dialog(self):
         """Show the information dialog"""
         dialog = InfoDialog(self)
         dialog.exec()
     
-    @staticmethod
+    
     def main(main_window):
         """Initialize the data collector functionality
         Args:

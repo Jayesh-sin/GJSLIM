@@ -1,0 +1,36 @@
+```
+Simplified Formula for Material Carbon Emissions (CM):
+
+CM = ∑ᵢ<0xE2><0x82><0x90>¹ᵐ [f(mᵢ) ⋅ qᵢ] + ∑ⱼ<0xE2><0x82><0x90>¹ⁿ [f(mⱼ) ⋅ (1 − lⱼ) ⋅ qⱼ]
+
+Key Components Explained:
+
+1. Directly Consumed Materials (First Term: ∑ᵢ<0xE2><0x82><0x90>¹ᵐ [f(mᵢ) ⋅ qᵢ])
+
+   What it represents:
+   Emissions from materials that are fully consumed during casting and cannot be reused (e.g., molten metal, coatings, waste gases, nucleating agents).
+
+   Variables:
+
+      f(mᵢ): Quantity of material i used.
+      qᵢ: Carbon emission factor for material i (emissions per unit of material, e.g., kg CO₂/kg).
+
+   Example:
+   If you use 100 kg of molten aluminum (qᵢ = 8 kg CO₂/kg), emissions = 100 × 8 = 800 kg CO₂.
+
+2. Partially Recovered Materials (Second Term: ∑ⱼ<0xE2><0x82><0x90>¹ⁿ [f(mⱼ) ⋅ (1 − lⱼ) ⋅ qⱼ])
+
+   What it represents:
+   Emissions from materials that are partially recovered and reused (e.g., sand molds, sand cores, risers/runners). Only the unrecovered portion contributes to emissions.
+
+   Variables:
+
+      f(mⱼ): Total quantity of material j initially used.
+      lⱼ: Recovery rate of material j (e.g., 0.8 = 80% recovery).
+      (1 − lⱼ): Fraction of material j that is not recovered (i.e., wasted).
+      qⱼ: Carbon emission factor for material j.
+
+   Example:
+   If you use 1,000 kg of sand (qⱼ = 0.1 kg CO₂/kg) and recover 80% (lⱼ = 0.8):
+   Emissions = 1,000 × (1 − 0.8) × 0.1 = 20 kg CO₂.
+```

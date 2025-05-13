@@ -1,12 +1,23 @@
 <RCC>
   <qresource prefix="images">
+    <file>images/logo/foundry.png</file>
+    <file>images/logo/metallurgy.png</file>
+    <file>images/logo/milling-machine.png</file>
+    <file>images/logo/processing.png</file>
     <file>images/logo/mainLogo.jpg</file>
     <file>images/images/PERMAS_graph.ico</file>
     <file>images/images/PERMAS_intespad.ico</file>
     <file>images/images/PERMAS_Logo.ico</file>
   </qresource>
   <qresource prefix="icon">
+    <file>images/logo/formula.png</file>
+    <file>images/logo/search.png</file>
+    <file>images/logo/export.png</file>
+    <file>images/logo/editParameter.png</file>
+    <file>images/logo/newProject.png</file>
     <file>images/logo/questions.png</file>
+    <file>images/logo/addparameters.png</file>
+    <file>images/logo/deleteParameter.png</file>
     <file>images/logo/broom.png</file>
     <file>images/logo/delete.png</file>
     <file>images/logo/diskette.png</file>
