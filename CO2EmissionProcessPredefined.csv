@@ -10,4 +10,4 @@ Process Carbon Emission/Melting;;;KgCO2;;;True;energy
 Process Carbon Emission/Post-Processing;;;KgCO2;;;True;energy
 Energy Carbon Emission;;;KgCO2;;;True;fuel
 Energy Carbon Emission/Diesel Usage;;;liters;;;False;fuel
-Energy Carbon Emission/Natural Gas Usage;;;kgCO2;;;False;fuel
+Energy Carbon Emission/Natural Gas Usage;;;Kg;;;False;fuel

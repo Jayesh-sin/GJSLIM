@@ -21,11 +21,12 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
 from . import resources_rc
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(973, 756)
+        MainWindow.resize(1065, 796)
         MainWindow.setMinimumSize(QSize(800, 600))
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
@@ -1840,24 +1841,24 @@ class Ui_MainWindow(object):
         self.horizontalLayout_33.setSpacing(0)
         self.horizontalLayout_33.setObjectName(u"horizontalLayout_33")
         self.horizontalLayout_33.setContentsMargins(0, 0, 0, 0)
-        self.pushButton_15 = QPushButton(self.frame_40)
-        self.pushButton_15.setObjectName(u"pushButton_15")
-        sizePolicy2.setHeightForWidth(self.pushButton_15.sizePolicy().hasHeightForWidth())
-        self.pushButton_15.setSizePolicy(sizePolicy2)
-        self.pushButton_15.setMinimumSize(QSize(0, 0))
-        self.pushButton_15.setMaximumSize(QSize(40, 40))
-        self.pushButton_15.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.pushButton_15.setStyleSheet(u"background-image: url(:/icon/images/logo/newProject.png);")
+        self.newProcessCO2ProcessBtn = QPushButton(self.frame_40)
+        self.newProcessCO2ProcessBtn.setObjectName(u"newProcessCO2ProcessBtn")
+        sizePolicy2.setHeightForWidth(self.newProcessCO2ProcessBtn.sizePolicy().hasHeightForWidth())
+        self.newProcessCO2ProcessBtn.setSizePolicy(sizePolicy2)
+        self.newProcessCO2ProcessBtn.setMinimumSize(QSize(0, 0))
+        self.newProcessCO2ProcessBtn.setMaximumSize(QSize(40, 40))
+        self.newProcessCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.newProcessCO2ProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/newProject.png);")
 
-        self.horizontalLayout_33.addWidget(self.pushButton_15)
+        self.horizontalLayout_33.addWidget(self.newProcessCO2ProcessBtn)
 
-        self.pushButton_16 = QPushButton(self.frame_40)
-        self.pushButton_16.setObjectName(u"pushButton_16")
-        self.pushButton_16.setMaximumSize(QSize(40, 40))
-        self.pushButton_16.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.pushButton_16.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
+        self.saveProcessCO2ProcessBtn = QPushButton(self.frame_40)
+        self.saveProcessCO2ProcessBtn.setObjectName(u"saveProcessCO2ProcessBtn")
+        self.saveProcessCO2ProcessBtn.setMaximumSize(QSize(40, 40))
+        self.saveProcessCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.saveProcessCO2ProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
 
-        self.horizontalLayout_33.addWidget(self.pushButton_16)
+        self.horizontalLayout_33.addWidget(self.saveProcessCO2ProcessBtn)
 
         self.importCO2CProcessBtn = QPushButton(self.frame_40)
         self.importCO2CProcessBtn.setObjectName(u"importCO2CProcessBtn")
@@ -1993,37 +1994,36 @@ class Ui_MainWindow(object):
         self.verticalLayout_42.setSpacing(0)
         self.verticalLayout_42.setObjectName(u"verticalLayout_42")
         self.verticalLayout_42.setContentsMargins(5, 0, 5, 0)
-        self.pushButton_10 = QPushButton(self.frame_35)
-        self.pushButton_10.setObjectName(u"pushButton_10")
-        self.pushButton_10.setMinimumSize(QSize(0, 50))
-        self.pushButton_10.setMaximumSize(QSize(16777215, 50))
-        self.pushButton_10.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.castingProcessTreeLibrary = QTreeWidget(self.frame_35)
+        __qtreewidgetitem2 = QTreeWidgetItem()
+        __qtreewidgetitem2.setText(0, u"1");
+        self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem2)
+        self.castingProcessTreeLibrary.setObjectName(u"castingProcessTreeLibrary")
+        self.castingProcessTreeLibrary.setStyleSheet(u"\n"
+"            QTreeWidget {\n"
+"                border: 1px solid #ccc;\n"
+"                font-size: 12px;\n"
+"            }\n"
+"            QHeaderView::section {\n"
+"                background-color: #f0f0f0;\n"
+"                padding: 5px;\n"
+"                border: 1px solid #ccc;\n"
+"                font-weight: bold;\n"
+"                color: #333333;\n"
+"            }\n"
+"            QTreeWidget::item {\n"
+"                height: 24px;\n"
+"                padding: 2px;\n"
+"                color: black\n"
+"                \n"
+"            }\n"
+"            QTreeWidget::item:selected {\n"
+"                background-color: #e0e0e0;\n"
+"                color: black;\n"
+"            }\n"
+"")
 
-        self.verticalLayout_42.addWidget(self.pushButton_10)
-
-        self.pushButton_11 = QPushButton(self.frame_35)
-        self.pushButton_11.setObjectName(u"pushButton_11")
-        self.pushButton_11.setMinimumSize(QSize(0, 50))
-        self.pushButton_11.setMaximumSize(QSize(16777215, 50))
-        self.pushButton_11.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_42.addWidget(self.pushButton_11)
-
-        self.pushButton_12 = QPushButton(self.frame_35)
-        self.pushButton_12.setObjectName(u"pushButton_12")
-        self.pushButton_12.setMinimumSize(QSize(0, 50))
-        self.pushButton_12.setMaximumSize(QSize(16777215, 50))
-        self.pushButton_12.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_42.addWidget(self.pushButton_12)
-
-        self.pushButton_14 = QPushButton(self.frame_35)
-        self.pushButton_14.setObjectName(u"pushButton_14")
-        self.pushButton_14.setMinimumSize(QSize(0, 50))
-        self.pushButton_14.setMaximumSize(QSize(16777215, 50))
-        self.pushButton_14.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_42.addWidget(self.pushButton_14)
+        self.verticalLayout_42.addWidget(self.castingProcessTreeLibrary)
 
 
         self.verticalLayout_41.addWidget(self.frame_35)
@@ -2034,27 +2034,6 @@ class Ui_MainWindow(object):
         self.frame_36.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_41.addWidget(self.frame_36)
-
-        self.frame_43 = QFrame(self.frame_34)
-        self.frame_43.setObjectName(u"frame_43")
-        self.frame_43.setMinimumSize(QSize(0, 55))
-        self.frame_43.setMaximumSize(QSize(16777215, 55))
-        self.frame_43.setFrameShape(QFrame.StyledPanel)
-        self.frame_43.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_35 = QHBoxLayout(self.frame_43)
-        self.horizontalLayout_35.setSpacing(0)
-        self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
-        self.horizontalLayout_35.setContentsMargins(5, 5, 5, 5)
-        self.pushButton_13 = QPushButton(self.frame_43)
-        self.pushButton_13.setObjectName(u"pushButton_13")
-        self.pushButton_13.setMinimumSize(QSize(0, 50))
-        self.pushButton_13.setMaximumSize(QSize(16777215, 50))
-        self.pushButton_13.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.horizontalLayout_35.addWidget(self.pushButton_13)
-
-
-        self.verticalLayout_41.addWidget(self.frame_43)
 
 
         self.horizontalLayout_30.addWidget(self.frame_34)
@@ -2497,10 +2476,10 @@ class Ui_MainWindow(object):
         self.frame_39.setToolTip("")
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.pushButton_15.setToolTip("")
+        self.newProcessCO2ProcessBtn.setToolTip("")
 #endif // QT_CONFIG(tooltip)
-        self.pushButton_15.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.pushButton_16.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.newProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.saveProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.importCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.exportCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
 #if QT_CONFIG(tooltip)
@@ -2523,11 +2502,6 @@ class Ui_MainWindow(object):
         self.editParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.pushButton_10.setText(QCoreApplication.translate("MainWindow", u"New Process", None))
-        self.pushButton_11.setText(QCoreApplication.translate("MainWindow", u"Draw Plot", None))
-        self.pushButton_12.setText(QCoreApplication.translate("MainWindow", u"Push", None))
-        self.pushButton_14.setText(QCoreApplication.translate("MainWindow", u"Push", None))
-        self.pushButton_13.setText(QCoreApplication.translate("MainWindow", u"Calculate", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Tab 1", None))
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
