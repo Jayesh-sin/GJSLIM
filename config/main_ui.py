@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QTreeWidgetItem, QVBoxLayout, QWidget)
 from . import resources_rc
 
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -2039,6 +2040,9 @@ class Ui_MainWindow(object):
         self.horizontalLayout_30.addWidget(self.frame_34)
 
         self.tabWidget.addTab(self.CO2EmisisonCastingTab, "")
+        self.tab = QWidget()
+        self.tab.setObjectName(u"tab")
+        self.tabWidget.addTab(self.tab, "")
 
         self.horizontalLayout_29.addWidget(self.tabWidget)
 
@@ -2502,7 +2506,8 @@ class Ui_MainWindow(object):
         self.editParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Tab 1", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("MainWindow", u"Visualization", None))
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.clearToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))

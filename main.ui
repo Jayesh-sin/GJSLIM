@@ -3389,7 +3389,7 @@ QPushButton:checked {
                    </property>
                    <widget class="QWidget" name="CO2EmisisonCastingTab">
                     <attribute name="title">
-                     <string>Tab 1</string>
+                     <string>Casting Parameters</string>
                     </attribute>
                     <layout class="QHBoxLayout" name="horizontalLayout_30">
                      <property name="spacing">
@@ -4066,6 +4066,11 @@ QPushButton:checked {
                       </widget>
                      </item>
                     </layout>
+                   </widget>
+                   <widget class="QWidget" name="tab">
+                    <attribute name="title">
+                     <string>Visualization</string>
+                    </attribute>
                    </widget>
                   </widget>
                  </item>
