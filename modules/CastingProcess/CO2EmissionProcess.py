@@ -2,7 +2,7 @@ from main import *
 import csv      
 import os, sys
 
-temp_dir = os.path.join(os.getcwd(), "temp")
+temp_dir = os.path.join(os.getcwd(), "temp\CO2EmissionProcess")
 
 class CO2EmissionProcess:
     
@@ -13,7 +13,7 @@ class CO2EmissionProcess:
         self.parent = parent
         self.tree = self.parent.CO2emissionCastingOperationTreeWidget 
         self.manageTree = self.parent.castingProcessTreeLibrary
-        
+        self.refresh_library()
 
         self.setupTree()
         
@@ -34,7 +34,9 @@ class CO2EmissionProcess:
         self.manageTree.setHeaderLabels(["Processes"])
         self.manageTree.setColumnCount(1)
         self.manageTree.setAlternatingRowColors(True)
-        
+
+
+
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         #self.tree.customContextMenuRequested.connect(self.show_context_menu)
         
@@ -80,7 +82,58 @@ class CO2EmissionProcess:
         self.parent.importCO2CProcessBtn.clicked.connect(lambda: self.import_csv(self.parent))
         self.parent.exportCO2CProcessBtn.clicked.connect(lambda: self.export_tree_to_csv(self.parent))
         self.parent.saveProcessCO2ProcessBtn.clicked.connect(lambda: self.export_tree_to_temp_csv())
+        self.parent.newProcessCO2ProcessBtn.clicked.connect(lambda: self.newProcess())
         
+    def newProcess(self):
+        """Create a new process"""
+
+        # Ask the user if they want to save the current process
+        reply = QMessageBox.question(
+            self.parent,
+            "Save Process",
+            "Do you want to save the last process before creating a new one?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.Yes
+        )
+
+        if reply == QMessageBox.Yes:
+            self.export_tree_to_temp_csv()
+
+        # Clear the tree
+        self.tree.clear()
+
+        # Set up the tree with default categories
+        self.import_csv(self.parent, self.known_csv_path)
+
+        # Refresh the library
+        self.refresh_library()
+        
+        
+    def refresh_library(self):
+        """Scans the LIBRARY_DIR and populates the tree with CSV files."""
+        self.manageTree.clear()
+        if not os.path.exists(temp_dir):
+            # Attempt to create it if it doesn't exist, as files are saved here
+            try:
+                os.makedirs(temp_dir)
+                print(f"Created library directory during refresh: {temp_dir}")
+            except OSError as e:
+                QMessageBox.warning(self.parent, "Library Directory Missing",
+                                    f"Cannot access or create library directory '{temp_dir}': {e}\n"
+                                    "CSV files cannot be listed.")
+                return
+
+        library_dir = QDir(temp_dir)
+        # Filter for CSV files
+        csv_files = library_dir.entryList(["*.csv"], QDir.Filter.Files | QDir.Filter.NoDotAndDotDot)
+
+
+        for file_name in csv_files:
+            tree_item = QTreeWidgetItem(self.manageTree, [file_name])
+            tree_item.setFlags(tree_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            tree_item.setCheckState(0, Qt.CheckState.Unchecked) # Column 0, Unchecked
+            
+                
     def export_tree_to_temp_csv(self):
         base_filename = "process"
         i = 1
@@ -96,12 +149,8 @@ class CO2EmissionProcess:
                 writer.writerow(["Path", "EmissionFactor", "Value", "Unit", "Recovered Value (%)"])
                 self.export_items(self.tree.invisibleRootItem(), "", writer)
 
-            QMessageBox.information(
-                self.parent,
-                "Temporary Export Saved",
-                f"Emission data saved as temporary file:\n{full_path}",
-                QMessageBox.Ok
-            )
+            
+            self.refresh_library()
 
         except Exception as e:
             QMessageBox.critical(
@@ -652,6 +701,7 @@ class CO2EmissionProcess:
         # Process all top-level items
         for i in range(self.tree.topLevelItemCount()):
             self.calculate_subtree_emissions(self.tree.topLevelItem(i))
+            
             
     def calculate_subtree_emissions(self, item):
         """Recursively calculate emissions for a subtree"""
@@ -1583,18 +1633,27 @@ class CO2Calculator:
         parent = item.parent()
         if not parent:
             return
-            
+           
         # Calculate sum of all child emissions
         total_emission = 0
         for i in range(parent.childCount()):
             child = parent.child(i)
             # If child is a leaf node with values
             if child.childCount() == 0 and child.text(2):  
+                # Calculate emission for leaf nodes
                 total_emission += self.calculate_item_emission(child)
-        
+            # If child is a branch node with a value (already calculated)
+            elif child.childCount() > 0 and child.text(2):
+                # Use the already calculated value
+                try:
+                    child_emission = float(child.text(2))
+                    total_emission += child_emission
+                except ValueError:
+                    pass
+       
         # Update parent's emission value (in column 2)
         parent.setText(2, str(round(total_emission, 6)))
-        
+       
         # Recursively update higher-level parents
         self.update_parent_emissions(parent)
         
