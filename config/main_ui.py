@@ -22,12 +22,11 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QTreeWidgetItem, QVBoxLayout, QWidget)
 from . import resources_rc
 
-
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1065, 796)
+        MainWindow.resize(1068, 792)
         MainWindow.setMinimumSize(QSize(800, 600))
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
@@ -1701,6 +1700,7 @@ class Ui_MainWindow(object):
         self.stackedWidget_2.addWidget(self.castingOperationPage)
         self.CO2EmissionCastingPage = QWidget()
         self.CO2EmissionCastingPage.setObjectName(u"CO2EmissionCastingPage")
+        self.CO2EmissionCastingPage.setStyleSheet(u"")
         self.horizontalLayout_29 = QHBoxLayout(self.CO2EmissionCastingPage)
         self.horizontalLayout_29.setSpacing(0)
         self.horizontalLayout_29.setObjectName(u"horizontalLayout_29")
@@ -1949,35 +1949,7 @@ class Ui_MainWindow(object):
         self.frame_34.setObjectName(u"frame_34")
         self.frame_34.setMinimumSize(QSize(200, 0))
         self.frame_34.setMaximumSize(QSize(200, 16777215))
-        self.frame_34.setStyleSheet(u"/* Frame 23 Buttons - No background image */\n"
-"#frame_34 .QPushButton {\n"
-"    border: 1px solid rgb(200, 200, 205);       /* Subtle border */\n"
-"    border-radius: 8px;                         /* Rounded corners */\n"
-"    background-color: rgb(230, 230, 235);       /* Light gray default */\n"
-"    text-align: center;                           /* Text aligned to left */\n"
-"\n"
-"    color: rgb(50, 50, 55);                     /* Dark text */\n"
-"    font-weight: normal;                        /* Optional: Normal font */\n"
-"}\n"
-"\n"
-"/* Hover state */\n"
-"#frame_34 .QPushButton:hover {\n"
-"    background-color: rgb(210, 215, 220);       /* Hover background */\n"
-"    color: rgb(30, 30, 35);                     /* Slightly darker text */\n"
-"}\n"
-"\n"
-"/* Pressed state */\n"
-"#frame_34 .QPushButton:pressed {\n"
-"    background-color: rgb(180, 185, 190);       /* Darker when clicked */\n"
-"    color: rgb(70, 70, 75);                     /* Dimmer text */\n"
-"}\n"
-"\n"
-"/* Checked state (for toggle buttons)"
-                        " */\n"
-"#frame_34 .QPushButton:checked {\n"
-"    background-color: rgb(200, 205, 210);       /* Active/toggled */\n"
-"    color: rgb(30, 30, 35);                     /* Readable active text */\n"
-"}")
+        self.frame_34.setStyleSheet(u"")
         self.frame_34.setFrameShape(QFrame.StyledPanel)
         self.frame_34.setFrameShadow(QFrame.Raised)
         self.verticalLayout_41 = QVBoxLayout(self.frame_34)
@@ -1987,7 +1959,7 @@ class Ui_MainWindow(object):
         self.frame_35 = QFrame(self.frame_34)
         self.frame_35.setObjectName(u"frame_35")
         self.frame_35.setMinimumSize(QSize(0, 250))
-        self.frame_35.setMaximumSize(QSize(16777215, 240))
+        self.frame_35.setMaximumSize(QSize(16777215, 250))
         self.frame_35.setStyleSheet(u"")
         self.frame_35.setFrameShape(QFrame.StyledPanel)
         self.frame_35.setFrameShadow(QFrame.Raised)
@@ -2033,6 +2005,79 @@ class Ui_MainWindow(object):
         self.frame_36.setObjectName(u"frame_36")
         self.frame_36.setFrameShape(QFrame.StyledPanel)
         self.frame_36.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_46 = QVBoxLayout(self.frame_36)
+        self.verticalLayout_46.setSpacing(0)
+        self.verticalLayout_46.setObjectName(u"verticalLayout_46")
+        self.verticalLayout_46.setContentsMargins(0, 0, 0, 0)
+        self.frame_47 = QFrame(self.frame_36)
+        self.frame_47.setObjectName(u"frame_47")
+        self.frame_47.setMinimumSize(QSize(0, 50))
+        self.frame_47.setMaximumSize(QSize(16777215, 50))
+        self.frame_47.setStyleSheet(u"/* Frame 5 Buttons */\n"
+"#frame_47 .QPushButton {\n"
+"    background-position: center; /* Center align background or icon */\n"
+"    background-repeat: no-repeat; /* Prevent repeating background */\n"
+"    border: 1px solid rgb(200, 200, 205); /* Lighter border color */\n"
+"    border-radius: 8px; /* Slightly rounded corners */\n"
+"    background-color: rgb(230, 230, 235); /* Light default button color */\n"
+"    text-align: left; /* Align text to the left */\n"
+"    padding-left: 48px; /* Adjust padding for text */\n"
+"    color: rgb(50, 50, 55); /* Darker text for contrast */\n"
+"}\n"
+"\n"
+"/* Hover State for Frame 5 Buttons */\n"
+"#frame_47 .QPushButton:hover {\n"
+"    background-color: rgb(210, 215, 220); /* Slightly darker hover color */\n"
+"    color: rgb(30, 30, 35); /* Slightly darker text on hover */\n"
+"}\n"
+"\n"
+"/* Pressed State for Frame 5 Buttons */\n"
+"#frame_47 .QPushButton:pressed {\n"
+"    background-color: rgb(180, 185, 190); /* Darker pressed state color */\n"
+"    color: rgb(70, 70, 75); "
+                        "/* Dimmer text for pressed state */\n"
+"}\n"
+"\n"
+"/* Active State (Optional, for toggle buttons) */\n"
+"#frame_47 .QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210); /* Light active state color */\n"
+"    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
+"}\n"
+"")
+        self.frame_47.setFrameShape(QFrame.StyledPanel)
+        self.frame_47.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_37 = QHBoxLayout(self.frame_47)
+        self.horizontalLayout_37.setSpacing(0)
+        self.horizontalLayout_37.setObjectName(u"horizontalLayout_37")
+        self.horizontalLayout_37.setContentsMargins(0, 0, 0, 0)
+        self.addParameterCO2CProcessBtn_2 = QPushButton(self.frame_47)
+        self.addParameterCO2CProcessBtn_2.setObjectName(u"addParameterCO2CProcessBtn_2")
+        self.addParameterCO2CProcessBtn_2.setMinimumSize(QSize(40, 40))
+        self.addParameterCO2CProcessBtn_2.setMaximumSize(QSize(40, 40))
+        self.addParameterCO2CProcessBtn_2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.addParameterCO2CProcessBtn_2.setStyleSheet(u"")
+
+        self.horizontalLayout_37.addWidget(self.addParameterCO2CProcessBtn_2)
+
+        self.deleteParameterCO2CProcessBtn_2 = QPushButton(self.frame_47)
+        self.deleteParameterCO2CProcessBtn_2.setObjectName(u"deleteParameterCO2CProcessBtn_2")
+        self.deleteParameterCO2CProcessBtn_2.setMinimumSize(QSize(40, 40))
+        self.deleteParameterCO2CProcessBtn_2.setMaximumSize(QSize(40, 40))
+        self.deleteParameterCO2CProcessBtn_2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.deleteParameterCO2CProcessBtn_2.setStyleSheet(u"background-image: url(:/icon/images/logo/deleteParameter.png);")
+
+        self.horizontalLayout_37.addWidget(self.deleteParameterCO2CProcessBtn_2)
+
+
+        self.verticalLayout_46.addWidget(self.frame_47)
+
+        self.frame_48 = QFrame(self.frame_36)
+        self.frame_48.setObjectName(u"frame_48")
+        self.frame_48.setFrameShape(QFrame.StyledPanel)
+        self.frame_48.setFrameShadow(QFrame.Raised)
+
+        self.verticalLayout_46.addWidget(self.frame_48)
+
 
         self.verticalLayout_41.addWidget(self.frame_36)
 
@@ -2042,6 +2087,141 @@ class Ui_MainWindow(object):
         self.tabWidget.addTab(self.CO2EmisisonCastingTab, "")
         self.tab = QWidget()
         self.tab.setObjectName(u"tab")
+        self.horizontalLayout_35 = QHBoxLayout(self.tab)
+        self.horizontalLayout_35.setSpacing(0)
+        self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
+        self.horizontalLayout_35.setContentsMargins(0, 0, 0, 0)
+        self.frame_43 = QFrame(self.tab)
+        self.frame_43.setObjectName(u"frame_43")
+        self.frame_43.setMinimumSize(QSize(550, 0))
+        self.frame_43.setMaximumSize(QSize(16777215, 16777215))
+        self.frame_43.setFrameShape(QFrame.StyledPanel)
+        self.frame_43.setFrameShadow(QFrame.Raised)
+
+        self.horizontalLayout_35.addWidget(self.frame_43)
+
+        self.frame_44 = QFrame(self.tab)
+        self.frame_44.setObjectName(u"frame_44")
+        self.frame_44.setMaximumSize(QSize(200, 16777215))
+        self.frame_44.setFrameShape(QFrame.StyledPanel)
+        self.frame_44.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_45 = QVBoxLayout(self.frame_44)
+        self.verticalLayout_45.setSpacing(0)
+        self.verticalLayout_45.setObjectName(u"verticalLayout_45")
+        self.verticalLayout_45.setContentsMargins(0, 0, 0, 0)
+        self.frame_45 = QFrame(self.frame_44)
+        self.frame_45.setObjectName(u"frame_45")
+        self.frame_45.setMaximumSize(QSize(16777215, 250))
+        self.frame_45.setFrameShape(QFrame.StyledPanel)
+        self.frame_45.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_36 = QHBoxLayout(self.frame_45)
+        self.horizontalLayout_36.setSpacing(0)
+        self.horizontalLayout_36.setObjectName(u"horizontalLayout_36")
+        self.horizontalLayout_36.setContentsMargins(5, 0, 5, 0)
+        self.castingProcessTreeLibrary_2 = QTreeWidget(self.frame_45)
+        __qtreewidgetitem3 = QTreeWidgetItem()
+        __qtreewidgetitem3.setText(0, u"1");
+        self.castingProcessTreeLibrary_2.setHeaderItem(__qtreewidgetitem3)
+        self.castingProcessTreeLibrary_2.setObjectName(u"castingProcessTreeLibrary_2")
+        self.castingProcessTreeLibrary_2.setStyleSheet(u"\n"
+"            QTreeWidget {\n"
+"                border: 1px solid #ccc;\n"
+"                font-size: 12px;\n"
+"            }\n"
+"            QHeaderView::section {\n"
+"                background-color: #f0f0f0;\n"
+"                padding: 5px;\n"
+"                border: 1px solid #ccc;\n"
+"                font-weight: bold;\n"
+"                color: #333333;\n"
+"            }\n"
+"            QTreeWidget::item {\n"
+"                height: 24px;\n"
+"                padding: 2px;\n"
+"                color: black\n"
+"                \n"
+"            }\n"
+"            QTreeWidget::item:selected {\n"
+"                background-color: #e0e0e0;\n"
+"                color: black;\n"
+"            }\n"
+"")
+
+        self.horizontalLayout_36.addWidget(self.castingProcessTreeLibrary_2)
+
+
+        self.verticalLayout_45.addWidget(self.frame_45)
+
+        self.frame_46 = QFrame(self.frame_44)
+        self.frame_46.setObjectName(u"frame_46")
+        self.frame_46.setFrameShape(QFrame.StyledPanel)
+        self.frame_46.setFrameShadow(QFrame.Raised)
+        self.frame_49 = QFrame(self.frame_46)
+        self.frame_49.setObjectName(u"frame_49")
+        self.frame_49.setGeometry(QRect(0, 0, 200, 50))
+        self.frame_49.setMinimumSize(QSize(0, 50))
+        self.frame_49.setMaximumSize(QSize(16777215, 50))
+        self.frame_49.setStyleSheet(u"/* Frame 5 Buttons */\n"
+"#frame_49 .QPushButton {\n"
+"    background-position: center; /* Center align background or icon */\n"
+"    background-repeat: no-repeat; /* Prevent repeating background */\n"
+"    border: 1px solid rgb(200, 200, 205); /* Lighter border color */\n"
+"    border-radius: 8px; /* Slightly rounded corners */\n"
+"    background-color: rgb(230, 230, 235); /* Light default button color */\n"
+"    text-align: left; /* Align text to the left */\n"
+"    padding-left: 48px; /* Adjust padding for text */\n"
+"    color: rgb(50, 50, 55); /* Darker text for contrast */\n"
+"}\n"
+"\n"
+"/* Hover State for Frame 5 Buttons */\n"
+"#frame_49 .QPushButton:hover {\n"
+"    background-color: rgb(210, 215, 220); /* Slightly darker hover color */\n"
+"    color: rgb(30, 30, 35); /* Slightly darker text on hover */\n"
+"}\n"
+"\n"
+"/* Pressed State for Frame 5 Buttons */\n"
+"#frame_49 .QPushButton:pressed {\n"
+"    background-color: rgb(180, 185, 190); /* Darker pressed state color */\n"
+"    color: rgb(70, 70, 75); "
+                        "/* Dimmer text for pressed state */\n"
+"}\n"
+"\n"
+"/* Active State (Optional, for toggle buttons) */\n"
+"#frame_49 .QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210); /* Light active state color */\n"
+"    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
+"}\n"
+"")
+        self.frame_49.setFrameShape(QFrame.StyledPanel)
+        self.frame_49.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_38 = QHBoxLayout(self.frame_49)
+        self.horizontalLayout_38.setSpacing(0)
+        self.horizontalLayout_38.setObjectName(u"horizontalLayout_38")
+        self.horizontalLayout_38.setContentsMargins(0, 0, 0, 0)
+        self.addParameterCO2CProcessBtn_3 = QPushButton(self.frame_49)
+        self.addParameterCO2CProcessBtn_3.setObjectName(u"addParameterCO2CProcessBtn_3")
+        self.addParameterCO2CProcessBtn_3.setMinimumSize(QSize(40, 40))
+        self.addParameterCO2CProcessBtn_3.setMaximumSize(QSize(40, 40))
+        self.addParameterCO2CProcessBtn_3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.addParameterCO2CProcessBtn_3.setStyleSheet(u"")
+
+        self.horizontalLayout_38.addWidget(self.addParameterCO2CProcessBtn_3)
+
+        self.deleteParameterCO2CProcessBtn_3 = QPushButton(self.frame_49)
+        self.deleteParameterCO2CProcessBtn_3.setObjectName(u"deleteParameterCO2CProcessBtn_3")
+        self.deleteParameterCO2CProcessBtn_3.setMinimumSize(QSize(40, 40))
+        self.deleteParameterCO2CProcessBtn_3.setMaximumSize(QSize(40, 40))
+        self.deleteParameterCO2CProcessBtn_3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.deleteParameterCO2CProcessBtn_3.setStyleSheet(u"background-image: url(:/icon/images/logo/deleteParameter.png);")
+
+        self.horizontalLayout_38.addWidget(self.deleteParameterCO2CProcessBtn_3)
+
+
+        self.verticalLayout_45.addWidget(self.frame_46)
+
+
+        self.horizontalLayout_35.addWidget(self.frame_44)
+
         self.tabWidget.addTab(self.tab, "")
 
         self.horizontalLayout_29.addWidget(self.tabWidget)
@@ -2394,7 +2574,7 @@ class Ui_MainWindow(object):
 
         self.stackedWidget.setCurrentIndex(0)
         self.stackedWidget_2.setCurrentIndex(3)
-        self.castingOperationTab.setCurrentIndex(1)
+        self.castingOperationTab.setCurrentIndex(0)
         self.tabWidget.setCurrentIndex(0)
 
 
@@ -2506,7 +2686,41 @@ class Ui_MainWindow(object):
         self.editParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.addParameterCO2CProcessBtn_2.setToolTip("")
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(statustip)
+        self.addParameterCO2CProcessBtn_2.setStatusTip("")
+#endif // QT_CONFIG(statustip)
+#if QT_CONFIG(whatsthis)
+        self.addParameterCO2CProcessBtn_2.setWhatsThis("")
+#endif // QT_CONFIG(whatsthis)
+#if QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_2.setAccessibleName("")
+#endif // QT_CONFIG(accessibility)
+#if QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_2.setAccessibleDescription("")
+#endif // QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_2.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.deleteParameterCO2CProcessBtn_2.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
+#if QT_CONFIG(tooltip)
+        self.addParameterCO2CProcessBtn_3.setToolTip("")
+#endif // QT_CONFIG(tooltip)
+#if QT_CONFIG(statustip)
+        self.addParameterCO2CProcessBtn_3.setStatusTip("")
+#endif // QT_CONFIG(statustip)
+#if QT_CONFIG(whatsthis)
+        self.addParameterCO2CProcessBtn_3.setWhatsThis("")
+#endif // QT_CONFIG(whatsthis)
+#if QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_3.setAccessibleName("")
+#endif // QT_CONFIG(accessibility)
+#if QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_3.setAccessibleDescription("")
+#endif // QT_CONFIG(accessibility)
+        self.addParameterCO2CProcessBtn_3.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.deleteParameterCO2CProcessBtn_3.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab), QCoreApplication.translate("MainWindow", u"Visualization", None))
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))

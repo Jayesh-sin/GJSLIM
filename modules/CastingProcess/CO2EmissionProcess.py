@@ -1,6 +1,5 @@
 from main import * 
-import csv      
-import os, sys
+
 
 temp_dir = os.path.join(os.getcwd(), "temp\CO2EmissionProcess")
 
@@ -13,6 +12,8 @@ class CO2EmissionProcess:
         self.parent = parent
         self.tree = self.parent.CO2emissionCastingOperationTreeWidget 
         self.manageTree = self.parent.castingProcessTreeLibrary
+        CO2EmissionVis = CO2EmissionVisulaization(parent = self.parent)
+
         self.refresh_library()
 
         self.setupTree()
@@ -34,7 +35,10 @@ class CO2EmissionProcess:
         self.manageTree.setHeaderLabels(["Processes"])
         self.manageTree.setColumnCount(1)
         self.manageTree.setAlternatingRowColors(True)
-
+        self.tree_synchronizer = TreeSynchronizer(
+        self.parent.castingProcessTreeLibrary,
+        self.parent.castingProcessTreeLibrary_2
+        )
 
 
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -83,6 +87,7 @@ class CO2EmissionProcess:
         self.parent.exportCO2CProcessBtn.clicked.connect(lambda: self.export_tree_to_csv(self.parent))
         self.parent.saveProcessCO2ProcessBtn.clicked.connect(lambda: self.export_tree_to_temp_csv())
         self.parent.newProcessCO2ProcessBtn.clicked.connect(lambda: self.newProcess())
+        self.manageTree.itemDoubleClicked.connect(self.handle_double_click)
         
     def newProcess(self):
         """Create a new process"""
@@ -177,7 +182,6 @@ class CO2EmissionProcess:
         current_item = self.tree.currentItem()
         
         if not current_item:
-            from PySide6.QtWidgets import QMessageBox
             QMessageBox.information(self.parent, "Selection Required",
                                 "Please select a category where you want to add the new parameter.")
             return
@@ -246,7 +250,6 @@ class CO2EmissionProcess:
 
     def choose_energy_type_dialog(self):
         """Show dialog to choose energy type: Fuel or Electrical"""
-        from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QDialogButtonBox
         
         dialog = QDialog(self.parent)
         dialog.setWindowTitle("Choose Energy Type")
@@ -273,7 +276,13 @@ class CO2EmissionProcess:
         
         dialog.exec()
         return dialog.choice
-
+    
+    def handle_double_click(self, item: QTreeWidgetItem, column: int):
+        name = item.text(column)
+        csv_path = os.path.join(temp_dir, name)
+        self.import_csv(self.parent, file_path=csv_path)
+        
+        
     def set_dialog_choice(self, dialog, choice):
         """Helper method to set the dialog choice and accept"""
         dialog.choice = choice
@@ -284,7 +293,6 @@ class CO2EmissionProcess:
         current_item = self.tree.currentItem()
         
         if not current_item:
-            from PySide6.QtWidgets import QMessageBox
             QMessageBox.information(self.parent, "Selection Required", 
                                 "Please select a parameter to edit.")
             return
@@ -293,7 +301,6 @@ class CO2EmissionProcess:
         is_predefined = current_item.data(0, Qt.UserRole)
         
         if is_predefined:
-            from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(self.parent, "Cannot Edit", 
                             "Predefined parameters cannot be edited.")
             return
@@ -380,8 +387,8 @@ class CO2EmissionProcess:
         
         if not current_item:
             # Use self.parent instead of self as the parent for QMessageBox
-            QMessageBox.information(self.parent, "Selection Required", 
-                                   "Please select a parameter to delete.")
+            QMessageBox.information(self.parent, "Selection Required",
+                                "Please select a parameter to delete.")
             return
         
         # Check if the item is predefined
@@ -389,72 +396,218 @@ class CO2EmissionProcess:
         
         if is_predefined:
             # Use self.parent instead of self as the parent for QMessageBox
-            QMessageBox.warning(self.parent, "Cannot Delete", 
-                               "Predefined parameters cannot be deleted.")
+            QMessageBox.warning(self.parent, "Cannot Delete",
+                            "Predefined parameters cannot be deleted.")
             return
         
         # Confirm delete operation
         # Use self.parent instead of self as the parent for QMessageBox
-        reply = QMessageBox.question(self.parent, "Confirm Delete", 
+        reply = QMessageBox.question(self.parent, "Confirm Delete",
                                     f"Are you sure you want to delete '{current_item.text(0)}'?",
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         
         if reply == QMessageBox.Yes:
-            # Get the parent item
-            parent = current_item.parent()
-            if parent:
-                parent.removeChild(current_item)
+            # Get the parent item before deletion
+            parent_item = current_item.parent()
+            
+            # Remove the item
+            if parent_item:
+                parent_item.removeChild(current_item)
             else:
                 # This is a top-level item
                 index = self.tree.indexOfTopLevelItem(current_item)
                 self.tree.takeTopLevelItem(index)
+            
+            # Recalculate emissions for the parent and all ancestors after deletion
+            if parent_item:
+                self.update_emissions_recursively(parent_item)
+            else:
+                # If it was a top-level item, recalculate all emissions
+                self.calculate_all_emissions()
+
+
+    def update_emissions_recursively(self, item):
+        """Recursively update emissions for an item and all its parents"""
+        current_item = item
+        
+        # Update emissions from the given item all the way up to the root
+        while current_item:
+            # Calculate total for this item based on its children
+            total = 0
+            for i in range(current_item.childCount()):
+                child = current_item.child(i)
+                if child.text(2):  # If child has a value
+                    try:
+                        child_value = float(child.text(2))
+                        # Apply recovery percentage if it's a leaf node (has no children)
+                        if child.childCount() == 0 and child.text(4):
+                            try:
+                                recovery_percent = float(child.text(4))
+                                child_value = child_value * (1 - recovery_percent / 100)
+                            except ValueError:
+                                pass
+                        total += child_value
+                    except ValueError:
+                        pass
+            
+            # Update this item's emission value
+            current_item.setText(2, str(round(total, 6)))
+            
+            # Move to parent
+            current_item = current_item.parent()
+
+
+    # Alternative simpler approach - you can use this instead of update_emissions_recursively
+    def update_all_ancestors(self, item):
+        """Update emissions for all ancestors of the given item"""
+        current_item = item
+        
+        while current_item:
+            # Use the existing calculator method if it works for single items
+            if hasattr(self.calculator, 'calculate_item_emission'):
+                self.calculator.calculate_item_emission(current_item)
+            else:
+                # Fallback to manual calculation
+                self.calculate_item_total(current_item)
+            
+            # Move to parent
+            current_item = current_item.parent()
+
+
+    def calculate_item_total(self, item):
+        """Calculate total emissions for a single item based on its children"""
+        if item.childCount() == 0:
+            return  # Leaf node, no calculation needed
+        
+        total = 0
+        for i in range(item.childCount()):
+            child = item.child(i)
+            if child.text(2):  # If child has a value
+                try:
+                    child_value = float(child.text(2))
+                    # Apply recovery if this is a leaf node
+                    if child.childCount() == 0 and child.text(4):
+                        try:
+                            recovery_percent = float(child.text(4))
+                            child_value = child_value * (1 - recovery_percent / 100)
+                        except ValueError:
+                            pass
+                    total += child_value
+                except ValueError:
+                    pass
+        
+        # Update this item's emission value
+        item.setText(2, str(round(total, 6)))
+
+
+
                 
     def edit_parameter(self):
         """Edit the selected parameter"""
         current_item = self.tree.currentItem()
         
         if not current_item:
-            from PySide6.QtWidgets import QMessageBox
             QMessageBox.information(self.parent, "Selection Required", 
-                                   "Please select a parameter to edit.")
+                                "Please select a parameter to edit.")
             return
-        
-        # Get current item data
-        item_data = {
-            "name": current_item.text(0),
-            "value": current_item.text(2),
-            "unit": current_item.text(3),
-            "is_input": current_item.data(0, Qt.UserRole + 1)
-        }
         
         # Check if the item is predefined
         is_predefined = current_item.data(0, Qt.UserRole)
         
         if is_predefined:
-            from PySide6.QtWidgets import QMessageBox
             QMessageBox.warning(self.parent, "Cannot Edit", 
-                               "Predefined parameters cannot be edited.")
+                            "Predefined parameters cannot be edited.")
             return
         
-        # Show the dialog to edit parameter details
-        dialog = MaterialDialog(self.parent, edit_mode=True, item_data=item_data)
+        # Determine what type of item this is (material, fuel, or electrical)
+        # This is a simplified approach - in reality, you might want to store this info in item data
+        item_path = self.get_item_path(current_item)
+        emission_factor_text = current_item.text(1)
+        
+        # Get current item data with all necessary fields
+        item_data = {
+            "name": current_item.text(0),
+            "value": current_item.text(2),
+            "unit": current_item.text(3),
+            "recovery": current_item.text(4),
+            "is_input": current_item.data(0, Qt.UserRole + 1)
+        }
+        
+        # Choose the right dialog based on path and emission factor format
+        if "Energy Carbon Emission" in item_path:
+            if "kWh" in current_item.text(3) or "kWh" in emission_factor_text:
+                # This is an electrical machine
+                # Parse emission factor for electrical machines
+                emission_factor = emission_factor_text.replace(" kgCO₂/kWh", "").strip()
+                item_data.update({
+                    "grid_emission": emission_factor,
+                    "energy_consumption": current_item.text(2)
+                })
+                dialog = ElectricalMachineDialog(self.parent, edit_mode=True, item_data=item_data)
+            else:
+                # This is a fuel
+                # Parse emission factor and unit for fuel
+                ef_parts = emission_factor_text.replace(" kgCO₂/", "").strip()
+                emission_factor = ef_parts.split()[0] if ef_parts else "0"
+                fuel_unit = current_item.text(3)
+                item_data.update({
+                    "emission_factor": emission_factor,
+                    "quantity": current_item.text(2),
+                    "fuel_unit": fuel_unit
+                })
+                dialog = FuelDialog(self.parent, edit_mode=True, item_data=item_data)
+        else:
+            # This is a material
+            # Parse emission factor for materials
+            emission_factor = emission_factor_text.replace(" kgCO2/kg", "").strip()
+            item_data.update({
+                "mass": current_item.text(2),
+                "carbon_emission_factor": emission_factor,
+                "material_type": "Unknown",  # You might want to store this in item data
+                "is_custom": True  # Assume custom since it's being edited
+            })
+            dialog = MaterialDialog(self.parent, edit_mode=True, item_data=item_data)
+        
+        # Show the appropriate dialog to edit parameter details
         if dialog.exec():
             data = dialog.get_data()
             
-            # Update the item with new data
-            current_item.setText(0, data["name"])
-            current_item.setText(2, data["value"])
-            current_item.setText(3, data["unit"])
+            # Update the item with new data based on dialog type
+            if isinstance(dialog, FuelDialog):
+                # For fuel parameters
+                current_item.setText(0, data["name"])
+                current_item.setText(1, data["emission_factor"] + " kgCO₂/" + data["unit"])
+                current_item.setText(2, data["quantity"])
+                current_item.setText(3, data["unit"])
+                current_item.setText(4, "0")  # Recovery stays at 0 for fuel typically
+            elif isinstance(dialog, ElectricalMachineDialog):
+                # For electrical machine parameters
+                current_item.setText(0, data["name"])
+                current_item.setText(1, data["grid_emission"] + " kgCO₂/kWh")
+                current_item.setText(2, data["energy_consumption"])
+                current_item.setText(3, "kWh")
+                current_item.setText(4, data["recovery"])
+            else:
+                # For material parameters
+                current_item.setText(0, data["name"])
+                current_item.setText(1, data["carbon_emission_factor"] + " kgCO2/kg")
+                current_item.setText(2, data["mass"])
+                current_item.setText(3, data["unit"])
+                current_item.setText(4, data["recovery"])
             
-            # Update is_input status
-            current_item.setData(0, Qt.UserRole + 1, data["is_input"])
-            
-            # Update background color based on is_input
-            for col in range(4):
-                if data["is_input"]:
-                    current_item.setBackground(col, QColor("#fff599"))
+            # Update is_input status if it exists in the data
+            if "is_input" in data:
+                current_item.setData(0, Qt.UserRole + 1, data.get("is_input", False))
+                
+                # Update background color based on is_input
+                if data.get("is_input", False):
+                    for col in range(5):  # Updated to 5 columns
+                        current_item.setBackground(col, QColor("#fff599"))
                 else:
-                    current_item.setBackground(col, QColor())
+                    for col in range(5):  # Updated to 5 columns
+                        current_item.setBackground(col, QColor())
+            
+            # Recalculate emissions after editing
             self.calculator.update_parent_emissions(current_item)
 
 
@@ -800,7 +953,7 @@ class MaterialDialog(QDialog):
             self.unit_edit.setCurrentText(item_data.get("unit", "kg"))
             self.recovery_edit.setValue(float(item_data.get("recovery", 0)))
             self.cef_edit.setValue(float(item_data.get("carbon_emission_factor", 0)))
-            self.cef_recovery_edit.setValue(float(item_data.get("carbon_emission_factor_recovery", 0)))
+            self.recovery_edit.setValue(float(item_data.get("carbon_emission_factor_recovery", 0)))
             self.is_custom_material = item_data.get("is_custom", False)
             self.update_cef_visibility()
         
@@ -1013,6 +1166,24 @@ class MaterialDialog(QDialog):
             "carbon_emission_factor": str(self.cef_edit.value()),
             "is_custom": self.is_custom_material
         }
+    def update_cef_visibility(self):
+        """Update the visibility and editability of the Carbon Emission Factor field"""
+        if self.is_custom_material:
+            # For custom materials, make CEF editable
+            self.cef_edit.setReadOnly(False)
+            self.cef_edit.setStyleSheet("")  # Remove any disabled styling
+            
+            # If it's a new custom material, clear the CEF value so user enters it
+            if not hasattr(self, '_cef_initialized') or not self._cef_initialized:
+                self.cef_edit.setValue(0.0)
+                self._cef_initialized = True
+                
+        else:
+            # For library materials, make CEF read-only (but still visible)
+            self.cef_edit.setReadOnly(True)
+            self.cef_edit.setStyleSheet("QDoubleSpinBox { background-color: #f0f0f0; }")
+            
+            # The value should already be set by material_selected() method
         
 class FuelDialog(QDialog):
     def __init__(self, parent=None, edit_mode=False, item_data=None):
@@ -1708,3 +1879,244 @@ class CO2Calculator:
 
     #     # === Total CO2 Emission ===
     #     self.create_item(self.tree, "Total CO2 Emission", None, None, "kgCO2", is_header=True, style="yellow")
+    
+class CO2EmissionVisulaization:
+    
+    def __init__(self, parent=None):
+        super().__init__()
+        self.parent = parent
+        
+        self.x = self.parent.castingProcessTreeLibrary_2
+        
+        self.x.setHeaderLabels(["Processes"])
+        self.x.setColumnCount(1)
+        self.x.setAlternatingRowColors(True)
+        self.x.addTopLevelItem(QTreeWidgetItem(["Casting Process Emission"]))
+        
+        self.trace_synchronizer = TreeSynchronizer(self.parent.castingProcessTreeLibrary, self.x)
+    
+        
+
+
+        
+
+class TreeSynchronizer(QObject):
+    """A reusable class to synchronize two tree widgets"""
+    
+    def __init__(self, tree1, tree2):
+        super().__init__()
+        self.tree1 = tree1
+        self.tree2 = tree2
+        self._syncing = False
+        
+        self.setupConnections()
+        self.setupItemAdditionInterception()
+        
+        # self.setupItemAdditionInterception()
+        # <-- ensure tree2 starts with the same items
+        
+        
+    
+    def setupConnections(self):
+        """Setup all signal connections for synchronization"""
+        # Selection sync
+        self.tree1.itemSelectionChanged.connect(lambda: self.syncSelection(self.tree1, self.tree2))
+        # self.tree2.itemSelectionChanged.connect(lambda: self.syncSelection(self.tree2, self.tree1))
+        
+        # Item changes sync
+        self.tree1.itemChanged.connect(lambda item, col: self.syncItemChange(item, col, self.tree1, self.tree2))
+        # self.tree2.itemChanged.connect(lambda item, col: self.syncItemChange(item, col, self.tree2, self.tree1))
+        
+        # Expansion sync
+        self.tree1.itemExpanded.connect(lambda item: self.syncExpansion(item, self.tree1, self.tree2, True))
+        # self.tree2.itemExpanded.connect(lambda item: self.syncExpansion(item, self.tree2, self.tree1, True))
+        self.tree1.itemCollapsed.connect(lambda item: self.syncExpansion(item, self.tree1, self.tree2, False))
+        # self.tree2.itemCollapsed.connect(lambda item: self.syncExpansion(item, self.tree2, self.tree1, False))
+    
+    def setupItemAdditionInterception(self):
+        """Setup interception of item addition methods"""
+        # Store original methods
+        self.tree1._original_addTopLevelItem = self.tree1.addTopLevelItem
+        self.tree1._original_insertTopLevelItem = self.tree1.insertTopLevelItem
+        
+        self.tree2._original_addTopLevelItem = self.tree2.addTopLevelItem
+        self.tree2._original_insertTopLevelItem = self.tree2.insertTopLevelItem
+        
+        # Replace with our custom methods
+        self.tree1.addTopLevelItem = lambda item: self.addTopLevelItemSync(self.tree1, self.tree2, item)
+        self.tree1.insertTopLevelItem = lambda index, item: self.insertTopLevelItemSync(self.tree1, self.tree2, index, item)
+        
+        self.tree2.addTopLevelItem = lambda item: self.addTopLevelItemSync(self.tree2, self.tree1, item)
+        self.tree2.insertTopLevelItem = lambda index, item: self.insertTopLevelItemSync(self.tree2, self.tree1, index, item)
+    
+    def addTopLevelItemSync(self, source_tree, target_tree, item):
+        """Synchronized addTopLevelItem"""
+        if self._syncing:
+            return source_tree._original_addTopLevelItem(item)
+        
+        self._syncing = True
+        try:
+            # Add to source tree
+            source_tree._original_addTopLevelItem(item)
+            
+            # Create and add corresponding item to target tree
+            cloned_item = self.cloneItem(item)
+            target_tree._original_addTopLevelItem(cloned_item)
+            
+        finally:
+            self._syncing = False
+    
+    def insertTopLevelItemSync(self, source_tree, target_tree, index, item):
+        """Synchronized insertTopLevelItem"""
+        if self._syncing:
+            return source_tree._original_insertTopLevelItem(index, item)
+        
+        self._syncing = True
+        try:
+            # Insert to source tree
+            source_tree._original_insertTopLevelItem(index, item)
+            
+            # Create and insert corresponding item to target tree
+            cloned_item = self.cloneItem(item)
+            target_tree._original_insertTopLevelItem(index, cloned_item)
+            
+        finally:
+            self._syncing = False
+    
+    def cloneItem(self, source_item):
+        """Create a deep clone of a tree item"""
+        # Create new item with same text for all columns
+        column_count = source_item.columnCount() if hasattr(source_item, 'columnCount') else 1
+        texts = [source_item.text(i) for i in range(column_count)]
+        cloned_item = QTreeWidgetItem(texts)
+        
+        # Copy flags
+        cloned_item.setFlags(source_item.flags())
+        
+        # Copy check states if checkable
+        for i in range(column_count):
+            if source_item.flags() & Qt.ItemIsUserCheckable:
+                cloned_item.setCheckState(i, source_item.checkState(i))
+        
+        # Recursively clone children
+        for i in range(source_item.childCount()):
+            child_clone = self.cloneItem(source_item.child(i))
+            cloned_item.addChild(child_clone)
+        
+        return cloned_item
+    
+    def syncSelection(self, source_tree, target_tree):
+        """Sync selection between trees"""
+        if self._syncing:
+            return
+        
+        self._syncing = True
+        try:
+            selected_items = source_tree.selectedItems()
+            target_tree.clearSelection()
+            
+            for item in selected_items:
+                corresponding_item = self.findCorrespondingItem(item, source_tree, target_tree)
+                if corresponding_item:
+                    corresponding_item.setSelected(True)
+        finally:
+            self._syncing = False
+    
+    def syncItemChange(self, item, column, source_tree, target_tree):
+        if self._syncing:
+            return
+
+        self._syncing = True
+        try:
+            corresponding_item = self.findCorrespondingItem(item, source_tree, target_tree)
+            if corresponding_item:
+                target_tree.blockSignals(True)
+                
+                # Sync text
+                corresponding_item.setText(column, item.text(column))
+                
+                # Sync check state
+                if item.flags() & Qt.ItemIsUserCheckable:
+                    corresponding_item.setCheckState(column, item.checkState(column))
+                
+                # Sync flags (preserving existing ones and merging)
+                source_flags = item.flags()
+                corresponding_item.setFlags(source_flags)
+
+                target_tree.blockSignals(False)
+        finally:
+            self._syncing = False
+    
+    def syncExpansion(self, item, source_tree, target_tree, expand):
+        """Sync expansion/collapse between trees"""
+        if self._syncing:
+            return
+        
+        self._syncing = True
+        try:
+            corresponding_item = self.findCorrespondingItem(item, source_tree, target_tree)
+            if corresponding_item:
+                if expand:
+                    target_tree.expandItem(corresponding_item)
+                else:
+                    target_tree.collapseItem(corresponding_item)
+        finally:
+            self._syncing = False
+    
+    def findCorrespondingItem(self, source_item, source_tree, target_tree):
+        """Find corresponding item in target tree - customize this method based on your needs"""
+        # Implementation depends on how you want to match items
+        # This example uses the path-based approach
+        return self.findItemByPath(source_item, source_tree, target_tree)
+    
+    def findItemByPath(self, source_item, source_tree, target_tree):
+        """Find item by its hierarchical path"""
+        path = []
+        current = source_item
+        
+        # Build path from item to root
+        while current:
+            parent = current.parent()
+            if parent:
+                path.insert(0, parent.indexOfChild(current))
+            else:
+                path.insert(0, source_tree.indexOfTopLevelItem(current))
+            current = parent
+        
+        # Navigate to same path in target tree
+        current_item = None
+        for i, index in enumerate(path):
+            if i == 0:
+                if index < target_tree.topLevelItemCount():
+                    current_item = target_tree.topLevelItem(index)
+                else:
+                    return None
+            else:
+                if current_item and index < current_item.childCount():
+                    current_item = current_item.child(index)
+                else:
+                    return None
+        
+        return current_item
+    
+    def syncAllItems(self):
+        """Method to manually sync all items from tree1 to tree2 (useful for initial sync)"""
+        if self._syncing:
+            return
+            
+        self._syncing = True
+        try:
+            # Clear target tree (except for any initial items you want to keep)
+            self.tree2.clear()
+            
+            # Copy all items from tree1 to tree2
+            for i in range(self.tree1.topLevelItemCount()):
+                source_item = self.tree1.topLevelItem(i)
+                cloned_item = self.cloneItem(source_item)
+                self.tree2._original_addTopLevelItem(cloned_item)
+                
+        finally:
+            self._syncing = False
+            
+            
+            

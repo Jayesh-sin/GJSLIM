@@ -1,9 +1,10 @@
 import os
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QLabel, QSizeGrip, QDialog
-from PySide6.QtCore import Qt, QRect, QPoint, QModelIndex, QDir
+import csv      
+from PySide6.QtWidgets import *
+from PySide6.QtCore import Qt, QRect, QPoint, QModelIndex, QDir, QObject, Signal
 from PySide6.QtGui import QMouseEvent, QCursor, QColor, QFont
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QTreeView
+from PySide6.QtWidgets import QGraphicsDropShadowEffect, QTreeView, QApplication, QTabWidget, QWidget, QVBoxLayout, QLabel
 from config import *  # Import the config file
 from widgets import * # Import the widgets file
 from modules import * # Import the modules file
@@ -35,6 +36,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         data_collector = DataCollector.main(self)
         
         CO2_Emission_Process = CO2EmissionProcess(parent=self)
+        
         
         
         # TopoLogy SubModule Plotting

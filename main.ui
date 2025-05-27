@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1065</width>
-    <height>796</height>
+    <width>1068</width>
+    <height>792</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -2758,7 +2758,7 @@ QPushButton:checked {
                  <item>
                   <widget class="QTabWidget" name="castingOperationTab">
                    <property name="currentIndex">
-                    <number>1</number>
+                    <number>0</number>
                    </property>
                    <widget class="QWidget" name="mainTab">
                     <attribute name="title">
@@ -3366,6 +3366,9 @@ QPushButton:checked {
                 </layout>
                </widget>
                <widget class="QWidget" name="CO2EmissionCastingPage">
+                <property name="styleSheet">
+                 <string notr="true"/>
+                </property>
                 <layout class="QHBoxLayout" name="horizontalLayout_29">
                  <property name="spacing">
                   <number>0</number>
@@ -3925,34 +3928,7 @@ QPushButton:checked {
                         </size>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">/* Frame 23 Buttons - No background image */
-#frame_34 .QPushButton {
-    border: 1px solid rgb(200, 200, 205);       /* Subtle border */
-    border-radius: 8px;                         /* Rounded corners */
-    background-color: rgb(230, 230, 235);       /* Light gray default */
-    text-align: center;                           /* Text aligned to left */
-
-    color: rgb(50, 50, 55);                     /* Dark text */
-    font-weight: normal;                        /* Optional: Normal font */
-}
-
-/* Hover state */
-#frame_34 .QPushButton:hover {
-    background-color: rgb(210, 215, 220);       /* Hover background */
-    color: rgb(30, 30, 35);                     /* Slightly darker text */
-}
-
-/* Pressed state */
-#frame_34 .QPushButton:pressed {
-    background-color: rgb(180, 185, 190);       /* Darker when clicked */
-    color: rgb(70, 70, 75);                     /* Dimmer text */
-}
-
-/* Checked state (for toggle buttons) */
-#frame_34 .QPushButton:checked {
-    background-color: rgb(200, 205, 210);       /* Active/toggled */
-    color: rgb(30, 30, 35);                     /* Readable active text */
-}</string>
+                        <string notr="true"/>
                        </property>
                        <property name="frameShape">
                         <enum>QFrame::StyledPanel</enum>
@@ -3987,7 +3963,7 @@ QPushButton:checked {
                           <property name="maximumSize">
                            <size>
                             <width>16777215</width>
-                            <height>240</height>
+                            <height>250</height>
                            </size>
                           </property>
                           <property name="styleSheet">
@@ -4060,6 +4036,169 @@ QPushButton:checked {
                           <property name="frameShadow">
                            <enum>QFrame::Raised</enum>
                           </property>
+                          <layout class="QVBoxLayout" name="verticalLayout_46">
+                           <property name="spacing">
+                            <number>0</number>
+                           </property>
+                           <property name="leftMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="topMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="rightMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="bottomMargin">
+                            <number>0</number>
+                           </property>
+                           <item>
+                            <widget class="QFrame" name="frame_47">
+                             <property name="minimumSize">
+                              <size>
+                               <width>0</width>
+                               <height>50</height>
+                              </size>
+                             </property>
+                             <property name="maximumSize">
+                              <size>
+                               <width>16777215</width>
+                               <height>50</height>
+                              </size>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">/* Frame 5 Buttons */
+#frame_47 .QPushButton {
+    background-position: center; /* Center align background or icon */
+    background-repeat: no-repeat; /* Prevent repeating background */
+    border: 1px solid rgb(200, 200, 205); /* Lighter border color */
+    border-radius: 8px; /* Slightly rounded corners */
+    background-color: rgb(230, 230, 235); /* Light default button color */
+    text-align: left; /* Align text to the left */
+    padding-left: 48px; /* Adjust padding for text */
+    color: rgb(50, 50, 55); /* Darker text for contrast */
+}
+
+/* Hover State for Frame 5 Buttons */
+#frame_47 .QPushButton:hover {
+    background-color: rgb(210, 215, 220); /* Slightly darker hover color */
+    color: rgb(30, 30, 35); /* Slightly darker text on hover */
+}
+
+/* Pressed State for Frame 5 Buttons */
+#frame_47 .QPushButton:pressed {
+    background-color: rgb(180, 185, 190); /* Darker pressed state color */
+    color: rgb(70, 70, 75); /* Dimmer text for pressed state */
+}
+
+/* Active State (Optional, for toggle buttons) */
+#frame_47 .QPushButton:checked {
+    background-color: rgb(200, 205, 210); /* Light active state color */
+    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */
+}
+</string>
+                             </property>
+                             <property name="frameShape">
+                              <enum>QFrame::StyledPanel</enum>
+                             </property>
+                             <property name="frameShadow">
+                              <enum>QFrame::Raised</enum>
+                             </property>
+                             <layout class="QHBoxLayout" name="horizontalLayout_37">
+                              <property name="spacing">
+                               <number>0</number>
+                              </property>
+                              <property name="leftMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                               <number>0</number>
+                              </property>
+                              <item>
+                               <widget class="QPushButton" name="addParameterCO2CProcessBtn_2">
+                                <property name="minimumSize">
+                                 <size>
+                                  <width>40</width>
+                                  <height>40</height>
+                                 </size>
+                                </property>
+                                <property name="maximumSize">
+                                 <size>
+                                  <width>40</width>
+                                  <height>40</height>
+                                 </size>
+                                </property>
+                                <property name="cursor">
+                                 <cursorShape>PointingHandCursor</cursorShape>
+                                </property>
+                                <property name="toolTip">
+                                 <string/>
+                                </property>
+                                <property name="statusTip">
+                                 <string/>
+                                </property>
+                                <property name="whatsThis">
+                                 <string/>
+                                </property>
+                                <property name="accessibleName">
+                                 <string/>
+                                </property>
+                                <property name="accessibleDescription">
+                                 <string/>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true"/>
+                                </property>
+                                <property name="text">
+                                 <string>PushButton</string>
+                                </property>
+                               </widget>
+                              </item>
+                              <item>
+                               <widget class="QPushButton" name="deleteParameterCO2CProcessBtn_2">
+                                <property name="minimumSize">
+                                 <size>
+                                  <width>40</width>
+                                  <height>40</height>
+                                 </size>
+                                </property>
+                                <property name="maximumSize">
+                                 <size>
+                                  <width>40</width>
+                                  <height>40</height>
+                                 </size>
+                                </property>
+                                <property name="cursor">
+                                 <cursorShape>PointingHandCursor</cursorShape>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true">background-image: url(:/icon/images/logo/deleteParameter.png);</string>
+                                </property>
+                                <property name="text">
+                                 <string>PushButton</string>
+                                </property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+                           <item>
+                            <widget class="QFrame" name="frame_48">
+                             <property name="frameShape">
+                              <enum>QFrame::StyledPanel</enum>
+                             </property>
+                             <property name="frameShadow">
+                              <enum>QFrame::Raised</enum>
+                             </property>
+                            </widget>
+                           </item>
+                          </layout>
                          </widget>
                         </item>
                        </layout>
@@ -4071,6 +4210,297 @@ QPushButton:checked {
                     <attribute name="title">
                      <string>Visualization</string>
                     </attribute>
+                    <layout class="QHBoxLayout" name="horizontalLayout_35">
+                     <property name="spacing">
+                      <number>0</number>
+                     </property>
+                     <property name="leftMargin">
+                      <number>0</number>
+                     </property>
+                     <property name="topMargin">
+                      <number>0</number>
+                     </property>
+                     <property name="rightMargin">
+                      <number>0</number>
+                     </property>
+                     <property name="bottomMargin">
+                      <number>0</number>
+                     </property>
+                     <item>
+                      <widget class="QFrame" name="frame_43">
+                       <property name="minimumSize">
+                        <size>
+                         <width>550</width>
+                         <height>0</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>16777215</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="frameShape">
+                        <enum>QFrame::StyledPanel</enum>
+                       </property>
+                       <property name="frameShadow">
+                        <enum>QFrame::Raised</enum>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QFrame" name="frame_44">
+                       <property name="maximumSize">
+                        <size>
+                         <width>200</width>
+                         <height>16777215</height>
+                        </size>
+                       </property>
+                       <property name="frameShape">
+                        <enum>QFrame::StyledPanel</enum>
+                       </property>
+                       <property name="frameShadow">
+                        <enum>QFrame::Raised</enum>
+                       </property>
+                       <layout class="QVBoxLayout" name="verticalLayout_45">
+                        <property name="spacing">
+                         <number>0</number>
+                        </property>
+                        <property name="leftMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                         <number>0</number>
+                        </property>
+                        <item>
+                         <widget class="QFrame" name="frame_45">
+                          <property name="maximumSize">
+                           <size>
+                            <width>16777215</width>
+                            <height>250</height>
+                           </size>
+                          </property>
+                          <property name="frameShape">
+                           <enum>QFrame::StyledPanel</enum>
+                          </property>
+                          <property name="frameShadow">
+                           <enum>QFrame::Raised</enum>
+                          </property>
+                          <layout class="QHBoxLayout" name="horizontalLayout_36">
+                           <property name="spacing">
+                            <number>0</number>
+                           </property>
+                           <property name="leftMargin">
+                            <number>5</number>
+                           </property>
+                           <property name="topMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="rightMargin">
+                            <number>5</number>
+                           </property>
+                           <property name="bottomMargin">
+                            <number>0</number>
+                           </property>
+                           <item>
+                            <widget class="QTreeWidget" name="castingProcessTreeLibrary_2">
+                             <property name="styleSheet">
+                              <string notr="true">
+            QTreeWidget {
+                border: 1px solid #ccc;
+                font-size: 12px;
+            }
+            QHeaderView::section {
+                background-color: #f0f0f0;
+                padding: 5px;
+                border: 1px solid #ccc;
+                font-weight: bold;
+                color: #333333;
+            }
+            QTreeWidget::item {
+                height: 24px;
+                padding: 2px;
+                color: black
+                
+            }
+            QTreeWidget::item:selected {
+                background-color: #e0e0e0;
+                color: black;
+            }
+</string>
+                             </property>
+                             <column>
+                              <property name="text">
+                               <string notr="true">1</string>
+                              </property>
+                             </column>
+                            </widget>
+                           </item>
+                          </layout>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QFrame" name="frame_46">
+                          <property name="frameShape">
+                           <enum>QFrame::StyledPanel</enum>
+                          </property>
+                          <property name="frameShadow">
+                           <enum>QFrame::Raised</enum>
+                          </property>
+                          <widget class="QFrame" name="frame_49">
+                           <property name="geometry">
+                            <rect>
+                             <x>0</x>
+                             <y>0</y>
+                             <width>200</width>
+                             <height>50</height>
+                            </rect>
+                           </property>
+                           <property name="minimumSize">
+                            <size>
+                             <width>0</width>
+                             <height>50</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16777215</width>
+                             <height>50</height>
+                            </size>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/* Frame 5 Buttons */
+#frame_49 .QPushButton {
+    background-position: center; /* Center align background or icon */
+    background-repeat: no-repeat; /* Prevent repeating background */
+    border: 1px solid rgb(200, 200, 205); /* Lighter border color */
+    border-radius: 8px; /* Slightly rounded corners */
+    background-color: rgb(230, 230, 235); /* Light default button color */
+    text-align: left; /* Align text to the left */
+    padding-left: 48px; /* Adjust padding for text */
+    color: rgb(50, 50, 55); /* Darker text for contrast */
+}
+
+/* Hover State for Frame 5 Buttons */
+#frame_49 .QPushButton:hover {
+    background-color: rgb(210, 215, 220); /* Slightly darker hover color */
+    color: rgb(30, 30, 35); /* Slightly darker text on hover */
+}
+
+/* Pressed State for Frame 5 Buttons */
+#frame_49 .QPushButton:pressed {
+    background-color: rgb(180, 185, 190); /* Darker pressed state color */
+    color: rgb(70, 70, 75); /* Dimmer text for pressed state */
+}
+
+/* Active State (Optional, for toggle buttons) */
+#frame_49 .QPushButton:checked {
+    background-color: rgb(200, 205, 210); /* Light active state color */
+    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */
+}
+</string>
+                           </property>
+                           <property name="frameShape">
+                            <enum>QFrame::StyledPanel</enum>
+                           </property>
+                           <property name="frameShadow">
+                            <enum>QFrame::Raised</enum>
+                           </property>
+                           <layout class="QHBoxLayout" name="horizontalLayout_38">
+                            <property name="spacing">
+                             <number>0</number>
+                            </property>
+                            <property name="leftMargin">
+                             <number>0</number>
+                            </property>
+                            <property name="topMargin">
+                             <number>0</number>
+                            </property>
+                            <property name="rightMargin">
+                             <number>0</number>
+                            </property>
+                            <property name="bottomMargin">
+                             <number>0</number>
+                            </property>
+                            <item>
+                             <widget class="QPushButton" name="addParameterCO2CProcessBtn_3">
+                              <property name="minimumSize">
+                               <size>
+                                <width>40</width>
+                                <height>40</height>
+                               </size>
+                              </property>
+                              <property name="maximumSize">
+                               <size>
+                                <width>40</width>
+                                <height>40</height>
+                               </size>
+                              </property>
+                              <property name="cursor">
+                               <cursorShape>PointingHandCursor</cursorShape>
+                              </property>
+                              <property name="toolTip">
+                               <string/>
+                              </property>
+                              <property name="statusTip">
+                               <string/>
+                              </property>
+                              <property name="whatsThis">
+                               <string/>
+                              </property>
+                              <property name="accessibleName">
+                               <string/>
+                              </property>
+                              <property name="accessibleDescription">
+                               <string/>
+                              </property>
+                              <property name="styleSheet">
+                               <string notr="true"/>
+                              </property>
+                              <property name="text">
+                               <string>PushButton</string>
+                              </property>
+                             </widget>
+                            </item>
+                            <item>
+                             <widget class="QPushButton" name="deleteParameterCO2CProcessBtn_3">
+                              <property name="minimumSize">
+                               <size>
+                                <width>40</width>
+                                <height>40</height>
+                               </size>
+                              </property>
+                              <property name="maximumSize">
+                               <size>
+                                <width>40</width>
+                                <height>40</height>
+                               </size>
+                              </property>
+                              <property name="cursor">
+                               <cursorShape>PointingHandCursor</cursorShape>
+                              </property>
+                              <property name="styleSheet">
+                               <string notr="true">background-image: url(:/icon/images/logo/deleteParameter.png);</string>
+                              </property>
+                              <property name="text">
+                               <string>PushButton</string>
+                              </property>
+                             </widget>
+                            </item>
+                           </layout>
+                          </widget>
+                         </widget>
+                        </item>
+                       </layout>
+                      </widget>
+                     </item>
+                    </layout>
                    </widget>
                   </widget>
                  </item>
