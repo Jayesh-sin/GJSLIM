@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QGraphicsDropShadowEffect, QTreeView, QApplication
 from config import *  # Import the config file
 from widgets import * # Import the widgets file
 from modules import * # Import the modules file
+import pandas as pd
 
 # Fix High DPI and Scale above 100%
 os.environ["QT_FONT_DPI"] = "96" # FIX Problem for High DPI and Scale above 100%

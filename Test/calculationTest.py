@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 
+temp_dir = "temp"  # Temporary directory for files
+
 class TableTab(QWidget):
     def __init__(self, parent=None, initial_data=None):
         super().__init__(parent)

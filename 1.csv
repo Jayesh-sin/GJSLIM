@@ -1,0 +1,13 @@
+Path;EmissionFactor;Value;Unit;Recovered Value (%)
+Material Carbon Emissions;;0.0;KgCO2;;True
+Material Carbon Emissions/Mold Preparation;;0;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand;;;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Additive;;;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder;;;KgCO2;;True
+Material Carbon Emissions/BatchComponents;;;KgCO2;;True
+Process Carbon Emission;;0;KgCO2;;True
+Process Carbon Emission/Melting;;;KgCO2;;True
+Process Carbon Emission/Post-Processing;;;KgCO2;;True
+Energy Carbon Emission;;0;KgCO2;;True
+Energy Carbon Emission/Diesel Usage;;;liters;;True
+Energy Carbon Emission/Natural Gas Usage;;;Kg;;True
