@@ -87,6 +87,9 @@ class CO2EmissionProcess:
         self.parent.newProcessCO2ProcessBtn.clicked.connect(lambda: self.newProcess())
         self.manageTree.itemDoubleClicked.connect(self.handle_double_click)
         
+        
+        self.parent.pieChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_file())
+        
     def newProcess(self):
         """Create a new process"""
 
@@ -149,7 +152,7 @@ class CO2EmissionProcess:
         try:
             with open(full_path, 'w', newline='', encoding='utf-8') as file:
                 writer = csv.writer(file, delimiter=';')
-                writer.writerow(["Path", "EmissionFactor", "Value", "Unit", "Recovered Value (%)"])
+                writer.writerow(["Path", "EmissionFactor", "Value", "Unit", "Recovered Value (%)", "HeadCategory"])
                 self.export_items(self.tree.invisibleRootItem(), "", writer)
 
             
@@ -787,6 +790,8 @@ class CO2EmissionProcess:
                     unit = row[3] if len(row) > 3 else ""
                     recovered_value = row[4] if len(row) > 4 else ""
                     is_header = row[5] if len(row) > 5 else False # Handle if 'is_header' is missing
+                    print(f"Processing row: {row[5]}")  # Debugging output
+                    
 
 
                     # Split path into parts
@@ -1882,49 +1887,22 @@ class CO2Calculator:
         
 
 
-class CO2Visualization(QWidget):
-    
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.parent = parent
-        self.chart_widget = MultiPlotWidget(self.parent)
-    
-    def load_and_process(csv_path):
-        
-
-        # Read the CSV file
-        df = pd.read_csv(csv_path, delimiter=';')
-            
-
-
-
-
-        # 2. Filter to only rows where HeadCategory is True
-        #    (pandas will interpret "True"/"False" as booleans by default)
-        df = df[df['HeadCategory'] == True]
-
-        # 4. Define a helper to split the Path into up to three levels
-        def split_path(path):
-            parts = path.split('/') if isinstance(path, str) else []
-            return {
-                "Category": parts[0] if len(parts) > 0 else None,
-                "Subcategory": parts[1] if len(parts) > 1 else None,
-                "Subsubcategory": parts[2] if len(parts) > 2 else None
-            }
-
-        # 5. Apply that helper and expand into three new columns
-        split_cols = df['Path'].apply(split_path).apply(pd.Series)
-        df = pd.concat([df, split_cols], axis=1)
-
-        # 6. Select only the columns you need
-        result = df[['Category', 'Subcategory', 'Subsubcategory', 'Value']]
-
-        # 7. Print out the final DataFrame
-        print(result)
         
     
-class CO2Visualization(QWidget):
 
+
+import os
+import io
+import math
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from PySide6.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, 
+                              QScrollArea, QLabel, QMessageBox, QFileDialog)
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
+
+class CO2Visualization(QWidget):
     """
     A PySide6 widget that displays multiple polar charts in a grid layout.
     """
@@ -1938,116 +1916,86 @@ class CO2Visualization(QWidget):
     def setup_ui(self):
         """Set up the user interface."""
         # Check if parent has frame_36, otherwise use self
+        target_widget = self.parent.frame_36 if hasattr(self.parent, 'frame_36') else self
         
-        target_widget = self.parent.frame_36
-
-       
-        layout = QVBoxLayout(target_widget)
-       
-        # Control panel
-        control_panel = self.create_control_panel()
-        layout.addWidget(control_panel)
-       
+        self.layout = QVBoxLayout(target_widget)
+        
         # Grid display area
         self.grid_widget = QWidget()
         self.grid_layout = QGridLayout(self.grid_widget)
+        
         grid_scroll = QScrollArea()
         grid_scroll.setWidget(self.grid_widget)
         grid_scroll.setWidgetResizable(True)
-        layout.addWidget(grid_scroll)
-    
-    def create_control_panel(self):
-        """Create the control panel with buttons and options."""
-        panel = QWidget()
-        layout = QVBoxLayout(panel)
+        self.layout.addWidget(grid_scroll)
         
-        # File operations
-        file_row = QHBoxLayout()
-        
-        self.load_button = QPushButton("Load CSV File")
-        self.load_button.clicked.connect(self.load_csv_file)
-        file_row.addWidget(self.load_button)
-        
-
-        
-        file_row.addStretch()
-        
-        # Dataset selector
-        self.dataset_combo = QComboBox()
-        self.dataset_combo.setMinimumWidth(200)
-        file_row.addWidget(QLabel("Dataset:"))
-        file_row.addWidget(self.dataset_combo)
-        
-        layout.addLayout(file_row)
-        
-        # View options
-        view_row = QHBoxLayout()
-        
-        self.refresh_button = QPushButton("Refresh Charts")
-        self.refresh_button.clicked.connect(self.refresh_charts)
-        self.refresh_button.setEnabled(False)
-        view_row.addWidget(self.refresh_button)
-        
-        self.save_all_button = QPushButton("Save All Charts")
-        self.save_all_button.clicked.connect(self.save_all_charts)
-        self.save_all_button.setEnabled(False)
-        view_row.addWidget(self.save_all_button)
-        
-        view_row.addStretch()
-        
-
-        
-        # Status
+        # Status label
         self.status_label = QLabel("No datasets loaded")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.status_label)
+        self.layout.addWidget(self.status_label)
         
-        return panel
+        # Set default grid columns
+        self.grid_cols = 2
+        
+        # Initialize with empty state
+        self.show_empty_state()
+    
+
     
     def show_empty_state(self):
         """Show empty state message."""
-        self.status_label.setText("Load CSV files to display charts")
-        # Add empty state label to grid
+        self.clear_grid()
         empty_label = QLabel("Load CSV files to start")
         empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         empty_label.setStyleSheet("color: gray; font-size: 16px; padding: 50px;")
-        self.grid_layout.addWidget(empty_label)
+        self.grid_layout.addWidget(empty_label, 0, 0)
     
     def load_csv_file(self):
-        """Load a new CSV file and add it as a dataset."""
-        file_path, _ = QFileDialog.getOpenFileName(
-            self, 
-            "Select CSV File", 
-            "", 
-            "CSV Files (*.csv);;All Files (*)"
-        )
+        """Load the CSV file selected in the tree view and add it as a dataset."""
+        # Get selected item from the tree
+        if hasattr(self.parent, 'castingProcessTreeLibrary'):
+            selected_items = self.parent.castingProcessTreeLibrary.selectedItems()
+            
+            if not selected_items:
+                QMessageBox.warning(self, "No Selection", "Please select a CSV file from the library.")
+                return
+            
+            # Get file name from selected item (assume column 0)
+            selected_item = selected_items[0]
+            selected_name = selected_item.text(0)
+            
+            # Reconstruct full file path assuming a known directory
+           
+            file_path = os.path.join(temp_dir, selected_name)
+        else:
+            # Fallback: open file dialog
+            file_path, _ = QFileDialog.getOpenFileName(
+                self, "Load CSV File", "", "CSV Files (*.csv);;All Files (*)"
+            )
+            
+        if not file_path or not os.path.isfile(file_path):
+            QMessageBox.critical(self, "File Error", f"The file does not exist:\n{file_path}")
+            return
         
-        if file_path:
-            try:
-                dataset_name = os.path.basename(file_path).replace('.csv', '')
-                
-                # Check if dataset already exists
-                counter = 1
-                original_name = dataset_name
-                while dataset_name in self.datasets:
-                    dataset_name = f"{original_name}_{counter}"
-                    counter += 1
-                
-                hierarchy = self.process_csv_file(file_path)
-                self.datasets[dataset_name] = hierarchy
-                
-                # Update UI
-                self.dataset_combo.addItem(dataset_name)
-                self.dataset_combo.setCurrentText(dataset_name)
-                
-                # self.update_grid_layout()
-                # self.update_button_states()
-                self.update_status()
-                
-            except Exception as e:
-                QMessageBox.critical(self, "Error", f"Failed to load CSV file:\n{str(e)}")
-    
-
+        try:
+            dataset_name = os.path.basename(file_path).replace('.csv', '')
+            
+            # Avoid name collisions
+            counter = 1
+            original_name = dataset_name
+            while dataset_name in self.datasets:
+                dataset_name = f"{original_name}_{counter}"
+                counter += 1
+            
+            hierarchy = self.process_csv_file(file_path)
+            self.datasets[dataset_name] = hierarchy
+            
+            # Update UI components
+            self.update_status()
+            self.update_grid_layout()  # This was missing!
+            
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to load CSV file:\n{str(e)}")
     
     def process_csv_file(self, file_path):
         """Process a CSV file and return the hierarchy."""
@@ -2218,7 +2166,7 @@ class CO2Visualization(QWidget):
         fig.tight_layout()
         return fig
     
-    def figure_to_pixmap(self, fig, width=400, height=400):
+    def figure_to_pixmap(self, fig, width=800, height=800):
         """Convert matplotlib figure to QPixmap."""
         buf = io.BytesIO()
         fig.savefig(buf, format='png', dpi=100, bbox_inches='tight')
@@ -2253,7 +2201,7 @@ class CO2Visualization(QWidget):
             self.show_empty_state()
             return
         
-        cols = self.grid_cols_spin.value()
+        cols = self.grid_cols
         row, col = 0, 0
         
         for dataset_name, hierarchy in self.datasets.items():
@@ -2266,6 +2214,8 @@ class CO2Visualization(QWidget):
             if fig:
                 pixmap = self.figure_to_pixmap(fig, 300, 300)
                 chart_label.setPixmap(pixmap)
+            else:
+                chart_label.setText(f"No data for {dataset_name}")
             
             self.grid_layout.addWidget(chart_label, row, col)
             
@@ -2277,6 +2227,12 @@ class CO2Visualization(QWidget):
     def refresh_charts(self):
         """Refresh all charts."""
         self.update_grid_layout()
+    
+    def clear_all_datasets(self):
+        """Clear all loaded datasets."""
+        self.datasets.clear()
+        self.update_status()
+        self.show_empty_state()
     
     def save_all_charts(self):
         """Save all charts to files."""
@@ -2300,13 +2256,7 @@ class CO2Visualization(QWidget):
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to save charts:\n{str(e)}")
     
-    def update_button_states(self):
-        """Update button enabled states based on data availability."""
-        has_data = len(self.datasets) > 0
-        self.refresh_button.setEnabled(has_data)
-        self.save_all_button.setEnabled(has_data)
-        self.clear_all_button.setEnabled(has_data)
-        self.remove_button.setEnabled(has_data and self.dataset_combo.count() > 0)
+
     
     def update_status(self):
         """Update status label."""
