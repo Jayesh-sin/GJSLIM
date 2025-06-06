@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.8.1
+## Created by: Qt User Interface Compiler version 6.9.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -20,8 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QPushButton, QSizePolicy, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
-from . import resources_rc  # Import the resources file
-
+from . import resources_rc
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -1864,6 +1863,17 @@ class Ui_MainWindow(object):
 "#frame_39 .QPushButton:checked {\n"
 "    background-color: rgb(200, 205, 210); /* Light active state color */\n"
 "    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
+"}\n"
+"/* Disabled State (Critical Addition!) */\n"
+"#frame_39 .QPushButton:disabled {\n"
+"        color: #777777;\n"
+"        background-color: #eeeeee;\n"
+"}\n"
+"\n"
+"/* Optional: Active/Toggled State */\n"
+"#frame_39 .QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210);\n"
+"    color: rgb(30, 30, 35);\n"
 "}\n"
 "")
         self.frame_39.setFrameShape(QFrame.StyledPanel)

@@ -20,7 +20,27 @@ class CO2EmissionProcess:
         
         self.calculator = CO2Calculator(self.tree)
         self.visualizer = CO2Visualization(parent=self.parent)
+        self.current_tab = self.parent.tabWidget_2.currentIndex()
+
+        self.parent.tabWidget_2.currentChanged.connect(self.update_button_behavior)
+        self.update_button_behavior()  # Initialize
         
+    def update_button_behavior(self):
+
+        current_tab = self.parent.tabWidget_2.currentIndex()
+        if current_tab == 0:
+            # If the current tab is CO2 Emission Process
+            self.parent.addParameterCO2CProcessBtn.setEnabled(True)
+            self.parent.functionParameterCO2CProcessBtn.setEnabled(True)
+            self.parent.editParameterCO2CProcessBtn.setEnabled(True)
+            self.parent.searchParameterCO2CProcessBtn.setEnabled(True)
+            self.parent.saveProcessCO2ProcessBtn.setEnabled(True)
+        else:
+            self.parent.addParameterCO2CProcessBtn.setEnabled(False)
+            self.parent.functionParameterCO2CProcessBtn.setEnabled(False)
+            self.parent.editParameterCO2CProcessBtn.setEnabled(False)
+            self.parent.searchParameterCO2CProcessBtn.setEnabled(False)
+            self.parent.saveProcessCO2ProcessBtn.setEnabled(False)
 
 
     def setupTree(self):
@@ -122,7 +142,7 @@ class CO2EmissionProcess:
             # Attempt to create it if it doesn't exist, as files are saved here
             try:
                 os.makedirs(temp_dir)
-                print(f"Created library directory during refresh: {temp_dir}")
+                
             except OSError as e:
                 QMessageBox.warning(self.parent, "Library Directory Missing",
                                     f"Cannot access or create library directory '{temp_dir}': {e}\n"
@@ -384,8 +404,10 @@ class CO2EmissionProcess:
     
     
     def delete_parameter(self):
-        """Delete the selected parameter if it's not predefined"""
-        current_item = self.tree.currentItem()
+        current_tab_index = self.parent.tabWidget_2.currentIndex()
+        if current_tab_index == 1:
+            self.visualizer.delete_selected_item()
+            return
         
         if not current_item:
             # Use self.parent instead of self as the parent for QMessageBox
@@ -694,7 +716,7 @@ class CO2EmissionProcess:
 
 
         
-    def create_item(self, parent, name, forumula, value, unit, recoveredValue, is_input=False, is_header=False, style=None):
+    def create_item(self, parent, name, forumula, value, unit, recoveredValue, is_input=False, is_header=False, style=False):
         """Helper function to create tree items with proper styling"""
         item = QTreeWidgetItem(parent)
         item.setText(0, name)
@@ -789,8 +811,8 @@ class CO2EmissionProcess:
                     value = row[2] if len(row) > 2 else ""
                     unit = row[3] if len(row) > 3 else ""
                     recovered_value = row[4] if len(row) > 4 else ""
-                    is_header = row[5] if len(row) > 5 else False # Handle if 'is_header' is missing
-                    print(f"Processing row: {row[5]}")  # Debugging output
+                    is_header = row[5].lower() == 'true' if len(row) > 5 else False # Handle if 'is_header' is missing
+                    
                     
 
 
@@ -804,7 +826,7 @@ class CO2EmissionProcess:
                     for i, part in enumerate(path_parts):
                         # Build the current path
                         current_path = current_path + part if i == 0 else current_path + '/' + part
-
+                        
                         if current_path not in items:
                             # Create a new item
                             if parent_item is None:
@@ -820,6 +842,7 @@ class CO2EmissionProcess:
                         if is_header:
                             font = QFont()
                             font.setBold(True)
+                            
                             items[current_path].setFont(0, font)
                             for col in range(5): # Assuming you want to color all data columns
                                 items[current_path].setBackground(col, QColor("#f0f0f0"))
@@ -1897,10 +1920,6 @@ import math
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
-from PySide6.QtWidgets import (QWidget, QVBoxLayout, QGridLayout, 
-                              QScrollArea, QLabel, QMessageBox, QFileDialog)
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QPixmap
 
 class CO2Visualization(QWidget):
     """
@@ -1910,6 +1929,11 @@ class CO2Visualization(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.datasets = {}  # Store multiple datasets {name: hierarchy}
+        self.chart_widgets = {}  # Store chart widgets for selection {name: widget}
+        self.selected_chart = None  # Currently selected chart name
+        self.chart_size = 400  # pixels
+        self.figure_size = (6, 6)  # inches
+        self.figure_dpi = 150
         self.parent = parent
         self.setup_ui()
     
@@ -1919,6 +1943,15 @@ class CO2Visualization(QWidget):
         target_widget = self.parent.frame_36 if hasattr(self.parent, 'frame_36') else self
         
         self.layout = QVBoxLayout(target_widget)
+        
+        # Control buttons
+        button_layout = QHBoxLayout()
+
+        
+
+        
+        button_layout.addStretch()
+        self.layout.addLayout(button_layout)
         
         # Grid display area
         self.grid_widget = QWidget()
@@ -1939,9 +1972,7 @@ class CO2Visualization(QWidget):
         
         # Initialize with empty state
         self.show_empty_state()
-    
 
-    
     def show_empty_state(self):
         """Show empty state message."""
         self.clear_grid()
@@ -1965,7 +1996,6 @@ class CO2Visualization(QWidget):
             selected_name = selected_item.text(0)
             
             # Reconstruct full file path assuming a known directory
-           
             file_path = os.path.join(temp_dir, selected_name)
         else:
             # Fallback: open file dialog
@@ -1992,7 +2022,7 @@ class CO2Visualization(QWidget):
             
             # Update UI components
             self.update_status()
-            self.update_grid_layout()  # This was missing!
+            self.update_grid_layout()
             
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to load CSV file:\n{str(e)}")
@@ -2073,7 +2103,7 @@ class CO2Visualization(QWidget):
         if total <= 0:
             return None
         
-        fig = Figure(figsize=figure_size, dpi=100)
+        fig = Figure(figsize=figure_size, dpi=150)
         ax = fig.add_subplot(111, polar=True)
         ax.set_axis_off()
         
@@ -2166,10 +2196,10 @@ class CO2Visualization(QWidget):
         fig.tight_layout()
         return fig
     
-    def figure_to_pixmap(self, fig, width=800, height=800):
+    def figure_to_pixmap(self, fig, width=600, height=600):
         """Convert matplotlib figure to QPixmap."""
         buf = io.BytesIO()
-        fig.savefig(buf, format='png', dpi=100, bbox_inches='tight')
+        fig.savefig(buf, format='png', dpi=300, bbox_inches='tight')
         buf.seek(0)
         
         pixmap = QPixmap()
@@ -2183,7 +2213,6 @@ class CO2Visualization(QWidget):
         
         plt.close(fig)
         buf.close()
-        
         return scaled_pixmap
     
     def clear_grid(self):
@@ -2192,37 +2221,138 @@ class CO2Visualization(QWidget):
             child = self.grid_layout.itemAt(i).widget()
             if child:
                 child.setParent(None)
-    
+        self.chart_widgets.clear()
+        self.selected_chart = None
+
+    def create_clickable_chart_widget(self, dataset_name, hierarchy, chart_size, fig_size):
+        """Create a clickable chart widget."""
+        # Create container widget
+        container = QWidget()
+        container.setFixedSize(chart_size + 20, chart_size + 60)  # Extra space for title and selection
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(5, 5, 5, 5)
+        
+        # Title label
+        title_label = QLabel(dataset_name)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
+        container_layout.addWidget(title_label)
+        
+        # Chart label
+        chart_label = QLabel()
+        chart_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        chart_label.setFixedSize(chart_size, chart_size)
+        chart_label.setStyleSheet("border: 2px solid gray; margin: 2px;")
+        
+        # Make it clickable
+        def mouse_press_event(event):
+            self.select_chart(dataset_name)
+        
+        chart_label.mousePressEvent = mouse_press_event
+        
+        # Generate chart
+        fig = self.create_chart_figure(hierarchy, title="", figure_size=fig_size)
+        if fig:
+            pixmap = self.figure_to_pixmap(fig, chart_size, chart_size)
+            chart_label.setPixmap(pixmap)
+        else:
+            chart_label.setText(f"No data for {dataset_name}")
+        
+        container_layout.addWidget(chart_label)
+        
+        # Store references
+        container.chart_label = chart_label
+        container.title_label = title_label
+        container.dataset_name = dataset_name
+        
+        return container
+
+    def select_chart(self, dataset_name):
+        """Select a chart and update visual feedback."""
+        # Deselect previous chart
+        if self.selected_chart and self.selected_chart in self.chart_widgets:
+            prev_widget = self.chart_widgets[self.selected_chart]
+            prev_widget.chart_label.setStyleSheet("border: 2px solid gray; margin: 2px;")
+            prev_widget.title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
+        
+        # Select new chart
+        self.selected_chart = dataset_name
+        if dataset_name in self.chart_widgets:
+            widget = self.chart_widgets[dataset_name]
+            widget.chart_label.setStyleSheet("border: 3px solid blue; margin: 2px; background-color: #e6f3ff;")
+            widget.title_label.setStyleSheet("font-weight: bold; font-size: 12px; color: blue;")
+        
+
     def update_grid_layout(self):
-        """Update the grid layout with all charts."""
+        """Update the grid layout with all charts with dynamic sizing."""
         self.clear_grid()
         
         if not self.datasets:
             self.show_empty_state()
             return
         
+        # Calculate available space and determine grid columns
+        available_width = self.grid_widget.width()
+        self.grid_cols = max(1, available_width // 450)
+        
+        # Determine chart size based on number of charts
+        num_charts = len(self.datasets)
+        if num_charts == 1:
+            chart_size = 600
+            fig_size = (8, 8)
+        elif num_charts <= 4:
+            chart_size = 450
+            fig_size = (6, 6)
+        else:
+            chart_size = 400
+            fig_size = (5, 5)
+        
+        # Apply the sizing
         cols = self.grid_cols
         row, col = 0, 0
         
         for dataset_name, hierarchy in self.datasets.items():
-            chart_label = QLabel()
-            chart_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            chart_label.setMinimumSize(300, 300)
-            chart_label.setStyleSheet("border: 1px solid gray; margin: 5px;")
+            chart_widget = self.create_clickable_chart_widget(dataset_name, hierarchy, chart_size, fig_size)
+            self.chart_widgets[dataset_name] = chart_widget
             
-            fig = self.create_chart_figure(hierarchy, title=dataset_name, figure_size=(6, 6))
-            if fig:
-                pixmap = self.figure_to_pixmap(fig, 300, 300)
-                chart_label.setPixmap(pixmap)
-            else:
-                chart_label.setText(f"No data for {dataset_name}")
-            
-            self.grid_layout.addWidget(chart_label, row, col)
+            self.grid_layout.addWidget(chart_widget, row, col)
             
             col += 1
             if col >= cols:
                 col = 0
                 row += 1
+        
+
+
+
+    def delete_selected_item(self):
+        """Delete the currently selected chart."""
+        if not self.selected_chart:
+            QMessageBox.warning(self, "No Selection", "Please select a chart to delete.")
+            return
+        
+        reply = QMessageBox.question(
+            self, "Confirm Deletion", 
+            f"Are you sure you want to delete the chart '{self.selected_chart}'?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            # Remove from datasets
+            if self.selected_chart in self.datasets:
+                del self.datasets[self.selected_chart]
+            
+            # Clear selection
+            self.selected_chart = None
+            
+            # Update UI
+            self.update_status()
+            self.update_grid_layout()
+            
+            QMessageBox.information(self, "Success", "Chart deleted successfully.")
+
+
     
     def refresh_charts(self):
         """Refresh all charts."""
@@ -2230,9 +2360,18 @@ class CO2Visualization(QWidget):
     
     def clear_all_datasets(self):
         """Clear all loaded datasets."""
-        self.datasets.clear()
-        self.update_status()
-        self.show_empty_state()
+        reply = QMessageBox.question(
+            self, "Confirm Clear All", 
+            "Are you sure you want to delete all charts?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            self.datasets.clear()
+            self.selected_chart = None
+            self.update_status()
+            self.show_empty_state()
     
     def save_all_charts(self):
         """Save all charts to files."""
@@ -2255,8 +2394,6 @@ class CO2Visualization(QWidget):
             QMessageBox.information(self, "Success", f"All charts saved to:\n{folder_path}")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to save charts:\n{str(e)}")
-    
-
     
     def update_status(self):
         """Update status label."""

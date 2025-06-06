@@ -3690,6 +3690,17 @@ QPushButton:checked {
     background-color: rgb(200, 205, 210); /* Light active state color */
     color: rgb(30, 30, 35); /* Keep text readable and slightly bold */
 }
+/* Disabled State (Critical Addition!) */
+#frame_39 .QPushButton:disabled {
+        color: #777777;
+        background-color: #eeeeee;
+}
+
+/* Optional: Active/Toggled State */
+#frame_39 .QPushButton:checked {
+    background-color: rgb(200, 205, 210);
+    color: rgb(30, 30, 35);
+}
 </string>
                       </property>
                       <property name="frameShape">
