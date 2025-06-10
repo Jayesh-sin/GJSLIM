@@ -1,19 +1,32 @@
 from main import * 
 import pandas as pd
+from PySide6.QtWebEngineWidgets import QWebEngineView
+
+
+import io
+import math
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+
 
 temp_dir = os.path.join(os.getcwd(), "temp\CO2EmissionProcess")
+
+
 
 class CO2EmissionProcess:
     
     def __init__(self, parent=None):
+        from main import TreeSelectionManager  # Import here instead of at the top
         ''' This function initializes the CO2EmissionProcess class.
             It sets up the UI elements and connects signals to slots.
         '''
         self.parent = parent
         self.tree = self.parent.CO2emissionCastingOperationTreeWidget 
         self.manageTree = self.parent.castingProcessTreeLibrary
-        
 
+        self.selection_treeManager = TreeSelectionManager(self.tree)
+        self.selection_libManager = TreeSelectionManager(self.manageTree)
         self.refresh_library()
 
         self.setupTree()
@@ -35,12 +48,15 @@ class CO2EmissionProcess:
             self.parent.editParameterCO2CProcessBtn.setEnabled(True)
             self.parent.searchParameterCO2CProcessBtn.setEnabled(True)
             self.parent.saveProcessCO2ProcessBtn.setEnabled(True)
+            self.parent.importCO2CProcessBtn.setEnabled(True)
+            self.parent.exportCO2CProcessBtn.setEnabled(True)
         else:
             self.parent.addParameterCO2CProcessBtn.setEnabled(False)
             self.parent.functionParameterCO2CProcessBtn.setEnabled(False)
             self.parent.editParameterCO2CProcessBtn.setEnabled(False)
             self.parent.searchParameterCO2CProcessBtn.setEnabled(False)
-            self.parent.saveProcessCO2ProcessBtn.setEnabled(False)
+            self.parent.importCO2CProcessBtn.setEnabled(False)
+            self.parent.exportCO2CProcessBtn.setEnabled(False)
 
 
     def setupTree(self):
@@ -108,10 +124,18 @@ class CO2EmissionProcess:
         self.manageTree.itemDoubleClicked.connect(self.handle_double_click)
         
         
-        self.parent.pieChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_file())
+        self.parent.pieChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="pie"))
         
+        self.parent.barChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="auto_bar"))
+
+        self.parent.SankeyChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="sankey_diagram"))
     def newProcess(self):
         """Create a new process"""
+        
+        current_tab_index = self.parent.tabWidget_2.currentIndex()
+        if current_tab_index == 1:
+            self.visualizer.clear_all_datasets()
+            return
 
         # Ask the user if they want to save the current process
         reply = QMessageBox.question(
@@ -136,31 +160,38 @@ class CO2EmissionProcess:
         
         
     def refresh_library(self):
-        """Scans the LIBRARY_DIR and populates the tree with CSV files."""
+        """Scans the LIBRARY_DIR and populates the tree with CSV files (checkable)."""
         self.manageTree.clear()
         if not os.path.exists(temp_dir):
             # Attempt to create it if it doesn't exist, as files are saved here
             try:
                 os.makedirs(temp_dir)
-                
             except OSError as e:
                 QMessageBox.warning(self.parent, "Library Directory Missing",
-                                    f"Cannot access or create library directory '{temp_dir}': {e}\n"
-                                    "CSV files cannot be listed.")
+                                f"Cannot access or create library directory '{temp_dir}': {e}\n"
+                                "CSV files cannot be listed.")
                 return
 
         library_dir = QDir(temp_dir)
         # Filter for CSV files
         csv_files = library_dir.entryList(["*.csv"], QDir.Filter.Files | QDir.Filter.NoDotAndDotDot)
 
-
         for file_name in csv_files:
             tree_item = QTreeWidgetItem(self.manageTree, [file_name])
+            # Make items checkable by adding the ItemIsUserCheckable flag
             tree_item.setFlags(tree_item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            tree_item.setCheckState(0, Qt.CheckState.Unchecked) # Column 0, Unchecked
-            
-                
+            # Set initial state to unchecked
+            tree_item.setCheckState(0, Qt.CheckState.Unchecked)
+                    
     def export_tree_to_temp_csv(self):
+        
+        current_tab_index = self.parent.tabWidget_2.currentIndex()
+        if current_tab_index == 1:
+            self.visualizer.save_selected_chart()
+            return
+        
+        
+        
         base_filename = "process"
         i = 1
         while True:
@@ -402,38 +433,163 @@ class CO2EmissionProcess:
             item = item.parent()
         return "/".join(path)
     
-    
+            
     def delete_parameter(self):
         current_tab_index = self.parent.tabWidget_2.currentIndex()
         if current_tab_index == 1:
             self.visualizer.delete_selected_item()
             return
         
+
+        checked_items = []
+
+            
+        def find_checked_items(item):
+            """Recursively find all checked items in the tree"""
+            if item.checkState(0) == Qt.Checked:
+                checked_items.append(item)
+        
+            # Check all children recursively
+            for i in range(item.childCount()):
+                find_checked_items(item.child(i))
+    
+        tree_widget = self.parent.castingProcessTreeLibrary
+        for i in range(tree_widget.topLevelItemCount()):
+            find_checked_items(tree_widget.topLevelItem(i))  # Call without self
+        
+
+            
+        if len(checked_items) != 0:
+            # Get all file names for confirmation message
+            file_names = [item.text(0) for item in checked_items]
+            
+            # Confirm delete operation for all checked items
+            if len(checked_items) == 1:
+                message = f"Are you sure you want to delete the checked item '{file_names[0]}' from the library?\n\nThis will permanently delete the file from disk."
+            else:
+                files_list = '\n'.join([f"• {name}" for name in file_names])
+                message = f"Are you sure you want to delete the following {len(checked_items)} checked items from the library?\n\n{files_list}\n\nThis will permanently delete these files from disk."
+            
+            reply = QMessageBox.question(
+                self.parent,
+                "Confirm Delete",
+                message,
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No
+            )
+            
+            if reply == QMessageBox.Yes:
+                deleted_files = []
+                failed_files = []
+                
+                # Sort items by their position in the tree (bottom to top) to avoid index issues during deletion
+                checked_items.sort(key=lambda item: tree_widget.indexOfTopLevelItem(item) if item.parent() is None 
+                                else item.parent().indexOfChild(item), reverse=True)
+                
+                for checked_item in checked_items:
+                    file_name = checked_item.text(0)
+                    
+                    try:
+                        # Construct the full file path (assuming temp_dir is your file directory)
+                        file_path = os.path.join(temp_dir, file_name)
+                        
+                        # Delete the actual file if it exists
+                        if os.path.exists(file_path):
+                            os.remove(file_path)
+                            print(f"File deleted: {file_path}")
+                            deleted_files.append(file_name)
+                        else:
+                            print(f"File not found: {file_path}")
+                            failed_files.append(f"{file_name} (file not found)")
+                        
+                        # Get the parent item before deletion from tree
+                        parent_item = checked_item.parent()
+                        
+                        # Remove the item from castingProcessTreeLibrary
+                        if parent_item:
+                            parent_item.removeChild(checked_item)
+                        else:
+                            # This is a top-level item
+                            index = tree_widget.indexOfTopLevelItem(checked_item)
+                            tree_widget.takeTopLevelItem(index)
+                        
+                        # Also remove from datasets if it exists in the visualizer
+                        if hasattr(self, 'visualizer') and hasattr(self.visualizer, 'datasets'):
+                            dataset_name = os.path.splitext(file_name)[0]  # Remove .csv extension
+                            if dataset_name in self.visualizer.datasets:
+                                del self.visualizer.datasets[dataset_name]
+                                print(f"Dataset removed from visualizer: {dataset_name}")
+                    
+                    except OSError as e:
+                        print(f"Failed to delete file '{file_name}': {str(e)}")
+                        failed_files.append(f"{file_name} ({str(e)})")
+                    except Exception as e:
+                        print(f"Error deleting '{file_name}': {str(e)}")
+                        failed_files.append(f"{file_name} ({str(e)})")
+                
+                # Update visualizer UI if any datasets were removed
+                if hasattr(self, 'visualizer') and hasattr(self.visualizer, 'datasets'):
+                    self.visualizer.update_status()
+                    self.visualizer.update_grid_layout()
+                
+                # Show result message
+                if deleted_files and not failed_files:
+                    # All files deleted successfully
+                    if len(deleted_files) == 1:
+                        message = f"'{deleted_files[0]}' has been deleted from the library and filesystem."
+                    else:
+                        message = f"{len(deleted_files)} checked files have been deleted from the library and filesystem."
+                    QMessageBox.information(self.parent, "Success", message)
+                
+                elif deleted_files and failed_files:
+                    # Some files deleted, some failed
+                    success_list = '\n'.join([f"✓ {name}" for name in deleted_files])
+                    failed_list = '\n'.join([f"✗ {name}" for name in failed_files])
+                    message = f"Deletion completed with some issues:\n\nSuccessfully deleted:\n{success_list}\n\nFailed to delete:\n{failed_list}"
+                    QMessageBox.warning(self.parent, "Partial Success", message)
+                
+                else:
+                    # All files failed to delete
+                    failed_list = '\n'.join([f"• {name}" for name in failed_files])
+                    message = f"Failed to delete the following files:\n\n{failed_list}"
+                    QMessageBox.critical(self.parent, "Deletion Failed", message)
+        
+
+            return
+    
+
+        
+        
+        
+
+        # Original logic for other tree (assuming it's self.tree)
+        current_item = self.tree.currentItem() if hasattr(self, 'tree') else None
+        
         if not current_item:
             # Use self.parent instead of self as the parent for QMessageBox
             QMessageBox.information(self.parent, "Selection Required",
                                 "Please select a parameter to delete.")
             return
-        
+    
         # Check if the item is predefined
         is_predefined = current_item.data(0, Qt.UserRole)
-        
+    
         if is_predefined:
             # Use self.parent instead of self as the parent for QMessageBox
             QMessageBox.warning(self.parent, "Cannot Delete",
                             "Predefined parameters cannot be deleted.")
             return
-        
+    
         # Confirm delete operation
         # Use self.parent instead of self as the parent for QMessageBox
         reply = QMessageBox.question(self.parent, "Confirm Delete",
                                     f"Are you sure you want to delete '{current_item.text(0)}'?",
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        
+    
         if reply == QMessageBox.Yes:
             # Get the parent item before deletion
             parent_item = current_item.parent()
-            
+        
             # Remove the item
             if parent_item:
                 parent_item.removeChild(current_item)
@@ -441,7 +597,7 @@ class CO2EmissionProcess:
                 # This is a top-level item
                 index = self.tree.indexOfTopLevelItem(current_item)
                 self.tree.takeTopLevelItem(index)
-            
+        
             # Recalculate emissions for the parent and all ancestors after deletion
             if parent_item:
                 self.update_emissions_recursively(parent_item)
@@ -1913,17 +2069,10 @@ class CO2Calculator:
         
     
 
-
-import os
-import io
-import math
-import pandas as pd
-import matplotlib.pyplot as plt
-from matplotlib.figure import Figure
-
 class CO2Visualization(QWidget):
     """
-    A PySide6 widget that displays multiple polar charts in a grid layout.
+    A PySide6 widget that displays multiple charts in a grid layout.
+    Supports pie charts, stacked bar charts, and grouped bar charts.
     """
     
     def __init__(self, parent=None):
@@ -1931,6 +2080,7 @@ class CO2Visualization(QWidget):
         self.datasets = {}  # Store multiple datasets {name: hierarchy}
         self.chart_widgets = {}  # Store chart widgets for selection {name: widget}
         self.selected_chart = None  # Currently selected chart name
+        self.current_chart_type = "pie"  # Current chart type: "pie", "stacked_bar", "grouped_bar"
         self.chart_size = 400  # pixels
         self.figure_size = (6, 6)  # inches
         self.figure_dpi = 150
@@ -1946,10 +2096,6 @@ class CO2Visualization(QWidget):
         
         # Control buttons
         button_layout = QHBoxLayout()
-
-        
-
-        
         button_layout.addStretch()
         self.layout.addLayout(button_layout)
         
@@ -1981,52 +2127,121 @@ class CO2Visualization(QWidget):
         empty_label.setStyleSheet("color: gray; font-size: 16px; padding: 50px;")
         self.grid_layout.addWidget(empty_label, 0, 0)
     
-    def load_csv_file(self):
-        """Load the CSV file selected in the tree view and add it as a dataset."""
-        # Get selected item from the tree
-        if hasattr(self.parent, 'castingProcessTreeLibrary'):
-            selected_items = self.parent.castingProcessTreeLibrary.selectedItems()
-            
-            if not selected_items:
-                QMessageBox.warning(self, "No Selection", "Please select a CSV file from the library.")
-                return
-            
-            # Get file name from selected item (assume column 0)
-            selected_item = selected_items[0]
-            selected_name = selected_item.text(0)
-            
-            # Reconstruct full file path assuming a known directory
-            file_path = os.path.join(temp_dir, selected_name)
-        else:
-            # Fallback: open file dialog
-            file_path, _ = QFileDialog.getOpenFileName(
-                self, "Load CSV File", "", "CSV Files (*.csv);;All Files (*)"
-            )
-            
-        if not file_path or not os.path.isfile(file_path):
-            QMessageBox.critical(self, "File Error", f"The file does not exist:\n{file_path}")
+    def load_csv_files_and_create_charts(self, chart_type="pie"):
+        """
+        Load CSV files and create charts based on the specified type.
+        
+        Args:
+            chart_type (str): Type of chart to create ("pie", "stacked_bar", "grouped_bar")
+        """
+        self.current_chart_type = chart_type
+        
+        # Get selected files from tree
+        checked_files = self.get_checked_files_from_tree()
+        
+        if not checked_files:
+            QMessageBox.warning(self, "No Selection", "Please check CSV files from the library that you want to load.")
             return
         
-        try:
-            dataset_name = os.path.basename(file_path).replace('.csv', '')
-            
-            # Avoid name collisions
-            counter = 1
-            original_name = dataset_name
-            while dataset_name in self.datasets:
-                dataset_name = f"{original_name}_{counter}"
-                counter += 1
-            
-            hierarchy = self.process_csv_file(file_path)
-            self.datasets[dataset_name] = hierarchy
-            
-            # Update UI components
-            self.update_status()
-            self.update_grid_layout()
-            
-        except Exception as e:
-            QMessageBox.critical(self, "Error", f"Failed to load CSV file:\n{str(e)}")
+        # Determine chart type based on number of files if not explicitly set
+        if chart_type == "auto_bar":
+            if len(checked_files) == 1:
+                self.current_chart_type = "stacked_bar"
+            else:
+                self.current_chart_type = "grouped_bar"
+        
+        # Load the files
+        self.load_selected_csv_files(checked_files)
     
+    def get_checked_files_from_tree(self):
+        """Get list of checked files from the tree widget."""
+        if not hasattr(self.parent, 'castingProcessTreeLibrary'):
+            return []
+        
+        checked_items = []
+        
+        def find_checked_items(item):
+            """Recursively find all checked items in the tree"""
+            if item.checkState(0) == Qt.Checked:
+                checked_items.append(item)
+            
+            # Check all children recursively
+            for i in range(item.childCount()):
+                find_checked_items(item.child(i))
+
+        tree_widget = self.parent.castingProcessTreeLibrary
+        for i in range(tree_widget.topLevelItemCount()):
+            find_checked_items(tree_widget.topLevelItem(i))
+        
+        return checked_items
+    
+    def load_selected_csv_files(self, checked_items):
+        """Load the selected CSV files and process them."""
+        loaded_files = []
+        failed_files = []
+        
+        # Clear existing datasets
+        self.datasets.clear()
+        
+        # Process each checked item
+        for checked_item in checked_items:
+            checked_name = checked_item.text(0)
+            
+            # Reconstruct full file path assuming a known directory
+            file_path = os.path.join(temp_dir, checked_name)
+            
+            if not os.path.isfile(file_path):
+                failed_files.append(f"{checked_name} (file not found)")
+                continue
+            
+            try:
+                dataset_name = os.path.basename(file_path).replace('.csv', '')
+                
+                # Avoid name collisions
+                counter = 1
+                original_name = dataset_name
+                while dataset_name in self.datasets:
+                    dataset_name = f"{original_name}_{counter}"
+                    counter += 1
+                
+                hierarchy = self.process_csv_file(file_path)
+                self.datasets[dataset_name] = hierarchy
+                loaded_files.append(checked_name)
+                
+            except Exception as e:
+                failed_files.append(f"{checked_name} ({str(e)})")
+        
+        # Update UI components after loading all files
+        self.update_status()
+        self.update_grid_layout()
+        
+        # Show result message
+        self.show_loading_results(loaded_files, failed_files)
+    
+    def show_loading_results(self, loaded_files, failed_files):
+        """Show the results of the file loading process."""
+        if loaded_files and not failed_files:
+            # All files loaded successfully
+            if len(loaded_files) == 1:
+                message = f"'{loaded_files[0]}' has been loaded successfully."
+            else:
+                message = f"{len(loaded_files)} checked files have been loaded successfully."
+            QMessageBox.information(self, "Success", message)
+        
+        elif loaded_files and failed_files:
+            # Some files loaded, some failed
+            success_list = '\n'.join([f"✓ {name}" for name in loaded_files])
+            failed_list = '\n'.join([f"✗ {name}" for name in failed_files])
+            message = f"Loading completed with some issues:\n\nSuccessfully loaded:\n{success_list}\n\nFailed to load:\n{failed_list}"
+            QMessageBox.warning(self, "Partial Success", message)
+        
+        else:
+            # All files failed to load
+            failed_list = '\n'.join([f"• {name}" for name in failed_files])
+            message = f"Failed to load the following files:\n\n{failed_list}"
+            QMessageBox.critical(self, "Loading Failed", message)
+    
+    # Keep existing CSV processing methods unchanged
     def process_csv_file(self, file_path):
         """Process a CSV file and return the hierarchy."""
         # Read the CSV (semicolon-delimited)
@@ -2094,12 +2309,32 @@ class CO2Visualization(QWidget):
         
         return hierarchy
     
-    def create_chart_figure(self, hierarchy, title="", figure_size=(8, 8)):
-        """Create a polar chart figure from hierarchy data."""
+    def create_chart_figure(self, hierarchy_or_datasets, title="", figure_size=(8, 8)):
+        """
+        Create a chart figure based on the current chart type.
+        
+        Args:
+            hierarchy_or_datasets: Single hierarchy dict for pie/stacked bar, or datasets dict for grouped bar
+            title: Chart title
+            figure_size: Figure size tuple
+        """
+        if self.current_chart_type == "pie":
+            return self.create_pie_chart_figure(hierarchy_or_datasets, title, figure_size)
+        elif self.current_chart_type == "stacked_bar":
+            return self.create_stacked_bar_chart_figure(hierarchy_or_datasets, title, figure_size)
+        elif self.current_chart_type == "grouped_bar":
+            return self.create_grouped_bar_chart_figure(hierarchy_or_datasets, title, figure_size)
+        elif self.current_chart_type == "sankey_diagram":
+            return self.create_sankey_diagram_figure(hierarchy_or_datasets, title, figure_size)
+        else:
+            return None
+    
+    def create_pie_chart_figure(self, hierarchy, title="", figure_size=(8, 8)):
+        """Create a polar chart figure from hierarchy data, showing percentages on each element."""
         if not hierarchy:
             return None
         
-        total = sum(cat_info["_value"] for cat_info in hierarchy.values())
+        total = sum(cat_info.get("_value", 0) for cat_info in hierarchy.values())
         if total <= 0:
             return None
         
@@ -2110,7 +2345,7 @@ class CO2Visualization(QWidget):
         if title:
             fig.suptitle(title, fontsize=14, fontweight='bold')
         
-        # Chart drawing logic
+        # Radii and widths for each ring
         r_outer, width_outer = 1.0, 0.3
         r_mid, width_mid = r_outer - width_outer, 0.3
         r_inner, width_inner = r_mid - width_mid, 0.3
@@ -2118,74 +2353,115 @@ class CO2Visualization(QWidget):
         
         cum_angle = 0.0
         for cat_name, cat_info in hierarchy.items():
-            cat_val = cat_info["_value"]
+            cat_val = cat_info.get("_value", 0)
             if cat_val <= 0 or math.isnan(cat_val):
                 continue
             
+            # Compute angles
             theta_cat_width = (cat_val / total) * 2 * math.pi
             theta_cat_start = cum_angle
-            theta_cat_mid = theta_cat_start + (theta_cat_width / 2)
+            theta_cat_mid = theta_cat_start + theta_cat_width / 2
             
             # Draw outer wedge
-            ax.bar(x=theta_cat_start, height=width_outer, width=theta_cat_width,
-                  bottom=r_outer - width_outer, align='edge', edgecolor='white', linewidth=1.0)
+            ax.bar(x=theta_cat_start,
+                height=width_outer,
+                width=theta_cat_width,
+                bottom=r_outer - width_outer,
+                align='edge',
+                edgecolor='white',
+                linewidth=1.0)
             
-            # Category label
-            rot_deg = (theta_cat_mid * 180 / math.pi)
+            # Category label with percentage
+            pct_cat = cat_val / total * 100
+            label_cat = f"{cat_name}\n{pct_cat:.1f}%"
+            rot_deg = theta_cat_mid * 180 / math.pi
             if theta_cat_width >= narrow_threshold:
                 rot_deg -= 90
-            elif rot_deg > 90 and rot_deg < 270:
+            elif 90 < rot_deg < 270:
                 rot_deg += 180
-            
-            ax.text(x=theta_cat_mid, y=r_outer - (width_outer / 2), s=cat_name,
-                   rotation=rot_deg, rotation_mode='anchor', ha='center', va='center', fontsize=11)
+            ax.text(x=theta_cat_mid,
+                    y=r_outer - width_outer / 2,
+                    s=label_cat,
+                    rotation=rot_deg,
+                    rotation_mode='anchor',
+                    ha='center',
+                    va='center',
+                    fontsize=11)
             
             # Subcategories
             cum_sub_angle = theta_cat_start
-            for sub_name, sub_info in cat_info["subcats"].items():
-                sub_val = sub_info["_value"]
+            for sub_name, sub_info in cat_info.get("subcats", {}).items():
+                sub_val = sub_info.get("_value", 0)
                 if sub_val <= 0 or math.isnan(sub_val):
                     cum_sub_angle += (sub_val / total) * 2 * math.pi
                     continue
                 
                 theta_sub_width = (sub_val / total) * 2 * math.pi
                 theta_sub_start = cum_sub_angle
-                theta_sub_mid = theta_sub_start + (theta_sub_width / 2)
+                theta_sub_mid = theta_sub_start + theta_sub_width / 2
                 
-                ax.bar(x=theta_sub_start, height=width_mid, width=theta_sub_width,
-                      bottom=r_mid - width_mid, align='edge', edgecolor='white', linewidth=1.0)
+                # Draw middle wedge
+                ax.bar(x=theta_sub_start,
+                    height=width_mid,
+                    width=theta_sub_width,
+                    bottom=r_mid - width_mid,
+                    align='edge',
+                    edgecolor='white',
+                    linewidth=1.0)
                 
-                rot_deg = (theta_sub_mid * 180 / math.pi)
+                # Subcategory label with percentage
+                pct_sub = sub_val / total * 100
+                label_sub = f"{sub_name}\n{pct_sub:.1f}%"
+                rot_deg = theta_sub_mid * 180 / math.pi
                 if theta_sub_width >= narrow_threshold:
                     rot_deg -= 90
-                elif rot_deg > 90 and rot_deg < 270:
+                elif 90 < rot_deg < 270:
                     rot_deg += 180
+                ax.text(x=theta_sub_mid,
+                        y=r_mid - width_mid / 2,
+                        s=label_sub,
+                        rotation=rot_deg,
+                        rotation_mode='anchor',
+                        ha='center',
+                        va='center',
+                        fontsize=9)
                 
-                ax.text(x=theta_sub_mid, y=r_mid - (width_mid / 2), s=sub_name,
-                       rotation=rot_deg, rotation_mode='anchor', ha='center', va='center', fontsize=9)
-                
-                # Subsubcategories
+                # Sub-subcategories
                 cum_subsub_angle = theta_sub_start
-                for sub2_name, sub2_val in sub_info["subsubs"].items():
+                for sub2_name, sub2_val in sub_info.get("subsubs", {}).items():
                     if sub2_val <= 0 or math.isnan(sub2_val):
                         cum_subsub_angle += (sub2_val / total) * 2 * math.pi
                         continue
                     
                     theta_sub2_width = (sub2_val / total) * 2 * math.pi
                     theta_sub2_start = cum_subsub_angle
-                    theta_sub2_mid = theta_sub2_start + (theta_sub2_width / 2)
+                    theta_sub2_mid = theta_sub2_start + theta_sub2_width / 2
                     
-                    ax.bar(x=theta_sub2_start, height=width_inner, width=theta_sub2_width,
-                          bottom=r_inner - width_inner, align='edge', edgecolor='white', linewidth=1.0)
+                    # Draw inner wedge
+                    ax.bar(x=theta_sub2_start,
+                        height=width_inner,
+                        width=theta_sub2_width,
+                        bottom=r_inner - width_inner,
+                        align='edge',
+                        edgecolor='white',
+                        linewidth=1.0)
                     
-                    rot_deg = (theta_sub2_mid * 180 / math.pi)
+                    # Sub-subcategory label with percentage
+                    pct_sub2 = sub2_val / total * 100
+                    label_sub2 = f"{sub2_name}\n{pct_sub2:.1f}%"
+                    rot_deg = theta_sub2_mid * 180 / math.pi
                     if theta_sub2_width >= narrow_threshold:
                         rot_deg -= 90
-                    elif rot_deg > 90 and rot_deg < 270:
+                    elif 90 < rot_deg < 270:
                         rot_deg += 180
-                    
-                    ax.text(x=theta_sub2_mid, y=r_inner - (width_inner / 2), s=sub2_name,
-                           rotation=rot_deg, rotation_mode='anchor', ha='center', va='center', fontsize=8)
+                    ax.text(x=theta_sub2_mid,
+                            y=r_inner - width_inner / 2,
+                            s=label_sub2,
+                            rotation=rot_deg,
+                            rotation_mode='anchor',
+                            ha='center',
+                            va='center',
+                            fontsize=8)
                     
                     cum_subsub_angle += theta_sub2_width
                 
@@ -2195,7 +2471,813 @@ class CO2Visualization(QWidget):
         
         fig.tight_layout()
         return fig
+
     
+    def create_stacked_bar_chart_figure(self, hierarchy, title="", figure_size=(10, 12)):
+        """Create a stacked bar chart from hierarchy data with categories and subcategories only (no totals)."""
+        if not hierarchy:
+            return None
+        
+        fig = Figure(figsize=figure_size, dpi=150)
+        ax = fig.add_subplot(111)
+        
+        if title:
+            fig.suptitle(title, fontsize=14, fontweight='bold')
+        
+        # Define the preferred order for main categories
+        category_order = [
+            'Material Carbon Emissions',
+            'Process Carbon Emissions', 
+            'Energy Carbon Emissions'
+        ]
+        
+        # Prepare hierarchical data for stacked bar chart
+        all_items = []  # List of (label, value, level, category_group)
+        
+        # Build the data structure in the specified order
+        processed_categories = set()
+        
+        for preferred_cat in category_order:
+            if preferred_cat in hierarchy:
+                cat_info = hierarchy[preferred_cat]
+                processed_categories.add(preferred_cat)
+                
+                if cat_info["_value"] > 0:
+                    all_items.append((f"{preferred_cat} (Direct)", cat_info["_value"], 0, preferred_cat))
+                
+                for sub_name, sub_info in cat_info["subcats"].items():
+                    sub_total = sub_info["_value"]
+                    for sub2_name, sub2_val in sub_info["subsubs"].items():
+                        sub_total += sub2_val
+                    
+                    if sub_total > 0:
+                        all_items.append((f"  └─ {sub_name}", sub_total, 1, preferred_cat))
+                
+                all_items.append(("", 0, -2, preferred_cat))  # Spacer
+        
+        # Process any remaining categories
+        for cat_name, cat_info in hierarchy.items():
+            if cat_name not in processed_categories:
+                if cat_info["_value"] > 0:
+                    all_items.append((f"{cat_name} (Direct)", cat_info["_value"], 0, cat_name))
+                
+                for sub_name, sub_info in cat_info["subcats"].items():
+                    sub_total = sub_info["_value"]
+                    for sub2_name, sub2_val in sub_info["subsubs"].items():
+                        sub_total += sub2_val
+                    
+                    if sub_total > 0:
+                        all_items.append((f"  └─ {sub_name}", sub_total, 1, cat_name))
+                
+                all_items.append(("", 0, -2, cat_name))  # Spacer
+        
+        # Remove the last spacer
+        if all_items and all_items[-1][2] == -2:
+            all_items.pop()
+        
+        if not all_items:
+            return None
+        
+        # Prepare for plotting
+        labels = [item[0] for item in all_items]
+        values = [item[1] for item in all_items]
+        levels = [item[2] for item in all_items]
+        categories = [item[3] for item in all_items]
+        
+        # Updated color scheme with better contrast
+        category_colors = {
+            'Material Carbon Emissions': {
+                'base': '#3498DB',  # Vivid blue
+                'medium': '#AED6F1'  # Light blue
+            },
+            'Process Carbon Emission': {
+                'base': '#E67E22',  # Bright orange
+                'medium': '#FAD7A0'  # Light orange
+            },
+            'Energy Carbon Emission': {
+                'base': '#E74C3C',  # Vibrant red-pink
+                'medium': '#F5B7B1'  # Light pink
+            }
+        }
+        
+        
+        # Generate colors based on levels and categories
+        colors = []
+        for level, category in zip(levels, categories):
+            print(f"Processing level: {level}, category: {category}")
+            if level == -2:  # Spacer
+                colors.append('white')
+            elif category in category_colors:
+                if level == 0:  # Main category
+                    colors.append(category_colors[category]['base'])
+                else:  # Subcategory
+                    colors.append(category_colors[category]['medium'])
+            else:
+                # Fallback colors
+                if level == 0:
+                    colors.append('#27AE60')  # Green
+                else:
+                    colors.append('#95A5A6')  # Gray
+        
+        # Create horizontal bar chart
+        y_pos = np.arange(len(labels))
+        bars = ax.barh(y_pos, values, color=colors, edgecolor='none')
+        
+        # Customize appearance
+        formatted_labels = []
+        for i, (label, level, value) in enumerate(zip(labels, levels, values)):
+            if level == -2:
+                formatted_labels.append("")
+                bars[i].set_visible(False)
+            else:
+                formatted_labels.append(label)
+        
+        ax.set_yticks(y_pos)
+        ax.set_yticklabels(formatted_labels, fontsize=9)
+        ax.set_xlabel('CO2 Emissions Value', fontsize=12)
+        ax.set_title('CO2 Emissions by Category', fontsize=14)
+        
+        # Add value labels
+        for i, (bar, value, level) in enumerate(zip(bars, values, levels)):
+            if level == -2 or value == 0:
+                continue
+                
+            width = bar.get_width()
+            max_value = max([v for v in values if v > 0])
+            text_x = width + max_value * 0.01 if width < max_value * 0.5 else width * 0.95
+            text_color = 'black' if width < max_value * 0.5 else 'white'
+            
+            ax.text(text_x, bar.get_y() + bar.get_height()/2, 
+                f'{value:.1f}', 
+                ha='left' if width < max_value * 0.5 else 'right', 
+                va='center', 
+                color=text_color, 
+                fontsize=8)
+        
+        ax.invert_yaxis()
+        ax.grid(axis='x', alpha=0.3)
+        ax.set_axisbelow(True)
+        
+        # Click handler
+        def on_click(event):
+            if event.inaxes != ax:
+                return
+            
+            for i, bar in enumerate(bars):
+                if (levels[i] != -2 and
+                    bar.get_y() <= event.ydata <= bar.get_y() + bar.get_height() and
+                    0 <= event.xdata <= bar.get_width()):
+                    
+                    print(f"Selected: {labels[i]}")
+                    print(f"Category: {categories[i]}")
+                    print(f"Value: {values[i]:.2f}")
+                    
+                    for j, b in enumerate(bars):
+                        if j == i:
+                            b.set_alpha(1.0)
+                            b.set_edgecolor('black')
+                            b.set_linewidth(2)
+                        else:
+                            b.set_alpha(0.7)
+                            b.set_edgecolor('none')
+                            b.set_linewidth(0)
+                    
+                    fig.canvas.draw()
+                    break
+        
+        fig.canvas.mpl_connect('button_press_event', on_click)
+        fig.tight_layout()
+        return fig
+
+    def create_grouped_bar_chart_figure(self, datasets_dict, title="", figure_size=(14, 10)):
+        """Create a grouped bar chart from multiple datasets with simplified hierarchical data (categories and subcategories only)."""
+        if not datasets_dict:
+            return None
+        
+        fig = Figure(figsize=figure_size, dpi=150)
+        ax = fig.add_subplot(111)
+        
+        if title:
+            fig.suptitle(title, fontsize=14, fontweight='bold')
+        
+        # Collect all hierarchical items across all datasets (categories and subcategories only)
+        all_items = set()
+        dataset_data = {}
+        
+        # Define the preferred order for main categories
+        category_order = [
+            'Material Carbon Emissions',
+            'Process Carbon Emissions', 
+            'Energy Carbon Emissions'
+        ]
+        
+        for dataset_name, hierarchy in datasets_dict.items():
+            dataset_items = {}
+            
+            # Calculate totals for each category first
+            category_totals = {}
+            for cat_name, cat_info in hierarchy.items():
+                total = cat_info["_value"]
+                # Add subcategory values (including subsubcategories within subcategories)
+                for sub_name, sub_info in cat_info["subcats"].items():
+                    sub_total = sub_info["_value"]
+                    # Add subsubcategory values to subcategory total
+                    for sub2_name, sub2_val in sub_info["subsubs"].items():
+                        sub_total += sub2_val
+                    total += sub_total
+                category_totals[cat_name] = total
+            
+            # Build simplified hierarchical items for this dataset (categories and subcategories only)
+            processed_categories = set()
+            
+            # Process categories in preferred order first
+            for preferred_cat in category_order:
+                if preferred_cat in hierarchy:
+                    cat_info = hierarchy[preferred_cat]
+                    cat_total = category_totals[preferred_cat]
+                    processed_categories.add(preferred_cat)
+                    
+                    # Add category total
+                    if cat_total > 0:
+                        item_key = f"{preferred_cat}"
+                        all_items.add(item_key)
+                        dataset_items[item_key] = cat_total
+                    
+                    # Add subcategories (with their subsubcategories aggregated)
+                    for sub_name, sub_info in cat_info["subcats"].items():
+                        # Calculate subcategory total (direct value + all subsubcategories)
+                        sub_total = sub_info["_value"]
+                        for sub2_name, sub2_val in sub_info["subsubs"].items():
+                            sub_total += sub2_val
+                        
+                        if sub_total > 0:
+                            item_key = f"{preferred_cat} → {sub_name}"
+                            all_items.add(item_key)
+                            dataset_items[item_key] = sub_total
+            
+            # Process any remaining categories not in preferred order
+            for cat_name, cat_info in hierarchy.items():
+                if cat_name not in processed_categories:
+                    cat_total = category_totals[cat_name]
+                    
+                    # Add category total
+                    if cat_total > 0:
+                        item_key = f"{cat_name}"
+                        all_items.add(item_key)
+                        dataset_items[item_key] = cat_total
+                    
+                    # Add subcategories (with their subsubcategories aggregated)
+                    for sub_name, sub_info in cat_info["subcats"].items():
+                        # Calculate subcategory total (direct value + all subsubcategories)
+                        sub_total = sub_info["_value"]
+                        for sub2_name, sub2_val in sub_info["subsubs"].items():
+                            sub_total += sub2_val
+                        
+                        if sub_total > 0:
+                            item_key = f"{cat_name} → {sub_name}"
+                            all_items.add(item_key)
+                            dataset_items[item_key] = sub_total
+            
+            dataset_data[dataset_name] = dataset_items
+        
+        # Sort items for consistent ordering (categories first, then subcategories)
+        def sort_key(item):
+            # Split by arrow to separate category from subcategory
+            parts = item.split(" → ")
+            if len(parts) == 1:  # Category only
+                # Put categories in preferred order, others at end
+                try:
+                    return (0, category_order.index(parts[0]))
+                except ValueError:
+                    return (0, 999)
+            else:  # Category → Subcategory
+                # Sort subcategories under their parent category
+                try:
+                    return (1, category_order.index(parts[0]), parts[1])
+                except ValueError:
+                    return (1, 999, parts[1])
+        
+        all_items = sorted(all_items, key=sort_key)
+        
+        if not all_items:
+            return None
+        
+        # Prepare data for plotting
+        dataset_names = list(datasets_dict.keys())
+        n_datasets = len(dataset_names)
+        n_items = len(all_items)
+        
+        # Set up bar positions
+        bar_width = 0.8 / n_datasets
+        r = np.arange(n_items)
+        
+        # Color scheme - different colors for each dataset
+        colors = plt.cm.Set1(np.linspace(0, 1, n_datasets))
+        
+        # Store bars for selection
+        all_bars = []
+        
+        # Create bars for each dataset
+        for i, dataset_name in enumerate(dataset_names):
+            values = []
+            for item in all_items:
+                values.append(dataset_data[dataset_name].get(item, 0))
+            
+            bars = ax.bar([x + i * bar_width for x in r], values, 
+                        bar_width, label=dataset_name, color=colors[i], alpha=0.8)
+            
+            all_bars.extend(bars)
+            
+            # Add value labels on bars
+            max_value = max(values) if values else 0
+            for bar, value in zip(bars, values):
+                if value > 0:
+                    height = bar.get_height()
+                    # Position text above bar
+                    ax.text(bar.get_x() + bar.get_width()/2., height + max_value * 0.01,
+                        f'{value:.0f}', ha='center', va='bottom', fontsize=8, 
+                        rotation=0 if value < max_value * 0.1 else 0)
+        
+        # Customize chart
+        ax.set_xlabel('Categories and Subcategories', fontsize=12)
+        ax.set_ylabel('CO2 Emissions Value', fontsize=12)
+        ax.set_title('CO2 Emissions Comparison (Categories & Subcategories)', fontsize=14)
+        ax.set_xticks([x + bar_width * (n_datasets-1) / 2 for x in r])
+        
+        # Format x-axis labels
+        formatted_labels = []
+        for item in all_items:
+            if " → " in item:
+                # Subcategory - format as multiline
+                parts = item.split(" → ")
+                formatted_labels.append(f"{parts[0]}\n→ {parts[1]}")
+            else:
+                # Category - bold formatting
+                formatted_labels.append(f"{item}\n[TOTAL]")
+        
+        ax.set_xticklabels(formatted_labels, rotation=45, ha='right', fontsize=9)
+        ax.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+        
+        # Add grid for better readability
+        ax.grid(axis='y', alpha=0.3)
+        ax.set_axisbelow(True)
+        
+        # Highlight category totals with different styling
+        for i, item in enumerate(all_items):
+            if " → " not in item:  # Category total
+                # Add subtle background highlighting for category bars
+                ax.axvspan(i - 0.4, i + 0.4, alpha=0.1, color='gray', zorder=0)
+        
+        # Make chart selectable - add click event handler
+        def on_click(event):
+            if event.inaxes != ax:
+                return
+            
+            # Find which bar was clicked
+            for bar in all_bars:
+                if (bar.get_x() <= event.xdata <= bar.get_x() + bar.get_width() and
+                    0 <= event.ydata <= bar.get_height()):
+                    
+                    # Find the corresponding item and dataset
+                    bar_index = None
+                    dataset_index = None
+                    
+                    for i, dataset_name in enumerate(dataset_names):
+                        dataset_bars = all_bars[i * n_items:(i + 1) * n_items]
+                        if bar in dataset_bars:
+                            bar_index = dataset_bars.index(bar)
+                            dataset_index = i
+                            break
+                    
+                    if bar_index is not None and dataset_index is not None:
+                        item_label = all_items[bar_index]
+                        dataset_name = dataset_names[dataset_index]
+                        item_value = dataset_data[dataset_name].get(item_label, 0)
+                        
+                        print(f"Selected: {item_label}")
+                        print(f"Dataset: {dataset_name}")
+                        print(f"Value: {item_value:.2f}")
+                        
+                        # Highlight selected bar
+                        for b in all_bars:
+                            if b == bar:
+                                b.set_alpha(1.0)
+                                b.set_edgecolor('black')
+                                b.set_linewidth(2)
+                            else:
+                                b.set_alpha(0.7)
+                                b.set_edgecolor('none')
+                                b.set_linewidth(0)
+                        
+                        fig.canvas.draw()
+                        break
+        
+        fig.canvas.mpl_connect('button_press_event', on_click)
+        
+        # Adjust layout to prevent label cutoff
+        fig.tight_layout()
+        return fig
+    
+
+    def create_sankey_diagram_figure(self, datasets_dict, title="", figure_size=(14, 8)):
+        """Create a parallel coordinates diagram comparing multiple processes/datasets."""
+        if not datasets_dict:
+            return None
+        
+        # Convert hierarchical data to flat comparison data
+        comparison_data = self.prepare_parallel_coords_data(datasets_dict)
+        
+        if not comparison_data:
+            return None
+        
+        fig = Figure(figsize=figure_size, dpi=150)
+        ax = fig.add_subplot(111)
+        
+        if title:
+            fig.suptitle(f"Process Comparison: {title}", fontsize=16, fontweight='bold')
+        else:
+            fig.suptitle("CO2 Emissions Process Comparison", fontsize=16, fontweight='bold')
+        
+        # Get the axes (categories/subcategories) and processes
+        axes_names = comparison_data['axes']
+        processes = comparison_data['processes']
+        normalized_data = comparison_data['normalized_data']
+        raw_data = comparison_data['raw_data']
+        
+        if len(axes_names) < 2:
+            # Not enough data for parallel coordinates
+            ax.text(0.5, 0.5, "Not enough categories for comparison", 
+                    ha='center', va='center', transform=ax.transAxes, fontsize=14)
+            return fig
+        
+        # Draw background bands for category groups
+        group_bounds = self.get_category_groups(axes_names)
+        group_colors = ["#E8F4FD", "#FFF2E8", "#FDEBEB", "#F0F8E8", "#F8F0FF"]
+        
+        for i, (group_name, (start_idx, end_idx)) in enumerate(group_bounds.items()):
+            color = group_colors[i % len(group_colors)]
+            ax.axvspan(start_idx - 0.5, end_idx - 0.5, facecolor=color, alpha=0.6, zorder=0)
+            
+            # Add group label
+            mid_point = (start_idx + end_idx - 1) / 2
+            ax.text(mid_point, 108, group_name, ha="center", va="bottom",
+                    fontsize=11, fontweight="bold", rotation=0)
+        
+        # Draw vertical axis lines
+        x_positions = list(range(len(axes_names)))
+        for x_pos in x_positions:
+            ax.axvline(x_pos, color="gray", linewidth=1, alpha=0.7, zorder=1)
+        
+        # Define colors for different processes
+        process_colors = ['#E74C3C', '#3498DB', '#F39C12', '#27AE60', '#9B59B6', 
+                        '#E67E22', '#1ABC9C', '#34495E', '#F1C40F', '#8E44AD']
+        
+        # Plot each process line
+        for i, process_name in enumerate(processes):
+            color = process_colors[i % len(process_colors)]
+            y_values = [normalized_data[process_name][axis] for axis in axes_names]
+            
+            # Create the line plot with markers
+            line = ax.plot(x_positions, y_values, marker="o", linewidth=3, 
+                        markersize=8, label=f"{process_name}", color=color, 
+                        alpha=0.8, zorder=3)
+            
+            # Add value labels on hover (store for potential interactive features)
+            for j, (x_pos, y_val, axis_name) in enumerate(zip(x_positions, y_values, axes_names)):
+                raw_val = raw_data[process_name][axis_name]
+                # Store data for potential tooltips or click events
+                ax.annotate('', xy=(x_pos, y_val), xytext=(x_pos, y_val),
+                        annotation_clip=False)
+        
+        # Customize the plot
+        ax.set_xticks(x_positions)
+        ax.set_xticklabels([self.format_axis_label(name) for name in axes_names], 
+                        rotation=45, ha="right", fontsize=10)
+        ax.set_ylim(-5, 115)
+        ax.set_ylabel("Normalized Percentage (%)", fontsize=12)
+        ax.grid(axis='y', alpha=0.3, zorder=0)
+        ax.set_axisbelow(True)
+        
+        # Add legend
+        ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=10)
+        
+        # Add summary statistics
+        self.add_comparison_summary(ax, comparison_data, x_positions)
+        
+        # Add click event handler for interactivity
+        def on_click(event):
+            if event.inaxes != ax:
+                return
+            
+            # Find closest point
+            min_dist = float('inf')
+            selected_process = None
+            selected_axis = None
+            
+            for i, process_name in enumerate(processes):
+                y_values = [normalized_data[process_name][axis] for axis in axes_names]
+                for j, (x_pos, y_val) in enumerate(zip(x_positions, y_values)):
+                    dist = ((event.xdata - x_pos)**2 + (event.ydata - y_val)**2)**0.5
+                    if dist < min_dist and dist < 10:  # Within reasonable click distance
+                        min_dist = dist
+                        selected_process = process_name
+                        selected_axis = axes_names[j]
+            
+            if selected_process and selected_axis:
+                raw_val = raw_data[selected_process][selected_axis]
+                norm_val = normalized_data[selected_process][selected_axis]
+                print(f"Selected: {selected_process}")
+                print(f"Category: {selected_axis}")
+                print(f"Raw Value: {raw_val:.2f}")
+                print(f"Normalized: {norm_val:.1f}%")
+        
+        fig.canvas.mpl_connect('button_press_event', on_click)
+        fig.tight_layout()
+        return fig
+
+    def prepare_parallel_coords_data(self, datasets_dict):
+        """Prepare data for parallel coordinates visualization."""
+        if not datasets_dict:
+            return None
+        
+        # Collect all possible axes (categories and subcategories)
+        all_axes = set()
+        process_data = {}
+        
+        # Process each dataset to extract flat category values
+        for dataset_name, hierarchy in datasets_dict.items():
+            process_values = {}
+            
+            # Extract values from hierarchy
+            for cat_name, cat_info in hierarchy.items():
+                if isinstance(cat_info, dict):
+                    # Add main category total
+                    cat_total = cat_info.get("_value", 0)
+                    
+                    # Add subcategory totals
+                    if "subcats" in cat_info:
+                        for sub_name, sub_info in cat_info["subcats"].items():
+                            sub_total = sub_info.get("_value", 0)
+                            if "subsubs" in sub_info:
+                                for sub2_val in sub_info["subsubs"].values():
+                                    sub_total += sub2_val
+                            cat_total += sub_total
+                            
+                            # Add subcategory as separate axis
+                            sub_axis_name = f"{cat_name} → {sub_name}"
+                            process_values[sub_axis_name] = sub_total
+                            all_axes.add(sub_axis_name)
+                    
+                    # Add main category total
+                    process_values[cat_name] = cat_total
+                    all_axes.add(cat_name)
+                else:
+                    # Direct value
+                    process_values[cat_name] = float(cat_info) if cat_info else 0
+                    all_axes.add(cat_name)
+            
+            process_data[dataset_name] = process_values
+        
+        if not all_axes or not process_data:
+            return None
+        
+        # Sort axes for consistent ordering
+        sorted_axes = self.sort_axes_for_display(list(all_axes))
+        
+        # Normalize data (percentage of maximum for each axis)
+        normalized_data = {}
+        raw_data = {}
+        
+        for process_name in process_data.keys():
+            normalized_data[process_name] = {}
+            raw_data[process_name] = {}
+        
+        for axis_name in sorted_axes:
+            # Get all values for this axis
+            axis_values = []
+            for process_name, values in process_data.items():
+                val = values.get(axis_name, 0)
+                axis_values.append(val)
+                raw_data[process_name][axis_name] = val
+            
+            # Calculate max for normalization
+            max_val = max(axis_values) if axis_values else 1
+            
+            # Normalize to percentage
+            for process_name in process_data.keys():
+                raw_val = raw_data[process_name][axis_name]
+                normalized_data[process_name][axis_name] = (raw_val / max_val * 100) if max_val > 0 else 0
+        
+        return {
+            'axes': sorted_axes,
+            'processes': list(process_data.keys()),
+            'normalized_data': normalized_data,
+            'raw_data': raw_data
+        }
+
+    def sort_axes_for_display(self, axes_list):
+        """Sort axes for better display grouping."""
+        # Define preferred category order
+        category_order = [
+            'Material Carbon Emissions',
+            'Process Carbon Emissions', 
+            'Energy Carbon Emissions'
+        ]
+        
+        # Separate main categories and subcategories
+        main_categories = []
+        subcategories = []
+        
+        for axis in axes_list:
+            if " → " in axis:
+                subcategories.append(axis)
+            else:
+                main_categories.append(axis)
+        
+        # Sort main categories by preferred order
+        sorted_main = []
+        for preferred in category_order:
+            if preferred in main_categories:
+                sorted_main.append(preferred)
+                main_categories.remove(preferred)
+        sorted_main.extend(main_categories)  # Add any remaining
+        
+        # Sort subcategories by their parent category
+        sorted_sub = []
+        for main_cat in sorted_main:
+            cat_subs = [sub for sub in subcategories if sub.startswith(main_cat + " → ")]
+            sorted_sub.extend(sorted(cat_subs))
+        
+        # Interleave: main category followed by its subcategories
+        result = []
+        for main_cat in sorted_main:
+            result.append(main_cat)
+            cat_subs = [sub for sub in sorted_sub if sub.startswith(main_cat + " → ")]
+            result.extend(cat_subs)
+        
+        return result
+
+    def get_category_groups(self, axes_names):
+        """Get category groupings for background coloring."""
+        groups = {}
+        current_group = None
+        group_start = 0
+        
+        for i, axis_name in enumerate(axes_names):
+            if " → " not in axis_name:  # Main category
+                if current_group is not None:
+                    # End previous group
+                    groups[current_group] = (group_start, i)
+                # Start new group
+                current_group = axis_name.replace(" Carbon Emissions", "\nCarbon Emissions")
+                group_start = i
+        
+        # End final group
+        if current_group is not None:
+            groups[current_group] = (group_start, len(axes_names))
+        
+        return groups
+
+    def format_axis_label(self, axis_name):
+        """Format axis labels for better display."""
+        if " → " in axis_name:
+            parts = axis_name.split(" → ")
+            return f"{parts[1]}\n({parts[0].replace(' Carbon Emissions', '')})"
+        else:
+            return axis_name.replace(" Carbon Emissions", "\nEmissions")
+
+    def add_comparison_summary(self, ax, comparison_data, x_positions):
+        """Add summary information to the plot."""
+        axes_names = comparison_data['axes']
+        processes = comparison_data['processes']
+        normalized_data = comparison_data['normalized_data']
+        
+        # Find best and worst performers for each axis
+        summary_info = []
+        for axis_name in axes_names[:3]:  # Limit to first 3 to avoid clutter
+            values = [(proc, normalized_data[proc][axis_name]) for proc in processes]
+            best_proc = max(values, key=lambda x: x[1])[0]
+            worst_proc = min(values, key=lambda x: x[1])[0]
+            
+            if best_proc != worst_proc:  # Only add if there's a difference
+                summary_info.append(f"{axis_name.split(' →')[0] if ' →' in axis_name else axis_name}: "
+                                f"Best→{best_proc}, Worst→{worst_proc}")
+        
+        if summary_info:
+            summary_text = "\n".join(summary_info[:2])  # Limit to 2 lines
+            ax.text(0.02, 0.98, summary_text, transform=ax.transAxes, 
+                    fontsize=9, verticalalignment='top', 
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor="lightyellow", alpha=0.8))
+        
+    def update_grid_layout(self):
+        """Update the grid layout with all charts with dynamic sizing."""
+        self.clear_grid()
+        
+        if not self.datasets:
+            self.show_empty_state()
+            return
+        
+        # Calculate available space and determine grid columns
+        available_width = self.grid_widget.width()
+        self.grid_cols = max(1, available_width // 450)
+        
+        # Determine chart size based on number of charts and chart type
+        num_charts = len(self.datasets)
+        if self.current_chart_type == "grouped_bar":
+            # For grouped bar chart, show single large chart
+            chart_size = 800
+            fig_size = (12, 8)
+            self.create_single_grouped_chart()
+        else:
+            # For pie charts and stacked bar charts, show individual charts
+            if num_charts == 1:
+                chart_size = 600
+                fig_size = (8, 8)
+            elif num_charts <= 4:
+                chart_size = 450
+                fig_size = (6, 6)
+            else:
+                chart_size = 400
+                fig_size = (5, 5)
+            
+            self.create_individual_charts(chart_size, fig_size)
+    
+    def create_single_grouped_chart(self):
+        """Create a single grouped bar chart for all datasets."""
+        chart_widget = self.create_clickable_chart_widget(
+            "Grouped Comparison", self.datasets, 800, (12, 8), is_grouped=True
+        )
+        self.chart_widgets["grouped_chart"] = chart_widget
+        self.grid_layout.addWidget(chart_widget, 0, 0)
+    
+    def create_individual_charts(self, chart_size, fig_size):
+        """Create individual charts for each dataset."""
+        cols = self.grid_cols
+        row, col = 0, 0
+        
+        for dataset_name, hierarchy in self.datasets.items():
+            chart_widget = self.create_clickable_chart_widget(
+                dataset_name, hierarchy, chart_size, fig_size
+            )
+            self.chart_widgets[dataset_name] = chart_widget
+            
+            self.grid_layout.addWidget(chart_widget, row, col)
+            
+            col += 1
+            if col >= cols:
+                col = 0
+                row += 1
+    
+    def create_clickable_chart_widget(self, dataset_name, hierarchy_or_datasets, chart_size, fig_size, is_grouped=False):
+        """Create a clickable chart widget."""
+        # Create container widget
+        container = QWidget()
+        container.setFixedSize(chart_size + 20, chart_size + 60)
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(5, 5, 5, 5)
+        
+        # Title label
+        title_label = QLabel(dataset_name)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
+        container_layout.addWidget(title_label)
+        
+        # Chart label
+        chart_label = QLabel()
+        chart_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        chart_label.setFixedSize(chart_size, chart_size)
+        chart_label.setStyleSheet("border: 2px solid gray; margin: 2px;")
+        
+        # Make it clickable
+        def mouse_press_event(event):
+            self.select_chart(dataset_name)
+        
+        chart_label.mousePressEvent = mouse_press_event
+        
+        # Generate chart
+        fig = self.create_chart_figure(hierarchy_or_datasets, title="", figure_size=fig_size)
+        if fig:
+            pixmap = self.figure_to_pixmap(fig, chart_size, chart_size)
+            chart_label.setPixmap(pixmap)
+        else:
+            chart_label.setText(f"No data for {dataset_name}")
+        
+        container_layout.addWidget(chart_label)
+
+        # Store references
+        container.chart_label = chart_label
+        container.title_label = title_label
+        container.dataset_name = dataset_name
+        
+        if self.current_chart_type == "Sankey_diagram":
+            web_view = QWebEngineView()
+            web_view.setHtml(fig.to_html(include_plotlyjs='cdn'))
+            container_layout.addWidget(web_view)
+            return container
+        
+        return container
+    
+    # Keep all existing methods for chart management, selection, saving, etc.
     def figure_to_pixmap(self, fig, width=600, height=600):
         """Convert matplotlib figure to QPixmap."""
         buf = io.BytesIO()
@@ -2224,49 +3306,6 @@ class CO2Visualization(QWidget):
         self.chart_widgets.clear()
         self.selected_chart = None
 
-    def create_clickable_chart_widget(self, dataset_name, hierarchy, chart_size, fig_size):
-        """Create a clickable chart widget."""
-        # Create container widget
-        container = QWidget()
-        container.setFixedSize(chart_size + 20, chart_size + 60)  # Extra space for title and selection
-        container_layout = QVBoxLayout(container)
-        container_layout.setContentsMargins(5, 5, 5, 5)
-        
-        # Title label
-        title_label = QLabel(dataset_name)
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title_label.setStyleSheet("font-weight: bold; font-size: 12px;")
-        container_layout.addWidget(title_label)
-        
-        # Chart label
-        chart_label = QLabel()
-        chart_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        chart_label.setFixedSize(chart_size, chart_size)
-        chart_label.setStyleSheet("border: 2px solid gray; margin: 2px;")
-        
-        # Make it clickable
-        def mouse_press_event(event):
-            self.select_chart(dataset_name)
-        
-        chart_label.mousePressEvent = mouse_press_event
-        
-        # Generate chart
-        fig = self.create_chart_figure(hierarchy, title="", figure_size=fig_size)
-        if fig:
-            pixmap = self.figure_to_pixmap(fig, chart_size, chart_size)
-            chart_label.setPixmap(pixmap)
-        else:
-            chart_label.setText(f"No data for {dataset_name}")
-        
-        container_layout.addWidget(chart_label)
-        
-        # Store references
-        container.chart_label = chart_label
-        container.title_label = title_label
-        container.dataset_name = dataset_name
-        
-        return container
-
     def select_chart(self, dataset_name):
         """Select a chart and update visual feedback."""
         # Deselect previous chart
@@ -2281,50 +3320,7 @@ class CO2Visualization(QWidget):
             widget = self.chart_widgets[dataset_name]
             widget.chart_label.setStyleSheet("border: 3px solid blue; margin: 2px; background-color: #e6f3ff;")
             widget.title_label.setStyleSheet("font-weight: bold; font-size: 12px; color: blue;")
-        
-
-    def update_grid_layout(self):
-        """Update the grid layout with all charts with dynamic sizing."""
-        self.clear_grid()
-        
-        if not self.datasets:
-            self.show_empty_state()
-            return
-        
-        # Calculate available space and determine grid columns
-        available_width = self.grid_widget.width()
-        self.grid_cols = max(1, available_width // 450)
-        
-        # Determine chart size based on number of charts
-        num_charts = len(self.datasets)
-        if num_charts == 1:
-            chart_size = 600
-            fig_size = (8, 8)
-        elif num_charts <= 4:
-            chart_size = 450
-            fig_size = (6, 6)
-        else:
-            chart_size = 400
-            fig_size = (5, 5)
-        
-        # Apply the sizing
-        cols = self.grid_cols
-        row, col = 0, 0
-        
-        for dataset_name, hierarchy in self.datasets.items():
-            chart_widget = self.create_clickable_chart_widget(dataset_name, hierarchy, chart_size, fig_size)
-            self.chart_widgets[dataset_name] = chart_widget
-            
-            self.grid_layout.addWidget(chart_widget, row, col)
-            
-            col += 1
-            if col >= cols:
-                col = 0
-                row += 1
-        
-
-
-
+    
     def delete_selected_item(self):
         """Delete the currently selected chart."""
         if not self.selected_chart:
@@ -2351,8 +3347,6 @@ class CO2Visualization(QWidget):
             self.update_grid_layout()
             
             QMessageBox.information(self, "Success", "Chart deleted successfully.")
-
-
     
     def refresh_charts(self):
         """Refresh all charts."""
@@ -2384,12 +3378,21 @@ class CO2Visualization(QWidget):
             return
         
         try:
-            for dataset_name, hierarchy in self.datasets.items():
-                fig = self.create_chart_figure(hierarchy, title=dataset_name, figure_size=(10, 10))
+            if self.current_chart_type == "grouped_bar":
+                # Save single grouped chart
+                fig = self.create_chart_figure(self.datasets, title="Grouped Comparison", figure_size=(12, 8))
                 if fig:
-                    file_path = os.path.join(folder_path, f"{dataset_name}_chart.png")
+                    file_path = os.path.join(folder_path, "grouped_comparison_chart.png")
                     fig.savefig(file_path, dpi=150, bbox_inches='tight')
                     plt.close(fig)
+            else:
+                # Save individual charts
+                for dataset_name, hierarchy in self.datasets.items():
+                    fig = self.create_chart_figure(hierarchy, title=dataset_name, figure_size=(10, 10))
+                    if fig:
+                        file_path = os.path.join(folder_path, f"{dataset_name}_chart.png")
+                        fig.savefig(file_path, dpi=150, bbox_inches='tight')
+                        plt.close(fig)
             
             QMessageBox.information(self, "Success", f"All charts saved to:\n{folder_path}")
         except Exception as e:
@@ -2398,9 +3401,119 @@ class CO2Visualization(QWidget):
     def update_status(self):
         """Update status label."""
         count = len(self.datasets)
+        chart_type_display = {
+            "pie": "Pie Charts",
+            "stacked_bar": "Stacked Bar Charts", 
+            "grouped_bar": "Grouped Bar Chart"
+        }
+        
         if count == 0:
             self.status_label.setText("No datasets loaded")
         elif count == 1:
-            self.status_label.setText("1 dataset loaded")
+            self.status_label.setText(f"1 dataset loaded - {chart_type_display.get(self.current_chart_type, 'Charts')}")
         else:
-            self.status_label.setText(f"{count} datasets loaded")
+            self.status_label.setText(f"{count} datasets loaded - {chart_type_display.get(self.current_chart_type, 'Charts')}")
+    
+
+    
+    def save_selected_chart(self):
+        """Save the currently selected chart in user-specified format and location."""
+        if not self.selected_chart:
+            QMessageBox.warning(self, "No Selection", "Please select a chart to save.")
+            return
+        
+        if self.selected_chart not in self.datasets:
+            QMessageBox.warning(self, "Error", "Selected chart data not found.")
+            return
+        
+        # Define supported formats
+        format_filters = [
+            "PNG Files (*.png)",
+            "JPEG Files (*.jpg)",
+            "PDF Files (*.pdf)",
+            "SVG Files (*.svg)",
+            "EPS Files (*.eps)",
+            "TIFF Files (*.tiff)"
+        ]
+        
+        # Open save dialog with format selection
+        file_path, selected_filter = QFileDialog.getSaveFileName(
+            self, 
+            f"Save Chart: {self.selected_chart}",
+            f"{self.selected_chart}_chart.png",  # Default filename
+            ";;".join(format_filters)
+        )
+        
+        if not file_path:
+            return
+        
+        try:
+            # Extract format from filter or file extension
+            format_map = {
+                "PNG Files (*.png)": "png",
+                "JPEG Files (*.jpg)": "jpg", 
+                "PDF Files (*.pdf)": "pdf",
+                "SVG Files (*.svg)": "svg",
+                "EPS Files (*.eps)": "eps",
+                "TIFF Files (*.tiff)": "tiff"
+            }
+            
+            # Get format from selected filter
+            save_format = format_map.get(selected_filter, "png")
+            
+            # If no format selected, try to get from file extension
+            if not save_format or save_format == "png":
+                file_ext = os.path.splitext(file_path)[1].lower()
+                ext_to_format = {
+                    '.png': 'png',
+                    '.jpg': 'jpg', 
+                    '.jpeg': 'jpg',
+                    '.pdf': 'pdf',
+                    '.svg': 'svg',
+                    '.eps': 'eps',
+                    '.tiff': 'tiff',
+                    '.tif': 'tiff'
+                }
+                save_format = ext_to_format.get(file_ext, 'png')
+            
+            # Create the figure for the selected chart
+            hierarchy = self.datasets[self.selected_chart]
+            fig = self.create_chart_figure(
+                hierarchy, 
+                title=self.selected_chart, 
+                figure_size=(10, 10)
+            )
+            
+            if not fig:
+                QMessageBox.warning(self, "Error", "Could not generate chart for saving.")
+                return
+            
+            # Set DPI based on format (higher for print formats)
+            dpi = 300 if save_format in ['pdf', 'eps', 'tiff'] else 150
+            
+            # Save the figure
+            fig.savefig(
+                file_path, 
+                format=save_format,
+                dpi=dpi, 
+                bbox_inches='tight',
+                facecolor='white',
+                edgecolor='none'
+            )
+            
+            # Clean up
+            plt.close(fig)
+            
+            # Show success message
+            QMessageBox.information(
+                self, 
+                "Success", 
+                f"Chart '{self.selected_chart}' saved successfully as {save_format.upper()}:\n{file_path}"
+            )
+            
+        except Exception as e:
+            QMessageBox.critical(
+                self, 
+                "Save Error", 
+                f"Failed to save chart '{self.selected_chart}':\n{str(e)}"
+            )

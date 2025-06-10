@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.9.1
+## Created by: Qt User Interface Compiler version 6.8.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -20,12 +20,13 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QPushButton, QSizePolicy, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
-from . import resources_rc
+from . import resources_rc  # Import the resources file
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1099, 792)
+        MainWindow.resize(1160, 887)
         MainWindow.setMinimumSize(QSize(800, 600))
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
@@ -2059,8 +2060,8 @@ class Ui_MainWindow(object):
 
         self.frame_65 = QFrame(self.frame_34)
         self.frame_65.setObjectName(u"frame_65")
-        self.frame_65.setMinimumSize(QSize(0, 175))
-        self.frame_65.setMaximumSize(QSize(16777215, 175))
+        self.frame_65.setMinimumSize(QSize(0, 230))
+        self.frame_65.setMaximumSize(QSize(16777215, 230))
         self.frame_65.setStyleSheet(u"/* Frame 5 Buttons */\n"
 "#frame_65 .QPushButton {\n"
 "    background-position: center; /* Center align background or icon */\n"
@@ -2105,20 +2106,27 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_43.addWidget(self.pieChartVisCO2ProcessBtn)
 
-        self.SankeyVisCO2ProcessBtn = QPushButton(self.frame_65)
-        self.SankeyVisCO2ProcessBtn.setObjectName(u"SankeyVisCO2ProcessBtn")
-        self.SankeyVisCO2ProcessBtn.setMinimumSize(QSize(0, 50))
-        self.SankeyVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
-        self.SankeyVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.barChartVisCO2ProcessBtn = QPushButton(self.frame_65)
+        self.barChartVisCO2ProcessBtn.setObjectName(u"barChartVisCO2ProcessBtn")
+        self.barChartVisCO2ProcessBtn.setMinimumSize(QSize(0, 50))
+        self.barChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
+        self.barChartVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self.verticalLayout_43.addWidget(self.SankeyVisCO2ProcessBtn)
+        self.verticalLayout_43.addWidget(self.barChartVisCO2ProcessBtn)
 
-        self.cumulativeChartVisCO2ProcessBtn = QPushButton(self.frame_65)
-        self.cumulativeChartVisCO2ProcessBtn.setObjectName(u"cumulativeChartVisCO2ProcessBtn")
-        self.cumulativeChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
-        self.cumulativeChartVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.cumuativeChartVisCO2ProcessBtn = QPushButton(self.frame_65)
+        self.cumuativeChartVisCO2ProcessBtn.setObjectName(u"cumuativeChartVisCO2ProcessBtn")
+        self.cumuativeChartVisCO2ProcessBtn.setMinimumSize(QSize(0, 50))
+        self.cumuativeChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
 
-        self.verticalLayout_43.addWidget(self.cumulativeChartVisCO2ProcessBtn)
+        self.verticalLayout_43.addWidget(self.cumuativeChartVisCO2ProcessBtn)
+
+        self.SankeyChartVisCO2ProcessBtn = QPushButton(self.frame_65)
+        self.SankeyChartVisCO2ProcessBtn.setObjectName(u"SankeyChartVisCO2ProcessBtn")
+        self.SankeyChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
+        self.SankeyChartVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_43.addWidget(self.SankeyChartVisCO2ProcessBtn)
 
 
         self.verticalLayout_42.addWidget(self.frame_65)
@@ -2851,7 +2859,7 @@ class Ui_MainWindow(object):
         self.stackedWidget.setCurrentIndex(0)
         self.stackedWidget_2.setCurrentIndex(3)
         self.castingOperationTab.setCurrentIndex(0)
-        self.tabWidget_2.setCurrentIndex(1)
+        self.tabWidget_2.setCurrentIndex(0)
         self.tabWidget_3.setCurrentIndex(1)
 
 
@@ -2963,8 +2971,9 @@ class Ui_MainWindow(object):
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.pieChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Pie Chart", None))
-        self.SankeyVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Sankey Diagram", None))
-        self.cumulativeChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Cumulative Impact Curve", None))
+        self.barChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Bar Chart", None))
+        self.cumuativeChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Cumulative Impact Curve", None))
+        self.SankeyChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Sankey Diagram", None))
         self.label_17.setText(QCoreApplication.translate("MainWindow", u"Calculate CO\u2082 emissions for the casting process", None))
         self.tabWidget_3.setTabText(self.tabWidget_3.indexOf(self.CO2EmisisonCastingTab_2), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
         self.tabWidget_3.setTabText(self.tabWidget_3.indexOf(self.CO2EmissionVisualizationTab_2), QCoreApplication.translate("MainWindow", u"Visualization", None))

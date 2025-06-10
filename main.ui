@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1099</width>
-    <height>792</height>
+    <width>1160</width>
+    <height>887</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -3439,7 +3439,7 @@ QPushButton:checked {
                        <item>
                         <widget class="QTabWidget" name="tabWidget_2">
                          <property name="currentIndex">
-                          <number>1</number>
+                          <number>0</number>
                          </property>
                          <widget class="QWidget" name="CO2EmisisonCastingTab">
                           <attribute name="title">
@@ -4144,13 +4144,13 @@ QPushButton:checked {
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
-                        <height>175</height>
+                        <height>230</height>
                        </size>
                       </property>
                       <property name="maximumSize">
                        <size>
                         <width>16777215</width>
-                        <height>175</height>
+                        <height>230</height>
                        </size>
                       </property>
                       <property name="styleSheet">
@@ -4229,7 +4229,7 @@ QPushButton:checked {
                         </widget>
                        </item>
                        <item>
-                        <widget class="QPushButton" name="SankeyVisCO2ProcessBtn">
+                        <widget class="QPushButton" name="barChartVisCO2ProcessBtn">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -4246,12 +4246,31 @@ QPushButton:checked {
                           <cursorShape>PointingHandCursor</cursorShape>
                          </property>
                          <property name="text">
-                          <string>Sankey Diagram</string>
+                          <string>Bar Chart</string>
                          </property>
                         </widget>
                        </item>
                        <item>
-                        <widget class="QPushButton" name="cumulativeChartVisCO2ProcessBtn">
+                        <widget class="QPushButton" name="cumuativeChartVisCO2ProcessBtn">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>50</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>50</height>
+                          </size>
+                         </property>
+                         <property name="text">
+                          <string>Cumulative Impact Curve</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="SankeyChartVisCO2ProcessBtn">
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
@@ -4262,7 +4281,7 @@ QPushButton:checked {
                           <cursorShape>PointingHandCursor</cursorShape>
                          </property>
                          <property name="text">
-                          <string>Cumulative Impact Curve</string>
+                          <string>Sankey Diagram</string>
                          </property>
                         </widget>
                        </item>

@@ -2,19 +2,22 @@ import os
 import sys
 import csv      
 from PySide6.QtWidgets import *
-from PySide6.QtCore import Qt, QRect, QPoint, QModelIndex, QDir, QObject, Signal
+from PySide6.QtCore import Qt, QRect, QPoint, QModelIndex, QDir, QObject, Signal, QEvent
 from PySide6.QtGui import QMouseEvent, QCursor, QColor, QFont
 from PySide6.QtWidgets import QGraphicsDropShadowEffect, QTreeView, QApplication, QTabWidget, QWidget, QVBoxLayout, QLabel
+from PySide6.QtWebEngineWidgets import QWebEngineView
 from config import *  # Import the config file
 from widgets import * # Import the widgets file
 from modules import * # Import the modules file
-import pandas as pd
+
+
 
 # Fix High DPI and Scale above 100%
 os.environ["QT_FONT_DPI"] = "96" # FIX Problem for High DPI and Scale above 100%
 Widgets = None
 
 
+        
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
@@ -43,6 +46,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # TopoLogy SubModule Plotting
         TopologyPlotting.main(self)
         
+
+        
         
     # RESIZE EVENTS
     def resizeEvent(self, event):
@@ -56,6 +61,48 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if hasattr(self, 'cleanup_temp'):
             self.cleanup_temp()
         event.accept()
+
+
+
+class TreeSelectionManager(QObject):
+    """
+    A reusable class to manage tree table selection behavior.
+    Automatically deselects items when clicking outside the tree widget.
+    """
+    
+    def __init__(self, tree_widget):
+        super().__init__()
+        self.tree_widget = tree_widget
+        
+        # Install event filter on the application to catch clicks anywhere
+        QApplication.instance().installEventFilter(self)
+    
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.MouseButtonPress:
+            if isinstance(event, QMouseEvent):
+                # Check if the click was outside our tree widget
+                if not self._is_click_in_tree(event.globalPosition().toPoint()):
+                    self.clear_selection()
+        
+        return super().eventFilter(obj, event)
+    
+    def _is_click_in_tree(self, global_pos):
+        if not self.tree_widget.isVisible():
+            return False
+            
+        # Convert global position to tree widget coordinates
+        local_pos = self.tree_widget.mapFromGlobal(global_pos)
+        
+        # Check if the position is within the tree widget's rect
+        return self.tree_widget.rect().contains(local_pos)
+    
+    def clear_selection(self):
+        self.tree_widget.clearSelection()
+    
+    def disconnect(self):
+        QApplication.instance().removeEventFilter(self)
+
+
         
         
 if __name__ == "__main__":
