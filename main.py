@@ -46,6 +46,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # TopoLogy SubModule Plotting
         TopologyPlotting.main(self)
         
+
         
     # RESIZE EVENTS
     def resizeEvent(self, event):

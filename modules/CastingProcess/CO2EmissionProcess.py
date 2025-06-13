@@ -3096,10 +3096,11 @@ class CO2Visualization(QWidget):
     
     def create_single_grouped_chart(self):
         """Create a single grouped bar chart for all datasets."""
+        chart_name = "Grouped Comparison"  # Consistent name
         chart_widget = self.create_clickable_chart_widget(
-            "Grouped Comparison", self.datasets, 800, (12, 8), is_grouped=True
+            chart_name, self.datasets, 800, (12, 8), is_grouped=True
         )
-        self.chart_widgets["grouped_chart"] = chart_widget
+        self.chart_widgets[chart_name] = chart_widget  # Use same key as passed to click handler
         self.grid_layout.addWidget(chart_widget, 0, 0)
     
 
@@ -3211,11 +3212,25 @@ class CO2Visualization(QWidget):
             widget.title_label.setStyleSheet("font-weight: bold; font-size: 12px; color: blue;")
     
     def delete_selected_item(self):
-        """Delete the currently selected chart."""
+        """Delete the currently selected chart or clear all for grouped charts."""
         if not self.selected_chart:
             QMessageBox.warning(self, "No Selection", "Please select a chart to delete.")
             return
         
+        # For grouped charts, we'll clear all datasets
+        if self.current_chart_type == "grouped_bar" or self.current_chart_type == "parallel_coords":
+            reply = QMessageBox.question(
+                self, "Confirm Clear All", 
+                "Grouped charts show all datasets. Do you want to clear all datasets?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+            
+            if reply == QMessageBox.StandardButton.Yes:
+                self.clear_all_datasets()
+            return
+        
+        # For individual charts
         reply = QMessageBox.question(
             self, "Confirm Deletion", 
             f"Are you sure you want to delete the chart '{self.selected_chart}'?",
@@ -3236,7 +3251,7 @@ class CO2Visualization(QWidget):
             self.update_grid_layout()
             
             QMessageBox.information(self, "Success", "Chart deleted successfully.")
-    
+        
     def refresh_charts(self):
         """Refresh all charts."""
         self.update_grid_layout()
@@ -3311,10 +3326,6 @@ class CO2Visualization(QWidget):
             QMessageBox.warning(self, "No Selection", "Please select a chart to save.")
             return
         
-        if self.selected_chart not in self.datasets:
-            QMessageBox.warning(self, "Error", "Selected chart data not found.")
-            return
-        
         # Define supported formats
         format_filters = [
             "PNG Files (*.png)",
@@ -3365,13 +3376,25 @@ class CO2Visualization(QWidget):
                 }
                 save_format = ext_to_format.get(file_ext, 'png')
             
-            # Create the figure for the selected chart
-            hierarchy = self.datasets[self.selected_chart]
-            fig = self.create_chart_figure(
-                hierarchy, 
-                title=self.selected_chart, 
-                figure_size=(10, 10)
-            )
+            # Create the appropriate figure based on chart type
+            if self.current_chart_type in ["grouped_bar", "parallel_coords"]:
+                # For grouped charts, use all datasets
+                fig = self.create_chart_figure(
+                    self.datasets,  # Pass all datasets
+                    title="Comparison Chart", 
+                    figure_size=(12, 8)  # Larger size for grouped charts
+                )
+            else:
+                # For individual charts, use just the selected dataset
+                if self.selected_chart not in self.datasets:
+                    QMessageBox.warning(self, "Error", "Selected chart data not found.")
+                    return
+                
+                fig = self.create_chart_figure(
+                    self.datasets[self.selected_chart], 
+                    title=self.selected_chart, 
+                    figure_size=(10, 10)
+                )
             
             if not fig:
                 QMessageBox.warning(self, "Error", "Could not generate chart for saving.")
@@ -3397,16 +3420,15 @@ class CO2Visualization(QWidget):
             QMessageBox.information(
                 self, 
                 "Success", 
-                f"Chart '{self.selected_chart}' saved successfully as {save_format.upper()}:\n{file_path}"
+                f"Chart saved successfully as {save_format.upper()}:\n{file_path}"
             )
             
         except Exception as e:
             QMessageBox.critical(
                 self, 
                 "Save Error", 
-                f"Failed to save chart '{self.selected_chart}':\n{str(e)}"
+                f"Failed to save chart:\n{str(e)}"
             )
-
     def create_parallel_coordinates_figure(self, hierarchy_or_datasets, title="Process Comparison", figure_size=(12, 8)):
         """
         Create a parallel coordinates figure for comparing multiple datasets.
