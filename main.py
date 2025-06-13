@@ -9,7 +9,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from config import *  # Import the config file
 from widgets import * # Import the widgets file
 from modules import * # Import the modules file
-
+from Test import *
 
 
 # Fix High DPI and Scale above 100%
@@ -45,8 +45,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         
         # TopoLogy SubModule Plotting
         TopologyPlotting.main(self)
-        
-
         
         
     # RESIZE EVENTS
