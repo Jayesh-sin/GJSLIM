@@ -4144,13 +4144,13 @@ QPushButton:checked {
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
-                        <height>230</height>
+                        <height>180</height>
                        </size>
                       </property>
                       <property name="maximumSize">
                        <size>
                         <width>16777215</width>
-                        <height>230</height>
+                        <height>180</height>
                        </size>
                       </property>
                       <property name="styleSheet">
@@ -4251,6 +4251,7 @@ QPushButton:checked {
                         </widget>
                        </item>
                        <item>
+<<<<<<< HEAD
                         <widget class="QPushButton" name="cumuativeChartVisCO2ProcessBtn">
                          <property name="minimumSize">
                           <size>
@@ -4273,6 +4274,8 @@ QPushButton:checked {
                         </widget>
                        </item>
                        <item>
+=======
+>>>>>>> 505e8cd4b11dd597274bfc61f22c800d7a708e5a
                         <widget class="QPushButton" name="SankeyChartVisCO2ProcessBtn">
                          <property name="maximumSize">
                           <size>
@@ -5583,6 +5586,25 @@ background-image: url(:/icon/images/logo/questions.png);</string>
                    </layout>
                   </widget>
                  </item>
+                </layout>
+               </widget>
+               <widget class="QWidget" name="page">
+                <layout class="QHBoxLayout" name="horizontalLayout_32">
+                 <property name="spacing">
+                  <number>0</number>
+                 </property>
+                 <property name="leftMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="topMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="rightMargin">
+                  <number>0</number>
+                 </property>
+                 <property name="bottomMargin">
+                  <number>0</number>
+                 </property>
                 </layout>
                </widget>
               </widget>

@@ -128,7 +128,7 @@ class CO2EmissionProcess:
         
         self.parent.barChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="auto_bar"))
 
-        self.parent.SankeyChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="sankey_diagram"))
+        self.parent.SankeyChartVisCO2ProcessBtn.clicked.connect(lambda: self.visualizer.load_csv_files_and_create_charts(chart_type="parallel_coords"))
     def newProcess(self):
         """Create a new process"""
         
@@ -2309,12 +2309,13 @@ class CO2Visualization(QWidget):
         
         return hierarchy
     
+    # Add this method to your CO2Visualization class
     def create_chart_figure(self, hierarchy_or_datasets, title="", figure_size=(8, 8)):
         """
         Create a chart figure based on the current chart type.
         
         Args:
-            hierarchy_or_datasets: Single hierarchy dict for pie/stacked bar, or datasets dict for grouped bar
+            hierarchy_or_datasets: Single hierarchy dict for pie/stacked bar, or datasets dict for grouped bar/parallel_coords
             title: Chart title
             figure_size: Figure size tuple
         """
@@ -2324,8 +2325,8 @@ class CO2Visualization(QWidget):
             return self.create_stacked_bar_chart_figure(hierarchy_or_datasets, title, figure_size)
         elif self.current_chart_type == "grouped_bar":
             return self.create_grouped_bar_chart_figure(hierarchy_or_datasets, title, figure_size)
-        elif self.current_chart_type == "sankey_diagram":
-            return self.create_sankey_diagram_figure(hierarchy_or_datasets, title, figure_size)
+        elif self.current_chart_type == "parallel_coords":
+            return self.create_parallel_coordinates_figure(hierarchy_or_datasets, title, figure_size)
         else:
             return None
     
@@ -2879,121 +2880,7 @@ class CO2Visualization(QWidget):
         return fig
     
 
-    def create_sankey_diagram_figure(self, datasets_dict, title="", figure_size=(14, 8)):
-        """Create a parallel coordinates diagram comparing multiple processes/datasets."""
-        if not datasets_dict:
-            return None
-        
-        # Convert hierarchical data to flat comparison data
-        comparison_data = self.prepare_parallel_coords_data(datasets_dict)
-        
-        if not comparison_data:
-            return None
-        
-        fig = Figure(figsize=figure_size, dpi=150)
-        ax = fig.add_subplot(111)
-        
-        if title:
-            fig.suptitle(f"Process Comparison: {title}", fontsize=16, fontweight='bold')
-        else:
-            fig.suptitle("CO2 Emissions Process Comparison", fontsize=16, fontweight='bold')
-        
-        # Get the axes (categories/subcategories) and processes
-        axes_names = comparison_data['axes']
-        processes = comparison_data['processes']
-        normalized_data = comparison_data['normalized_data']
-        raw_data = comparison_data['raw_data']
-        
-        if len(axes_names) < 2:
-            # Not enough data for parallel coordinates
-            ax.text(0.5, 0.5, "Not enough categories for comparison", 
-                    ha='center', va='center', transform=ax.transAxes, fontsize=14)
-            return fig
-        
-        # Draw background bands for category groups
-        group_bounds = self.get_category_groups(axes_names)
-        group_colors = ["#E8F4FD", "#FFF2E8", "#FDEBEB", "#F0F8E8", "#F8F0FF"]
-        
-        for i, (group_name, (start_idx, end_idx)) in enumerate(group_bounds.items()):
-            color = group_colors[i % len(group_colors)]
-            ax.axvspan(start_idx - 0.5, end_idx - 0.5, facecolor=color, alpha=0.6, zorder=0)
-            
-            # Add group label
-            mid_point = (start_idx + end_idx - 1) / 2
-            ax.text(mid_point, 108, group_name, ha="center", va="bottom",
-                    fontsize=11, fontweight="bold", rotation=0)
-        
-        # Draw vertical axis lines
-        x_positions = list(range(len(axes_names)))
-        for x_pos in x_positions:
-            ax.axvline(x_pos, color="gray", linewidth=1, alpha=0.7, zorder=1)
-        
-        # Define colors for different processes
-        process_colors = ['#E74C3C', '#3498DB', '#F39C12', '#27AE60', '#9B59B6', 
-                        '#E67E22', '#1ABC9C', '#34495E', '#F1C40F', '#8E44AD']
-        
-        # Plot each process line
-        for i, process_name in enumerate(processes):
-            color = process_colors[i % len(process_colors)]
-            y_values = [normalized_data[process_name][axis] for axis in axes_names]
-            
-            # Create the line plot with markers
-            line = ax.plot(x_positions, y_values, marker="o", linewidth=3, 
-                        markersize=8, label=f"{process_name}", color=color, 
-                        alpha=0.8, zorder=3)
-            
-            # Add value labels on hover (store for potential interactive features)
-            for j, (x_pos, y_val, axis_name) in enumerate(zip(x_positions, y_values, axes_names)):
-                raw_val = raw_data[process_name][axis_name]
-                # Store data for potential tooltips or click events
-                ax.annotate('', xy=(x_pos, y_val), xytext=(x_pos, y_val),
-                        annotation_clip=False)
-        
-        # Customize the plot
-        ax.set_xticks(x_positions)
-        ax.set_xticklabels([self.format_axis_label(name) for name in axes_names], 
-                        rotation=45, ha="right", fontsize=10)
-        ax.set_ylim(-5, 115)
-        ax.set_ylabel("Normalized Percentage (%)", fontsize=12)
-        ax.grid(axis='y', alpha=0.3, zorder=0)
-        ax.set_axisbelow(True)
-        
-        # Add legend
-        ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=10)
-        
-        # Add summary statistics
-        self.add_comparison_summary(ax, comparison_data, x_positions)
-        
-        # Add click event handler for interactivity
-        def on_click(event):
-            if event.inaxes != ax:
-                return
-            
-            # Find closest point
-            min_dist = float('inf')
-            selected_process = None
-            selected_axis = None
-            
-            for i, process_name in enumerate(processes):
-                y_values = [normalized_data[process_name][axis] for axis in axes_names]
-                for j, (x_pos, y_val) in enumerate(zip(x_positions, y_values)):
-                    dist = ((event.xdata - x_pos)**2 + (event.ydata - y_val)**2)**0.5
-                    if dist < min_dist and dist < 10:  # Within reasonable click distance
-                        min_dist = dist
-                        selected_process = process_name
-                        selected_axis = axes_names[j]
-            
-            if selected_process and selected_axis:
-                raw_val = raw_data[selected_process][selected_axis]
-                norm_val = normalized_data[selected_process][selected_axis]
-                print(f"Selected: {selected_process}")
-                print(f"Category: {selected_axis}")
-                print(f"Raw Value: {raw_val:.2f}")
-                print(f"Normalized: {norm_val:.1f}%")
-        
-        fig.canvas.mpl_connect('button_press_event', on_click)
-        fig.tight_layout()
-        return fig
+    
 
     def prepare_parallel_coords_data(self, datasets_dict):
         """Prepare data for parallel coordinates visualization."""
@@ -3188,6 +3075,11 @@ class CO2Visualization(QWidget):
             chart_size = 800
             fig_size = (12, 8)
             self.create_single_grouped_chart()
+        elif self.current_chart_type == "parallel_coords":
+            # For grouped bar chart, show single large chart
+            chart_size = 800
+            fig_size = (12, 8)
+            self.create_single_grouped_chart()
         else:
             # For pie charts and stacked bar charts, show individual charts
             if num_charts == 1:
@@ -3204,11 +3096,14 @@ class CO2Visualization(QWidget):
     
     def create_single_grouped_chart(self):
         """Create a single grouped bar chart for all datasets."""
+        chart_name = "Grouped Comparison"  # Consistent name
         chart_widget = self.create_clickable_chart_widget(
-            "Grouped Comparison", self.datasets, 800, (12, 8), is_grouped=True
+            chart_name, self.datasets, 800, (12, 8), is_grouped=True
         )
-        self.chart_widgets["grouped_chart"] = chart_widget
+        self.chart_widgets[chart_name] = chart_widget  # Use same key as passed to click handler
         self.grid_layout.addWidget(chart_widget, 0, 0)
+    
+
     
     def create_individual_charts(self, chart_size, fig_size):
         """Create individual charts for each dataset."""
@@ -3269,12 +3164,7 @@ class CO2Visualization(QWidget):
         container.title_label = title_label
         container.dataset_name = dataset_name
         
-        if self.current_chart_type == "Sankey_diagram":
-            web_view = QWebEngineView()
-            web_view.setHtml(fig.to_html(include_plotlyjs='cdn'))
-            container_layout.addWidget(web_view)
-            return container
-        
+
         return container
     
     # Keep all existing methods for chart management, selection, saving, etc.
@@ -3322,11 +3212,25 @@ class CO2Visualization(QWidget):
             widget.title_label.setStyleSheet("font-weight: bold; font-size: 12px; color: blue;")
     
     def delete_selected_item(self):
-        """Delete the currently selected chart."""
+        """Delete the currently selected chart or clear all for grouped charts."""
         if not self.selected_chart:
             QMessageBox.warning(self, "No Selection", "Please select a chart to delete.")
             return
         
+        # For grouped charts, we'll clear all datasets
+        if self.current_chart_type == "grouped_bar" or self.current_chart_type == "parallel_coords":
+            reply = QMessageBox.question(
+                self, "Confirm Clear All", 
+                "Grouped charts show all datasets. Do you want to clear all datasets?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+            
+            if reply == QMessageBox.StandardButton.Yes:
+                self.clear_all_datasets()
+            return
+        
+        # For individual charts
         reply = QMessageBox.question(
             self, "Confirm Deletion", 
             f"Are you sure you want to delete the chart '{self.selected_chart}'?",
@@ -3347,7 +3251,7 @@ class CO2Visualization(QWidget):
             self.update_grid_layout()
             
             QMessageBox.information(self, "Success", "Chart deleted successfully.")
-    
+        
     def refresh_charts(self):
         """Refresh all charts."""
         self.update_grid_layout()
@@ -3422,10 +3326,6 @@ class CO2Visualization(QWidget):
             QMessageBox.warning(self, "No Selection", "Please select a chart to save.")
             return
         
-        if self.selected_chart not in self.datasets:
-            QMessageBox.warning(self, "Error", "Selected chart data not found.")
-            return
-        
         # Define supported formats
         format_filters = [
             "PNG Files (*.png)",
@@ -3476,13 +3376,25 @@ class CO2Visualization(QWidget):
                 }
                 save_format = ext_to_format.get(file_ext, 'png')
             
-            # Create the figure for the selected chart
-            hierarchy = self.datasets[self.selected_chart]
-            fig = self.create_chart_figure(
-                hierarchy, 
-                title=self.selected_chart, 
-                figure_size=(10, 10)
-            )
+            # Create the appropriate figure based on chart type
+            if self.current_chart_type in ["grouped_bar", "parallel_coords"]:
+                # For grouped charts, use all datasets
+                fig = self.create_chart_figure(
+                    self.datasets,  # Pass all datasets
+                    title="Comparison Chart", 
+                    figure_size=(12, 8)  # Larger size for grouped charts
+                )
+            else:
+                # For individual charts, use just the selected dataset
+                if self.selected_chart not in self.datasets:
+                    QMessageBox.warning(self, "Error", "Selected chart data not found.")
+                    return
+                
+                fig = self.create_chart_figure(
+                    self.datasets[self.selected_chart], 
+                    title=self.selected_chart, 
+                    figure_size=(10, 10)
+                )
             
             if not fig:
                 QMessageBox.warning(self, "Error", "Could not generate chart for saving.")
@@ -3508,12 +3420,180 @@ class CO2Visualization(QWidget):
             QMessageBox.information(
                 self, 
                 "Success", 
-                f"Chart '{self.selected_chart}' saved successfully as {save_format.upper()}:\n{file_path}"
+                f"Chart saved successfully as {save_format.upper()}:\n{file_path}"
             )
             
         except Exception as e:
             QMessageBox.critical(
                 self, 
                 "Save Error", 
-                f"Failed to save chart '{self.selected_chart}':\n{str(e)}"
+                f"Failed to save chart:\n{str(e)}"
             )
+    def create_parallel_coordinates_figure(self, hierarchy_or_datasets, title="Process Comparison", figure_size=(12, 8)):
+        """
+        Create a parallel coordinates figure for comparing multiple datasets.
+        
+        Args:
+            hierarchy_or_datasets: Either self.datasets dict or single hierarchy (we use self.datasets)
+            title: Chart title
+            figure_size: Figure size tuple
+            
+        Returns:
+            matplotlib Figure object
+        """
+        # Always use self.datasets for parallel coordinates (ignore the parameter)
+        datasets_dict = self.datasets
+        
+        print(f"DEBUG: datasets_dict keys: {list(datasets_dict.keys())}")
+        print(f"DEBUG: Number of datasets: {len(datasets_dict)}")
+        
+        if not datasets_dict:
+            # Create empty figure with message
+            fig = Figure(figsize=figure_size, dpi=self.figure_dpi)
+            ax = fig.add_subplot(1, 1, 1)
+            ax.text(0.5, 0.5, 'No datasets loaded', 
+                    ha='center', va='center', transform=ax.transAxes,
+                    fontsize=14, color='gray')
+            ax.set_title(title, fontsize=14, fontweight='bold')
+            return fig
+        
+        # Create figure
+        fig = Figure(figsize=figure_size, dpi=self.figure_dpi)
+        ax = fig.add_subplot(1, 1, 1)
+        
+        # Extract categories and subcategories from all datasets
+        categories_dict = {}  # {category: set of subcategories}
+        
+        for dataset_name, hierarchy in datasets_dict.items():
+            for category, cat_info in hierarchy.items():
+                if category not in categories_dict:
+                    categories_dict[category] = set()
+                
+                for subcategory in cat_info.get("subcats", {}):
+                    categories_dict[category].add(subcategory)
+        
+        # Convert to sorted lists
+        categories = sorted(categories_dict.keys())
+        subcategories = []
+        
+        # Flatten subcategories while maintaining category grouping
+        for category in categories:
+            subcats = sorted(categories_dict[category])
+            subcategories.extend(subcats)
+        
+        if not subcategories:
+            # No subcategories found, create empty chart
+            ax.text(0.5, 0.5, 'No comparable subcategories found', 
+                    ha='center', va='center', transform=ax.transAxes,
+                    fontsize=14, color='gray')
+            ax.set_title(title, fontsize=14, fontweight='bold')
+            return fig
+        
+        # Create comparison DataFrame
+        data_rows = []
+        
+        for dataset_name, hierarchy in datasets_dict.items():
+            row_data = {"Dataset": dataset_name}
+            
+            # Extract values for each subcategory
+            for subcategory in subcategories:
+                value = 0.0
+                # Find this subcategory in any category
+                for category, cat_info in hierarchy.items():
+                    if subcategory in cat_info.get("subcats", {}):
+                        subcat_info = cat_info["subcats"][subcategory]
+                        # Sum subcategory value and all its sub-subcategories
+                        value = subcat_info.get("_value", 0.0)
+                        for subsub_val in subcat_info.get("subsubs", {}).values():
+                            value += subsub_val
+                        break
+                
+                row_data[subcategory] = value
+            
+            data_rows.append(row_data)
+        
+        comparison_df = pd.DataFrame(data_rows)
+        
+        # Normalize data by column maximum
+        normalized_df = comparison_df.copy()
+        
+        for subcategory in subcategories:
+            if subcategory in comparison_df.columns:
+                max_val = comparison_df[subcategory].max()
+                if max_val > 0:
+                    normalized_df[subcategory] = (comparison_df[subcategory] / max_val) * 100
+                else:
+                    normalized_df[subcategory] = 0
+        
+        # Set title
+        ax.set_title(title, fontsize=14, fontweight='bold')
+        
+        # Create background bands for categories
+        self._create_category_bands(ax, categories, subcategories, datasets_dict)
+        
+        # Plot axes (vertical lines)
+        x_positions = list(range(len(subcategories)))
+        for x in x_positions:
+            ax.axvline(x, color="gray", linewidth=1, alpha=0.7)
+        
+        # Plot each dataset as a line
+        colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', 
+                '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf']
+        
+        for i, (_, row) in enumerate(normalized_df.iterrows()):
+            dataset_name = row['Dataset']
+            y_values = [row[subcategory] for subcategory in subcategories]
+            
+            color = colors[i % len(colors)]
+            ax.plot(x_positions, y_values, marker='o', linewidth=2.5, 
+                markersize=6, label=dataset_name, color=color, alpha=0.8)
+        
+        # Customize the chart
+        ax.set_xticks(x_positions)
+        ax.set_xticklabels(subcategories, rotation=45, ha='right', fontsize=9)
+        ax.set_ylim(-5, 110)
+        ax.set_ylabel("Normalized Value (%)", fontsize=12)
+        ax.legend(loc='upper right', framealpha=0.9)
+        ax.grid(True, alpha=0.3)
+        
+        fig.tight_layout()
+        
+        return fig
+
+    def _create_category_bands(self, ax, categories, subcategories, datasets_dict):
+        """Create colored background bands for categories in parallel coordinates chart."""
+        if not categories:
+            return
+        
+        colors = ['#cce5ff', '#d4edda', '#f8d7da', '#fff3cd', '#e2e3e5', '#d1ecf1']
+        
+        current_pos = 0
+        for i, category in enumerate(categories):
+            # Count subcategories in this category
+            subcats_in_category = []
+            for subcategory in subcategories[current_pos:]:
+                # Check if this subcategory belongs to current category
+                belongs_to_category = False
+                for dataset_name, hierarchy in datasets_dict.items():
+                    if category in hierarchy and subcategory in hierarchy[category].get("subcats", {}):
+                        belongs_to_category = True
+                        break
+                
+                if belongs_to_category:
+                    subcats_in_category.append(subcategory)
+                else:
+                    break
+            
+            if subcats_in_category:
+                start_pos = current_pos - 0.4
+                end_pos = current_pos + len(subcats_in_category) - 0.6
+                
+                color = colors[i % len(colors)]
+                ax.axvspan(start_pos, end_pos, facecolor=color, alpha=0.3)
+                
+                # Add category label
+                mid_pos = (start_pos + end_pos) / 2
+                ax.text(mid_pos, 115, category, ha='center', va='bottom',
+                    fontsize=10, fontweight='bold', rotation=0)
+                
+                current_pos += len(subcats_in_category)
