@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.9.1
+## Created by: Qt User Interface Compiler version 6.8.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QPushButton, QSizePolicy, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
-from . import resources_rc  # Import the resources file
+from . import resources_rc
+
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -28,6 +29,7 @@ class Ui_MainWindow(object):
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.resize(1160, 887)
         MainWindow.setMinimumSize(QSize(800, 600))
+        MainWindow.setStyleSheet(u"")
         self.centeralSheet = QWidget(MainWindow)
         self.centeralSheet.setObjectName(u"centeralSheet")
         self.centeralSheet.setMinimumSize(QSize(0, 0))
@@ -218,14 +220,8 @@ class Ui_MainWindow(object):
 "    background-color: rgb(100, 104, 110); /* Optional: Add a background color */\n"
 "}\n"
 "\n"
-"/* Title Menu */\n"
-"#titleLabel { padding-left: 10px; }\n"
 "\n"
-"\n"
-"\n"
-"\n"
-"\n"
-"\n"
+
 "")
         self.verticalLayout = QVBoxLayout(self.centeralSheet)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -236,6 +232,18 @@ class Ui_MainWindow(object):
         self.bgApp.setStyleSheet(u"")
         self.bgApp.setFrameShape(QFrame.NoFrame)
         self.bgApp.setFrameShadow(QFrame.Raised)
+        self.bgApp.setStyleSheet("""
+                                QToolTip {
+                                        background-color: #ffffe0;
+                                        color: black;
+                                        border: 1px solid #666666;
+                                        padding: 4px;
+                                        font: 10pt "Segoe UI";
+                                        border-radius: 4px;
+                                        background-image: none;
+                                }
+
+                                """)
         self.horizontalLayout = QHBoxLayout(self.bgApp)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
@@ -1876,6 +1884,7 @@ class Ui_MainWindow(object):
 "    background-color: rgb(200, 205, 210);\n"
 "    color: rgb(30, 30, 35);\n"
 "}\n"
+"\n"
 "")
         self.frame_39.setFrameShape(QFrame.StyledPanel)
         self.frame_39.setFrameShadow(QFrame.Raised)
@@ -1886,6 +1895,7 @@ class Ui_MainWindow(object):
         self.frame_40 = QFrame(self.frame_39)
         self.frame_40.setObjectName(u"frame_40")
         self.frame_40.setMaximumSize(QSize(200, 16777215))
+        self.frame_40.setStyleSheet(u"")
         self.frame_40.setFrameShape(QFrame.StyledPanel)
         self.frame_40.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_47 = QHBoxLayout(self.frame_40)
@@ -2872,10 +2882,16 @@ class Ui_MainWindow(object):
         self.topLabel.setText(QCoreApplication.translate("MainWindow", u"GJSlim Platform", None))
         self.lowLable.setText(QCoreApplication.translate("MainWindow", u"Modern Style", None))
         self.toggleBtn.setText(QCoreApplication.translate("MainWindow", u"To hide", None))
+#if QT_CONFIG(tooltip)
+        self.castBtn.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.castBtn.setText(QCoreApplication.translate("MainWindow", u"Casting Operation", None))
         self.topoBtn.setText(QCoreApplication.translate("MainWindow", u"Topology Optimization", None))
         self.shapeBtn.setText(QCoreApplication.translate("MainWindow", u"Shape Optimization", None))
         self.fatigueBtn.setText(QCoreApplication.translate("MainWindow", u"Fatigue Analysis", None))
+#if QT_CONFIG(tooltip)
+        self.overlaysBtn.setToolTip("")
+#endif // QT_CONFIG(tooltip)
         self.overlaysBtn.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlays", None))
         self.experimentBtn.setText(QCoreApplication.translate("MainWindow", u"Experiment Validation", None))
         self.toolBtn.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
@@ -2909,6 +2925,9 @@ class Ui_MainWindow(object):
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))
+#if QT_CONFIG(tooltip)
+        self.topoPlotRemoveEntry.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
+#endif // QT_CONFIG(tooltip)
         self.topoPlotRemoveEntry.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
         self.topoPlotDeleteEntry.setText(QCoreApplication.translate("MainWindow", u"Delete", None))
         self.topoPlotselectall.setText(QCoreApplication.translate("MainWindow", u"Select All", None))
@@ -2944,7 +2963,7 @@ class Ui_MainWindow(object):
         self.tabWidget_2.setTabText(self.tabWidget_2.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
         self.tabWidget_2.setTabText(self.tabWidget_2.indexOf(self.CO2EmissionVisualizationTab), QCoreApplication.translate("MainWindow", u"Visualization", None))
 #if QT_CONFIG(tooltip)
-        self.newProcessCO2ProcessBtn.setToolTip("")
+        self.newProcessCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
 #endif // QT_CONFIG(tooltip)
         self.newProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.saveProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
@@ -2970,6 +2989,9 @@ class Ui_MainWindow(object):
         self.editParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.pieChartVisCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
+#endif // QT_CONFIG(tooltip)
         self.pieChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Pie Chart", None))
         self.barChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Bar Chart", None))
         self.SankeyChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Sankey Diagram", None))

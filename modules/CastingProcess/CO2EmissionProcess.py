@@ -8,6 +8,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
+import re
 
 
 temp_dir = os.path.join(os.getcwd(), "temp\CO2EmissionProcess")
@@ -31,6 +32,7 @@ class CO2EmissionProcess:
 
         self.setupTree()
         
+        self.current_process_path = None  # Track the currently loaded/saved process
         self.calculator = CO2Calculator(self.tree)
         self.visualizer = CO2Visualization(parent=self.parent)
         self.current_tab = self.parent.tabWidget_2.currentIndex()
@@ -149,13 +151,9 @@ class CO2EmissionProcess:
         if reply == QMessageBox.Yes:
             self.export_tree_to_temp_csv()
 
-        # Clear the tree
         self.tree.clear()
-
-        # Set up the tree with default categories
+        self.current_process_path = None  # Important: Reset path on new process
         self.import_csv(self.parent, self.known_csv_path)
-
-        # Refresh the library
         self.refresh_library()
         
         
@@ -184,29 +182,30 @@ class CO2EmissionProcess:
             tree_item.setCheckState(0, Qt.CheckState.Unchecked)
                     
     def export_tree_to_temp_csv(self):
-        
         current_tab_index = self.parent.tabWidget_2.currentIndex()
         if current_tab_index == 1:
             self.visualizer.save_selected_chart()
             return
-        
-        
-        
-        base_filename = "process"
-        i = 1
-        while True:
-            file_name = f"{base_filename}{i}.csv"
-            full_path = os.path.join(temp_dir, file_name)
-            if not os.path.exists(full_path):
-                break
-            i += 1
+
+        if self.current_process_path and os.path.exists(self.current_process_path):
+            full_path = self.current_process_path
+        else:
+            base_filename = "process"
+            i = 1
+            while True:
+                file_name = f"{base_filename}{i}.csv"
+                full_path = os.path.join(temp_dir, file_name)
+                if not os.path.exists(full_path):
+                    break
+                i += 1
+            self.current_process_path = full_path  # Save the new path
+
         try:
             with open(full_path, 'w', newline='', encoding='utf-8') as file:
                 writer = csv.writer(file, delimiter=';')
                 writer.writerow(["Path", "EmissionFactor", "Value", "Unit", "Recovered Value (%)", "HeadCategory"])
                 self.export_items(self.tree.invisibleRootItem(), "", writer)
 
-            
             self.refresh_library()
 
         except Exception as e:
@@ -331,9 +330,12 @@ class CO2EmissionProcess:
     
     def handle_double_click(self, item: QTreeWidgetItem, column: int):
         name = item.text(column)
-        
         csv_path = os.path.join(temp_dir, name)
+
         self.import_csv(self.parent, file_path=csv_path)
+
+        # ✅ Set the current path so future saves overwrite this file
+        self.current_process_path = csv_path
         
         
     def set_dialog_choice(self, dialog, choice):
@@ -714,28 +716,27 @@ class CO2EmissionProcess:
         }
         
         # Choose the right dialog based on path and emission factor format
-        if "Energy Carbon Emission" in item_path:
-            if "kWh" in current_item.text(3) or "kWh" in emission_factor_text:
-                # This is an electrical machine
-                # Parse emission factor for electrical machines
-                emission_factor = emission_factor_text.replace(" kgCO₂/kWh", "").strip()
-                item_data.update({
-                    "grid_emission": emission_factor,
-                    "energy_consumption": current_item.text(2)
-                })
-                dialog = ElectricalMachineDialog(self.parent, edit_mode=True, item_data=item_data)
-            else:
-                # This is a fuel
-                # Parse emission factor and unit for fuel
-                ef_parts = emission_factor_text.replace(" kgCO₂/", "").strip()
-                emission_factor = ef_parts.split()[0] if ef_parts else "0"
-                fuel_unit = current_item.text(3)
-                item_data.update({
-                    "emission_factor": emission_factor,
-                    "quantity": current_item.text(2),
-                    "fuel_unit": fuel_unit
-                })
-                dialog = FuelDialog(self.parent, edit_mode=True, item_data=item_data)
+        if "Process Carbon Emission" in item_path:
+            # This is an electrical machine
+            # Parse emission factor for electrical machines
+            emission_factor = emission_factor_text.replace(" kgCO₂/kWh", "").strip()
+            item_data.update({
+                "grid_emission": emission_factor,
+                "energy_consumption": current_item.text(2)
+            })
+            dialog = ElectricalMachineDialog(self.parent, edit_mode=True, item_data=item_data)
+        elif "Energy Carbon Emission" in item_path or "Fuel" in emission_factor_text:
+            # This is a fuel
+            # Parse emission factor and unit for fuel
+            ef_parts = emission_factor_text.replace(" kgCO₂/", "").strip()
+            emission_factor = ef_parts.split()[0] if ef_parts else "0"
+            fuel_unit = current_item.text(3)
+            item_data.update({
+                "emission_factor": emission_factor,
+                "quantity": current_item.text(2),
+                "fuel_unit": fuel_unit
+            })
+            dialog = FuelDialog(self.parent, edit_mode=True, item_data=item_data)
         else:
             # This is a material
             # Parse emission factor for materials
@@ -1424,16 +1425,29 @@ class FuelDialog(QDialog):
         
         # Fill the name dropdown with the first category items
         self.update_fuel_names()
-        
+        def extract_float(value):
+            """
+            Extracts the first valid float from a string.
+            If no valid float is found, returns 0.0.
+            
+            Args:
+                value (str): The string to parse (e.g., '2.68liter')
+                
+            Returns:
+                float: The numeric float value (e.g., 2.68)
+            """
+            value_str = str(value)
+            match = re.findall(r"[-+]?\d*\.\d+|\d+", value_str)
+            return float(match[0]) if match else 0.0
         # Fill fields if in edit mode
         if edit_mode and item_data:
             self.fuel_type.setCurrentText(item_data.get("fuel_type", ""))
             self.name_edit.setCurrentText(item_data.get("name", ""))
             self.quantity_edit.setValue(float(item_data.get("quantity", 0)))
             self.unit_edit.setCurrentText(item_data.get("unit", "liter"))
-            self.emission_factor_edit.setValue(float(item_data.get("emission_factor", 0)))
+            self.emission_factor_edit.setValue(extract_float(item_data.get("emission_factor", 0))) 
             self.is_custom_fuel = item_data.get("is_custom", False)
-        
+                    
         # Buttons
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.button_box.accepted.connect(self.validate_and_accept)

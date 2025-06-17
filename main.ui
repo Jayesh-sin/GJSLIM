@@ -19,6 +19,9 @@
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true"/>
+  </property>
   <widget class="QWidget" name="centeralSheet">
    <property name="minimumSize">
     <size>
@@ -211,12 +214,6 @@ background-color: rgb(80, 85, 90); /* Hover state color */
     background-color: rgb(100, 104, 110); /* Optional: Add a background color */
 }
 
-/* Title Menu */
-#titleLabel { padding-left: 10px; }
-
-
-
-
 
 
 </string>
@@ -243,7 +240,15 @@ background-color: rgb(80, 85, 90); /* Hover state color */
        </size>
       </property>
       <property name="styleSheet">
-       <string notr="true"/>
+       <string notr="true">QToolTip {
+    background-color: #ffffe0;        /* Light yellow background */
+    background-image: none;           /* 🚫 Ensure no background image is shown */
+    color: black;                     /* Tooltip text color */
+    border: 1px solid #666666;        /* Dark border for contrast */
+    padding: 6px;                     /* Internal spacing */
+    font: 10pt &quot;Segoe UI&quot;;            /* Font style */
+    border-radius: 4px;               /* Rounded corners */
+}</string>
       </property>
       <property name="frameShape">
        <enum>QFrame::NoFrame</enum>
@@ -553,6 +558,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                   <property name="cursor">
                    <cursorShape>PointingHandCursor</cursorShape>
                   </property>
+                  <property name="toolTip">
+                   <string>Casting</string>
+                  </property>
                   <property name="autoFillBackground">
                    <bool>false</bool>
                   </property>
@@ -594,6 +602,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                   <property name="cursor">
                    <cursorShape>PointingHandCursor</cursorShape>
                   </property>
+                  <property name="toolTip">
+                   <string/>
+                  </property>
                   <property name="styleSheet">
                    <string notr="true">background-image: url(:/icon/images/logo/shape.png);</string>
                   </property>
@@ -631,6 +642,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                   </property>
                   <property name="cursor">
                    <cursorShape>PointingHandCursor</cursorShape>
+                  </property>
+                  <property name="toolTip">
+                   <string>Simulation Overlayers</string>
                   </property>
                   <property name="styleSheet">
                    <string notr="true">background-image: url(:/icon/images/logo/overlays.png);</string>
@@ -2085,7 +2099,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
              <item>
               <widget class="QStackedWidget" name="stackedWidget_2">
                <property name="currentIndex">
-                <number>3</number>
+                <number>4</number>
                </property>
                <widget class="QWidget" name="homePage">
                 <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -2504,6 +2518,9 @@ QPushButton:checked {
                               <width>125</width>
                               <height>50</height>
                              </size>
+                            </property>
+                            <property name="toolTip">
+                             <string>HI</string>
                             </property>
                             <property name="text">
                              <string>Remove</string>
@@ -3366,6 +3383,17 @@ QPushButton:checked {
                 </layout>
                </widget>
                <widget class="QWidget" name="CO2EmissionCastingPage">
+                <property name="styleSheet">
+                 <string notr="true">QToolTip {
+    background-color: #ffffe0;        /* Light yellow background */
+    background-image: none;           /* 🚫 Ensure no background image is shown */
+    color: black;                     /* Tooltip text color */
+    border: 1px solid #666666;        /* Dark border for contrast */
+    padding: 6px;                     /* Internal spacing */
+    font: 10pt &quot;Segoe UI&quot;;            /* Font style */
+    border-radius: 4px;               /* Rounded corners */
+}</string>
+                </property>
                 <layout class="QHBoxLayout" name="horizontalLayout_39">
                  <property name="spacing">
                   <number>0</number>
@@ -3701,6 +3729,7 @@ QPushButton:checked {
     background-color: rgb(200, 205, 210);
     color: rgb(30, 30, 35);
 }
+
 </string>
                       </property>
                       <property name="frameShape">
@@ -3732,6 +3761,9 @@ QPushButton:checked {
                            <width>200</width>
                            <height>16777215</height>
                           </size>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true"/>
                          </property>
                          <property name="frameShape">
                           <enum>QFrame::StyledPanel</enum>
@@ -3779,10 +3811,12 @@ QPushButton:checked {
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
                             <property name="toolTip">
-                             <string/>
+                             <string>Add new item</string>
                             </property>
                             <property name="styleSheet">
-                             <string notr="true">background-image: url(:/icon/images/logo/newProject.png);</string>
+                             <string notr="true">QPushButton{background-image: url(:/icon/images/logo/newProject.png);}
+
+</string>
                             </property>
                             <property name="text">
                              <string>PushButton</string>
@@ -3800,8 +3834,11 @@ QPushButton:checked {
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
+                            <property name="toolTip">
+                             <string>Save</string>
+                            </property>
                             <property name="styleSheet">
-                             <string notr="true">background-image: url(:/icon/images/logo/diskette.png);</string>
+                             <string notr="true">QPushButton {background-image: url(:/icon/images/logo/diskette.png);}</string>
                             </property>
                             <property name="text">
                              <string>PushButton</string>
@@ -3819,8 +3856,11 @@ QPushButton:checked {
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
+                            <property name="toolTip">
+                             <string>Import</string>
+                            </property>
                             <property name="styleSheet">
-                             <string notr="true">background-image: url(:/icon/images/logo/load.png);</string>
+                             <string notr="true">QPushButton{background-image: url(:/icon/images/logo/load.png);}</string>
                             </property>
                             <property name="text">
                              <string>PushButton</string>
@@ -3838,8 +3878,11 @@ QPushButton:checked {
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
+                            <property name="toolTip">
+                             <string>Export</string>
+                            </property>
                             <property name="styleSheet">
-                             <string notr="true">background-image: url(:/icon/images/logo/export.png);</string>
+                             <string notr="true">QPushButton{background-image: url(:/icon/images/logo/export.png);}</string>
                             </property>
                             <property name="text">
                              <string>PushButton</string>
@@ -3901,7 +3944,7 @@ QPushButton:checked {
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
                             <property name="toolTip">
-                             <string/>
+                             <string>Add item</string>
                             </property>
                             <property name="statusTip">
                              <string/>
@@ -3934,6 +3977,9 @@ QPushButton:checked {
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
+                            <property name="toolTip">
+                             <string>Delete item</string>
+                            </property>
                             <property name="styleSheet">
                              <string notr="true">background-image: url(:/icon/images/logo/deleteParameter.png);</string>
                             </property>
@@ -3952,6 +3998,9 @@ QPushButton:checked {
                             </property>
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
+                            </property>
+                            <property name="toolTip">
+                             <string>Edit item</string>
                             </property>
                             <property name="styleSheet">
                              <string notr="true">background-image: url(:/icon/images/logo/editParameter.png);</string>
@@ -3991,8 +4040,12 @@ QPushButton:checked {
                             <property name="cursor">
                              <cursorShape>PointingHandCursor</cursorShape>
                             </property>
+                            <property name="toolTip">
+                             <string>Material library</string>
+                            </property>
                             <property name="styleSheet">
-                             <string notr="true">background-image: url(:/icon/images/logo/search.png);</string>
+                             <string notr="true">QPushButton{
+	background-image: url(:/icon/images/logo/questions.png);}</string>
                             </property>
                             <property name="text">
                              <string>PushButton</string>
@@ -4223,6 +4276,12 @@ QPushButton:checked {
                          <property name="cursor">
                           <cursorShape>PointingHandCursor</cursorShape>
                          </property>
+                         <property name="toolTip">
+                          <string notr="true"/>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true"/>
+                         </property>
                          <property name="text">
                           <string>Pie Chart</string>
                          </property>
@@ -4245,37 +4304,15 @@ QPushButton:checked {
                          <property name="cursor">
                           <cursorShape>PointingHandCursor</cursorShape>
                          </property>
+                         <property name="toolTip">
+                          <string notr="true"/>
+                         </property>
                          <property name="text">
                           <string>Bar Chart</string>
                          </property>
                         </widget>
                        </item>
                        <item>
-<<<<<<< HEAD
-                        <widget class="QPushButton" name="cumuativeChartVisCO2ProcessBtn">
-                         <property name="minimumSize">
-                          <size>
-                           <width>0</width>
-                           <height>50</height>
-                          </size>
-                         </property>
-                         <property name="maximumSize">
-                          <size>
-                           <width>16777215</width>
-                           <height>50</height>
-                          </size>
-                         </property>
-                         <property name="cursor">
-                          <cursorShape>PointingHandCursor</cursorShape>
-                         </property>
-                         <property name="text">
-                          <string>Tornado Diagram</string>
-                         </property>
-                        </widget>
-                       </item>
-                       <item>
-=======
->>>>>>> 505e8cd4b11dd597274bfc61f22c800d7a708e5a
                         <widget class="QPushButton" name="SankeyChartVisCO2ProcessBtn">
                          <property name="maximumSize">
                           <size>
