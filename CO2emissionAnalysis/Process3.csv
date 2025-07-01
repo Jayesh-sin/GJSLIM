@@ -1,0 +1,19 @@
+Path;EmissionFactor;Value;Unit;Recovered Value (%);HeadCategory
+Material Carbon Emissions;;75.87;KgCO2;;True
+Material Carbon Emissions/Mold Preparation;;42.12;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand;;6.0;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand/Olivine Sand;0.015 kgCO2/kg;1000.0;kg;60.0;False
+Material Carbon Emissions/Mold Preparation/Additive;;10.68;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Additive/Iron Oxide (synthetic red);1.78 kgCO2/kg;10.0;kg;40.0;False
+Material Carbon Emissions/Mold Preparation/Binder;;25.44;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder/Sodium Silicate;1.06 kgCO2/kg;40.0;kg;40.0;False
+Material Carbon Emissions/BatchComponents;;33.75;KgCO2;;True
+Material Carbon Emissions/BatchComponents/Direct Reduced Iron (DRI);1.35 kgCO2/kg;500.0;kg;95.0;False
+Process Carbon Emission;;307.5;KgCO2;;True
+Process Carbon Emission/Melting;;300.0;KgCO2;;True
+Process Carbon Emission/Melting/Electric Arc Furnace;0.5 kgCO₂/kWh;600.0;kWh;0.0;False
+Process Carbon Emission/Post-Processing;;7.5;KgCO2;;True
+Process Carbon Emission/Post-Processing/Air Compressor;0.5 kgCO₂/kWh;15.0;kWh;0.0;False
+Energy Carbon Emission;;0;KgCO2;;True
+Energy Carbon Emission/Diesel Usage;;;liters;;True
+Energy Carbon Emission/Natural Gas Usage;;;Kg;;True

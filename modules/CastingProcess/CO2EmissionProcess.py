@@ -1031,7 +1031,7 @@ class CO2EmissionProcess:
                 "Error",
                 f"Failed to load CSV from '{file_name}': {str(e)}"
             )
-        self.calculate_all_emissions()
+        # self.calculate_all_emissions()
 
     def calculate_all_emissions(self):
         """Calculate emissions for all items in the tree"""
@@ -2401,7 +2401,7 @@ class CO2Visualization(QWidget):
                     rotation_mode='anchor',
                     ha='center',
                     va='center',
-                    fontsize=11)
+                    fontsize=12)
             
             # Subcategories
             cum_sub_angle = theta_cat_start
@@ -2439,7 +2439,7 @@ class CO2Visualization(QWidget):
                         rotation_mode='anchor',
                         ha='center',
                         va='center',
-                        fontsize=9)
+                        fontsize=12)
                 
                 # Sub-subcategories
                 cum_subsub_angle = theta_sub_start
@@ -2476,7 +2476,7 @@ class CO2Visualization(QWidget):
                             rotation_mode='anchor',
                             ha='center',
                             va='center',
-                            fontsize=8)
+                            fontsize=10)
                     
                     cum_subsub_angle += theta_sub2_width
                 
@@ -2608,7 +2608,7 @@ class CO2Visualization(QWidget):
                 formatted_labels.append(label)
         
         ax.set_yticks(y_pos)
-        ax.set_yticklabels(formatted_labels, fontsize=9)
+        ax.set_yticklabels(formatted_labels, fontsize=12)
         ax.set_xlabel('CO2 Emissions Value', fontsize=12)
         ax.set_title('CO2 Emissions by Category', fontsize=14)
         
@@ -2627,7 +2627,7 @@ class CO2Visualization(QWidget):
                 ha='left' if width < max_value * 0.5 else 'right', 
                 va='center', 
                 color=text_color, 
-                fontsize=8)
+                fontsize=12)
         
         ax.invert_yaxis()
         ax.grid(axis='x', alpha=0.3)
@@ -2810,13 +2810,13 @@ class CO2Visualization(QWidget):
                     height = bar.get_height()
                     # Position text above bar
                     ax.text(bar.get_x() + bar.get_width()/2., height + max_value * 0.01,
-                        f'{value:.0f}', ha='center', va='bottom', fontsize=8, 
+                        f'{value:.0f}', ha='center', va='bottom', fontsize=12, 
                         rotation=0 if value < max_value * 0.1 else 0)
         
         # Customize chart
         ax.set_xlabel('Categories and Subcategories', fontsize=12)
-        ax.set_ylabel('CO2 Emissions Value', fontsize=12)
-        ax.set_title('CO2 Emissions Comparison (Categories & Subcategories)', fontsize=14)
+        ax.set_ylabel('CO2 Emissions (KgCO2)', fontsize=12)
+        ax.set_title('CO2 Emissions Comparison', fontsize=14)
         ax.set_xticks([x + bar_width * (n_datasets-1) / 2 for x in r])
         
         # Format x-axis labels
@@ -2830,18 +2830,18 @@ class CO2Visualization(QWidget):
                 # Category - bold formatting
                 formatted_labels.append(f"{item}\n[TOTAL]")
         
-        ax.set_xticklabels(formatted_labels, rotation=45, ha='right', fontsize=9)
+        ax.set_xticklabels(formatted_labels, rotation=45, ha='right', fontsize=12)
         ax.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
         
         # Add grid for better readability
         ax.grid(axis='y', alpha=0.3)
         ax.set_axisbelow(True)
         
-        # Highlight category totals with different styling
-        for i, item in enumerate(all_items):
-            if " → " not in item:  # Category total
-                # Add subtle background highlighting for category bars
-                ax.axvspan(i - 0.4, i + 0.4, alpha=0.1, color='gray', zorder=0)
+        # # Highlight category totals with different styling
+        # for i, item in enumerate(all_items):
+        #     if " → " not in item:  # Category total
+        #         # Add subtle background highlighting for category bars
+        #         ax.axvspan(i - 0.4, i + 0.4, alpha=0.1, color='gray', zorder=0)
         
         # Make chart selectable - add click event handler
         def on_click(event):
@@ -3067,7 +3067,7 @@ class CO2Visualization(QWidget):
         if summary_info:
             summary_text = "\n".join(summary_info[:2])  # Limit to 2 lines
             ax.text(0.02, 0.98, summary_text, transform=ax.transAxes, 
-                    fontsize=9, verticalalignment='top', 
+                    fontsize=12, verticalalignment='top', 
                     bbox=dict(boxstyle="round,pad=0.3", facecolor="lightyellow", alpha=0.8))
         
     def update_grid_layout(self):
@@ -3395,7 +3395,6 @@ class CO2Visualization(QWidget):
                 # For grouped charts, use all datasets
                 fig = self.create_chart_figure(
                     self.datasets,  # Pass all datasets
-                    title="Comparison Chart", 
                     figure_size=(12, 8)  # Larger size for grouped charts
                 )
             else:
@@ -3564,7 +3563,7 @@ class CO2Visualization(QWidget):
         
         # Customize the chart
         ax.set_xticks(x_positions)
-        ax.set_xticklabels(subcategories, rotation=45, ha='right', fontsize=9)
+        ax.set_xticklabels(subcategories, rotation=45, ha='right', fontsize=12)
         ax.set_ylim(-5, 110)
         ax.set_ylabel("Normalized Value (%)", fontsize=12)
         ax.legend(loc='upper right', framealpha=0.9)
@@ -3608,6 +3607,6 @@ class CO2Visualization(QWidget):
                 # Add category label
                 mid_pos = (start_pos + end_pos) / 2
                 ax.text(mid_pos, 115, category, ha='center', va='bottom',
-                    fontsize=10, fontweight='bold', rotation=0)
+                    fontsize=12, fontweight='bold', rotation=0)
                 
                 current_pos += len(subcats_in_category)

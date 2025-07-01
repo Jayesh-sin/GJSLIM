@@ -232,18 +232,7 @@ class Ui_MainWindow(object):
         self.bgApp.setStyleSheet(u"")
         self.bgApp.setFrameShape(QFrame.NoFrame)
         self.bgApp.setFrameShadow(QFrame.Raised)
-        self.bgApp.setStyleSheet("""
-                                QToolTip {
-                                        background-color: #ffffe0;
-                                        color: black;
-                                        border: 1px solid #666666;
-                                        padding: 4px;
-                                        font: 10pt "Segoe UI";
-                                        border-radius: 4px;
-                                        background-image: none;
-                                }
 
-                                """)
         self.horizontalLayout = QHBoxLayout(self.bgApp)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")

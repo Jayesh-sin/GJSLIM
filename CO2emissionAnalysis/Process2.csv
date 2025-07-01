@@ -1,0 +1,20 @@
+PPath;EmissionFactor;Value;Unit;Recovered Value (%);HeadCategory
+Material Carbon Emissions;;180.9532;KgCO2;;True
+Material Carbon Emissions/Mold Preparation;;115.5532;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand;;2.39;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand/Silica Sand (dried);0.00478 kgCO2/kg;1000.0;kg;50.0;False
+Material Carbon Emissions/Mold Preparation/Additive;;0.3632;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Additive/Silica Flour (Pulverized Silica);0.0227 kgCO2/kg;20.0;kg;20.0;False
+Material Carbon Emissions/Mold Preparation/Binder;;112.8;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder/Furan Resin;4.7 kgCO2/kg;30.0;kg;20.0;False
+Material Carbon Emissions/BatchComponents;;65.4;KgCO2;;True
+Material Carbon Emissions/BatchComponents/Pig Iron;2.0 kgCO2/kg;200.0;kg;85.0;False
+Material Carbon Emissions/BatchComponents/Steel Scrap;0.12 kgCO2/kg;300.0;kg;85.0;False
+Process Carbon Emission;;11.25;KgCO2;;True
+Process Carbon Emission/Melting;;;KgCO2;;True
+Process Carbon Emission/Post-Processing;;11.25;KgCO2;;True
+Process Carbon Emission/Post-Processing/Core Shooter;0.5 kgCO₂/kWh;22.5;kWh;0.0;False
+Energy Carbon Emission;;134.0;KgCO2;;True
+Energy Carbon Emission/Diesel Usage;;134.0;liters;;True
+Energy Carbon Emission/Diesel Usage/Diesel;2.68 kgCO₂/liter;50.0;liter;0;False
+Energy Carbon Emission/Natural Gas Usage;;;Kg;;True

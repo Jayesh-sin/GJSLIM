@@ -1,0 +1,18 @@
+Path;EmissionFactor;Value;Unit;Recovered Value (%);HeadCategory
+Material Carbon Emissions;;962.5;KgCO2;;True
+Material Carbon Emissions/Mold Preparation;;612.5;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand;;462.0;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand/Zircon Sand;0.66 kgCO2/kg;1000.0;kg;30.0;False
+Material Carbon Emissions/Mold Preparation/Additive;;;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder;;150.5;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder/Phenol Formaldehyde (PF) Resin;3.01 kgCO2/kg;50.0;kg;0.0;False
+Material Carbon Emissions/BatchComponents;;350.0;KgCO2;;True
+Material Carbon Emissions/BatchComponents/Foundry Returns;3.5 kgCO2/kg;500.0;kg;80.0;False
+Process Carbon Emission;;10.0;KgCO2;;True
+Process Carbon Emission/Melting;;;KgCO2;;True
+Process Carbon Emission/Post-Processing;;10.0;KgCO2;;True
+Process Carbon Emission/Post-Processing/Molding Machine;0.5 kgCO₂/kWh;20.0;kWh;0.0;False
+Energy Carbon Emission;;160.8;KgCO2;;True
+Energy Carbon Emission/Diesel Usage;;160.8;liters;;True
+Energy Carbon Emission/Diesel Usage/Diesel;2.68 kgCO₂/liter;60.0;liter;0;False
+Energy Carbon Emission/Natural Gas Usage;;;Kg;;True

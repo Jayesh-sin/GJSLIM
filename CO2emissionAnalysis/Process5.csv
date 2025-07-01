@@ -1,0 +1,18 @@
+Path;EmissionFactor;Value;Unit;Recovered Value (%);HeadCategory
+Material Carbon Emissions;;79.8651;KgCO2;;True
+Material Carbon Emissions/Mold Preparation;;46.1151;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand;;0.7651;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Sand/Chamotte Sand;0.007651 kgCO2/kg;1000.0;kg;90.0;False
+Material Carbon Emissions/Mold Preparation/Additive;;;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder;;45.35;KgCO2;;True
+Material Carbon Emissions/Mold Preparation/Binder/Portland Cement (CEM I);0.907 kgCO2/kg;50.0;kg;0.0;False
+Material Carbon Emissions/BatchComponents;;33.75;KgCO2;;True
+Material Carbon Emissions/BatchComponents/Direct Reduced Iron (DRI);1.35 kgCO2/kg;500.0;kg;95.0;False
+Process Carbon Emission;;10.0;KgCO2;;True
+Process Carbon Emission/Melting;;;KgCO2;;True
+Process Carbon Emission/Post-Processing;;10.0;KgCO2;;True
+Process Carbon Emission/Post-Processing/Shot Blasting Machine;0.5 kgCO₂/kWh;20.0;kWh;0.0;False
+Energy Carbon Emission;;82.5;KgCO2;;True
+Energy Carbon Emission/Diesel Usage;;;liters;;True
+Energy Carbon Emission/Natural Gas Usage;;82.5;Kg;;True
+Energy Carbon Emission/Natural Gas Usage/Natural Gas;2.75 kgCO₂/kg;30.0;kg;0;False
