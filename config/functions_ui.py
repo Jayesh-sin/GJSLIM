@@ -97,7 +97,7 @@ class Functions(Ui_MainWindow):
         self.toggleBtn.clicked.connect(lambda: Functions.toggleMenu(self, 200, True))
         self.castBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.castingSubMenu, self.castBtn))
         self.topoBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.topoSubMenu, self.topoBtn))
-        self.shapeBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.shapeSubMenu, self.shapeBtn))
+        # self.shapeBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.shapeSubMenu, self.shapeBtn))
         self.fatigueBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.fatigueSubMenu, self.fatigueBtn))
         self.toolBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.toolsSubMenu, self.toolBtn))
         
@@ -105,7 +105,16 @@ class Functions(Ui_MainWindow):
         # SUBMENU BUTTONS
         self.toolBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.loadToolsPage))
         self.castBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.CO2EmissionCastingPage))
-
+        self.topoBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.topologyPlot))
+        self.topoBtn2.clicked.connect(lambda: Functions.subBtnClidked(self, self.topologyPlot_2))
+        self.topoPlotRemoveEntry.clicked.connect(lambda: TopologyPlotting.remove_selected_files(self))
+        # Connect the Abaqus import button
+        self.pushButton_10.clicked.connect(lambda:ParameterExtractor.import_abaqus_file(self))
+        self.pushButton_2.clicked.connect(lambda: TopologyPlotting.plot_selected_data(self))
+        # Add this new line for HDF to CSV export
+        self.topoPlotExport.clicked.connect(lambda: TopologyPlotting.export_hdf_to_csv(self))
+        
+        
     def subBtnClidked(self, page):
         # Navigate to the selected page
         if page in [self.stackedWidget_2.widget(i) for i in range(self.stackedWidget_2.count())]:

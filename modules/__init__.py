@@ -8,3 +8,4 @@ from . dataCollector import DataCollector
 from . topologyPlotting import TopologyPlotting
 from . CastingProcess import *
 
+import importlib.util

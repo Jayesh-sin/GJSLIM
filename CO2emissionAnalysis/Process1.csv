@@ -1,4 +1,4 @@
-Path;EmissionFactor;Value;Unit;Recovered Value (%)
+Path;EmissionFactor;Value;Unit;Recovered Value (%);HeadCategory
 Material Carbon Emissions;;14.0554;KgCO2;;True
 Material Carbon Emissions/Mold Preparation;;8.0554;KgCO2;;True
 Material Carbon Emissions/Mold Preparation/Sand;;2.3464;KgCO2;;True

@@ -11,6 +11,12 @@ from widgets import * # Import the widgets file
 from modules import * # Import the modules file
 from Test import *
 
+# In your main.py or wherever you manage the stacked widget
+import numpy as np
+from modules.Parameters import ParameterExtractor
+from PySide6.QtWidgets import QLabel
+import h5py
+
 
 # Fix High DPI and Scale above 100%
 os.environ["QT_FONT_DPI"] = "96" # FIX Problem for High DPI and Scale above 100%
@@ -44,8 +50,12 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         
         
         # TopoLogy SubModule Plotting
-        TopologyPlotting.main(self)
+        # TopologyPlotting.main(self)
+        # TopoLogy SubModule Plotting
+        # Parameter_Extractor = ParameterExtractor.main(self)
         
+        # Setup TreeWidget for file management
+        ParameterExtractor.setup_tree_widget(self)
 
         
     # RESIZE EVENTS

@@ -20,8 +20,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QPushButton, QSizePolicy, QStackedWidget, QTabWidget,
     QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
-from . import resources_rc
-
+from . import resources_rc  # Import the resources file for icons and images
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -221,7 +220,7 @@ class Ui_MainWindow(object):
 "}\n"
 "\n"
 "\n"
-
+"\n"
 "")
         self.verticalLayout = QVBoxLayout(self.centeralSheet)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -229,10 +228,17 @@ class Ui_MainWindow(object):
         self.bgApp = QFrame(self.centeralSheet)
         self.bgApp.setObjectName(u"bgApp")
         self.bgApp.setMinimumSize(QSize(0, 0))
-        self.bgApp.setStyleSheet(u"")
+        self.bgApp.setStyleSheet(u"QToolTip {\n"
+"    background-color: #ffffe0;        /* Light yellow background */\n"
+"    background-image: none;           /* \ud83d\udeab Ensure no background image is shown */\n"
+"    color: black;                     /* Tooltip text color */\n"
+"    border: 1px solid #666666;        /* Dark border for contrast */\n"
+"    padding: 6px;                     /* Internal spacing */\n"
+"    font: 10pt \"Segoe UI\";            /* Font style */\n"
+"    border-radius: 4px;               /* Rounded corners */\n"
+"}")
         self.bgApp.setFrameShape(QFrame.NoFrame)
         self.bgApp.setFrameShadow(QFrame.Raised)
-
         self.horizontalLayout = QHBoxLayout(self.bgApp)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
@@ -320,7 +326,7 @@ class Ui_MainWindow(object):
 
         self.bottomMenu = QFrame(self.menuFrame)
         self.bottomMenu.setObjectName(u"bottomMenu")
-        self.bottomMenu.setMaximumSize(QSize(16777215, 300))
+        self.bottomMenu.setMaximumSize(QSize(16777215, 250))
         self.bottomMenu.setFrameShape(QFrame.NoFrame)
         self.bottomMenu.setFrameShadow(QFrame.Raised)
         self.verticalLayout_6 = QVBoxLayout(self.bottomMenu)
@@ -348,14 +354,6 @@ class Ui_MainWindow(object):
         self.topoBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/topo.png);")
 
         self.verticalLayout_6.addWidget(self.topoBtn)
-
-        self.shapeBtn = QPushButton(self.bottomMenu)
-        self.shapeBtn.setObjectName(u"shapeBtn")
-        self.shapeBtn.setMinimumSize(QSize(0, 50))
-        self.shapeBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.shapeBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/shape.png);")
-
-        self.verticalLayout_6.addWidget(self.shapeBtn)
 
         self.fatigueBtn = QPushButton(self.bottomMenu)
         self.fatigueBtn.setObjectName(u"fatigueBtn")
@@ -601,18 +599,21 @@ class Ui_MainWindow(object):
         self.topoBtn1 = QPushButton(self.topoSubBtnFrame)
         self.topoBtn1.setObjectName(u"topoBtn1")
         self.topoBtn1.setMinimumSize(QSize(0, 50))
+        self.topoBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_14.addWidget(self.topoBtn1)
 
         self.topoBtn2 = QPushButton(self.topoSubBtnFrame)
         self.topoBtn2.setObjectName(u"topoBtn2")
         self.topoBtn2.setMinimumSize(QSize(0, 50))
+        self.topoBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_14.addWidget(self.topoBtn2)
 
         self.topoBtn3 = QPushButton(self.topoSubBtnFrame)
         self.topoBtn3.setObjectName(u"topoBtn3")
         self.topoBtn3.setMinimumSize(QSize(0, 50))
+        self.topoBtn3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_14.addWidget(self.topoBtn3)
 
@@ -675,18 +676,21 @@ class Ui_MainWindow(object):
         self.shaoeBtn1 = QPushButton(self.shapeBtnFrame)
         self.shaoeBtn1.setObjectName(u"shaoeBtn1")
         self.shaoeBtn1.setMinimumSize(QSize(0, 50))
+        self.shaoeBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_16.addWidget(self.shaoeBtn1)
 
         self.shapeBtn2 = QPushButton(self.shapeBtnFrame)
         self.shapeBtn2.setObjectName(u"shapeBtn2")
         self.shapeBtn2.setMinimumSize(QSize(0, 50))
+        self.shapeBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_16.addWidget(self.shapeBtn2)
 
         self.shapeBtn3 = QPushButton(self.shapeBtnFrame)
         self.shapeBtn3.setObjectName(u"shapeBtn3")
         self.shapeBtn3.setMinimumSize(QSize(0, 50))
+        self.shapeBtn3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_16.addWidget(self.shapeBtn3)
 
@@ -750,18 +754,21 @@ class Ui_MainWindow(object):
         self.fatBtn1 = QPushButton(self.fatigueBtnFrame)
         self.fatBtn1.setObjectName(u"fatBtn1")
         self.fatBtn1.setMinimumSize(QSize(0, 50))
+        self.fatBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_19.addWidget(self.fatBtn1)
 
         self.fatBtn2 = QPushButton(self.fatigueBtnFrame)
         self.fatBtn2.setObjectName(u"fatBtn2")
         self.fatBtn2.setMinimumSize(QSize(0, 50))
+        self.fatBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_19.addWidget(self.fatBtn2)
 
         self.fatBtn3 = QPushButton(self.fatigueBtnFrame)
         self.fatBtn3.setObjectName(u"fatBtn3")
         self.fatBtn3.setMinimumSize(QSize(0, 50))
+        self.fatBtn3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_19.addWidget(self.fatBtn3)
 
@@ -1158,8 +1165,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView.setObjectName(u"topoPlotToolView")
         self.topoPlotToolView.setMinimumSize(QSize(250, 0))
         self.topoPlotToolView.setMaximumSize(QSize(250, 16777215))
-        self.topoPlotToolView.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotToolView.setFrameShadow(QFrame.Raised)
+        self.topoPlotToolView.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_31 = QVBoxLayout(self.topoPlotToolView)
         self.verticalLayout_31.setSpacing(0)
         self.verticalLayout_31.setObjectName(u"verticalLayout_31")
@@ -1167,8 +1173,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView1_2 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView1_2.setObjectName(u"topoPlotToolView1_2")
         self.topoPlotToolView1_2.setMaximumSize(QSize(16777215, 50))
-        self.topoPlotToolView1_2.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotToolView1_2.setFrameShadow(QFrame.Raised)
+        self.topoPlotToolView1_2.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_32 = QVBoxLayout(self.topoPlotToolView1_2)
         self.verticalLayout_32.setSpacing(0)
         self.verticalLayout_32.setObjectName(u"verticalLayout_32")
@@ -1180,6 +1185,7 @@ class Ui_MainWindow(object):
         self.topoPlotImportFile.setMinimumSize(QSize(0, 50))
         self.topoPlotImportFile.setMaximumSize(QSize(250, 50))
         self.topoPlotImportFile.setFont(font)
+        self.topoPlotImportFile.setStyleSheet(u"border-color: rgb(118, 118, 118);")
 
         self.verticalLayout_32.addWidget(self.topoPlotImportFile)
 
@@ -1190,17 +1196,19 @@ class Ui_MainWindow(object):
         self.topoPlotToolView2_2.setObjectName(u"topoPlotToolView2_2")
         self.topoPlotToolView2_2.setMinimumSize(QSize(0, 250))
         self.topoPlotToolView2_2.setMaximumSize(QSize(16777215, 250))
-        self.topoPlotToolView2_2.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotToolView2_2.setFrameShadow(QFrame.Raised)
+        self.topoPlotToolView2_2.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_33 = QVBoxLayout(self.topoPlotToolView2_2)
         self.verticalLayout_33.setSpacing(0)
         self.verticalLayout_33.setObjectName(u"verticalLayout_33")
         self.verticalLayout_33.setContentsMargins(0, 0, 0, 0)
         self.TopoPlotTreeView = QTreeWidget(self.topoPlotToolView2_2)
         __qtreewidgetitem = QTreeWidgetItem()
-        __qtreewidgetitem.setText(0, u"1");
+        __qtreewidgetitem.setText(0, u"File Management");
         self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem)
         self.TopoPlotTreeView.setObjectName(u"TopoPlotTreeView")
+        self.TopoPlotTreeView.setStyleSheet(u"background-color: rgb(95, 95, 95);\n"
+"color: rgb(140, 140, 140);\n"
+"background-color: rgb(255, 255, 255);")
 
         self.verticalLayout_33.addWidget(self.TopoPlotTreeView)
 
@@ -1211,120 +1219,131 @@ class Ui_MainWindow(object):
         self.frame_14.setObjectName(u"frame_14")
         self.frame_14.setMinimumSize(QSize(0, 100))
         self.frame_14.setMaximumSize(QSize(16777215, 100))
-        self.frame_14.setFrameShape(QFrame.StyledPanel)
-        self.frame_14.setFrameShadow(QFrame.Raised)
+        self.frame_14.setFrameShape(QFrame.NoFrame)
         self.gridLayout = QGridLayout(self.frame_14)
         self.gridLayout.setSpacing(0)
         self.gridLayout.setObjectName(u"gridLayout")
         self.gridLayout.setContentsMargins(0, 0, 0, 0)
+        self.topoPlotselectnone = QPushButton(self.frame_14)
+        self.topoPlotselectnone.setObjectName(u"topoPlotselectnone")
+        self.topoPlotselectnone.setMaximumSize(QSize(125, 50))
+        self.topoPlotselectnone.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+
+        self.gridLayout.addWidget(self.topoPlotselectnone, 0, 0, 1, 1)
+
         self.topoPlotRemoveEntry = QPushButton(self.frame_14)
         self.topoPlotRemoveEntry.setObjectName(u"topoPlotRemoveEntry")
         self.topoPlotRemoveEntry.setMaximumSize(QSize(125, 50))
+        self.topoPlotRemoveEntry.setStyleSheet(u"border-color: rgb(118, 118, 118);")
 
         self.gridLayout.addWidget(self.topoPlotRemoveEntry, 3, 0, 1, 1)
 
-        self.topoPlotDeleteEntry = QPushButton(self.frame_14)
-        self.topoPlotDeleteEntry.setObjectName(u"topoPlotDeleteEntry")
-        self.topoPlotDeleteEntry.setMaximumSize(QSize(125, 50))
+        self.topoPlotExport = QPushButton(self.frame_14)
+        self.topoPlotExport.setObjectName(u"topoPlotExport")
+        self.topoPlotExport.setMaximumSize(QSize(125, 50))
+        self.topoPlotExport.setStyleSheet(u"border-color: rgb(118, 118, 118);")
 
-        self.gridLayout.addWidget(self.topoPlotDeleteEntry, 3, 2, 1, 1)
+        self.gridLayout.addWidget(self.topoPlotExport, 3, 2, 1, 1)
 
         self.topoPlotselectall = QPushButton(self.frame_14)
         self.topoPlotselectall.setObjectName(u"topoPlotselectall")
         self.topoPlotselectall.setMinimumSize(QSize(125, 0))
         self.topoPlotselectall.setMaximumSize(QSize(125, 50))
+        self.topoPlotselectall.setStyleSheet(u"border-color: rgb(118, 118, 118);")
 
         self.gridLayout.addWidget(self.topoPlotselectall, 0, 2, 1, 1)
-
-        self.topoPlotselectnone = QPushButton(self.frame_14)
-        self.topoPlotselectnone.setObjectName(u"topoPlotselectnone")
-        self.topoPlotselectnone.setMaximumSize(QSize(125, 50))
-
-        self.gridLayout.addWidget(self.topoPlotselectnone, 0, 0, 1, 1)
 
 
         self.verticalLayout_31.addWidget(self.frame_14)
 
         self.topoPlotToolView3 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView3.setObjectName(u"topoPlotToolView3")
-        self.topoPlotToolView3.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotToolView3.setFrameShadow(QFrame.Raised)
+        self.topoPlotToolView3.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_34 = QVBoxLayout(self.topoPlotToolView3)
         self.verticalLayout_34.setSpacing(0)
         self.verticalLayout_34.setObjectName(u"verticalLayout_34")
         self.verticalLayout_34.setContentsMargins(0, 0, 0, 0)
         self.frame_15 = QFrame(self.topoPlotToolView3)
         self.frame_15.setObjectName(u"frame_15")
-        self.frame_15.setFrameShape(QFrame.StyledPanel)
-        self.frame_15.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_18 = QHBoxLayout(self.frame_15)
-        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
+        self.frame_15.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_59 = QVBoxLayout(self.frame_15)
+        self.verticalLayout_59.setObjectName(u"verticalLayout_59")
         self.label_12 = QLabel(self.frame_15)
         self.label_12.setObjectName(u"label_12")
+        self.label_12.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"font: 700 9pt \"Segoe UI\";")
 
-        self.horizontalLayout_18.addWidget(self.label_12)
+        self.verticalLayout_59.addWidget(self.label_12)
 
         self.topoFileComboBox = QComboBox(self.frame_15)
         self.topoFileComboBox.setObjectName(u"topoFileComboBox")
+        self.topoFileComboBox.setStyleSheet(u"color: rgb(0, 0, 0);")
 
-        self.horizontalLayout_18.addWidget(self.topoFileComboBox)
+        self.verticalLayout_59.addWidget(self.topoFileComboBox)
 
 
         self.verticalLayout_34.addWidget(self.frame_15)
 
         self.frame_11 = QFrame(self.topoPlotToolView3)
         self.frame_11.setObjectName(u"frame_11")
-        self.frame_11.setFrameShape(QFrame.StyledPanel)
-        self.frame_11.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_15 = QHBoxLayout(self.frame_11)
-        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.frame_11.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_60 = QVBoxLayout(self.frame_11)
+        self.verticalLayout_60.setObjectName(u"verticalLayout_60")
         self.label_9 = QLabel(self.frame_11)
         self.label_9.setObjectName(u"label_9")
+        self.label_9.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"font: 700 9pt \"Segoe UI\";")
 
-        self.horizontalLayout_15.addWidget(self.label_9)
+        self.verticalLayout_60.addWidget(self.label_9)
 
         self.topoXComboBox = QComboBox(self.frame_11)
         self.topoXComboBox.setObjectName(u"topoXComboBox")
+        self.topoXComboBox.setStyleSheet(u"\n"
+"color: rgb(0, 0, 0);")
 
-        self.horizontalLayout_15.addWidget(self.topoXComboBox)
+        self.verticalLayout_60.addWidget(self.topoXComboBox)
 
 
         self.verticalLayout_34.addWidget(self.frame_11)
 
         self.frame_12 = QFrame(self.topoPlotToolView3)
         self.frame_12.setObjectName(u"frame_12")
-        self.frame_12.setFrameShape(QFrame.StyledPanel)
-        self.frame_12.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_16 = QHBoxLayout(self.frame_12)
-        self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
+        self.frame_12.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_61 = QVBoxLayout(self.frame_12)
+        self.verticalLayout_61.setObjectName(u"verticalLayout_61")
         self.label_10 = QLabel(self.frame_12)
         self.label_10.setObjectName(u"label_10")
+        self.label_10.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"font: 700 9pt \"Segoe UI\";")
 
-        self.horizontalLayout_16.addWidget(self.label_10)
+        self.verticalLayout_61.addWidget(self.label_10)
 
         self.topoYComboBox = QComboBox(self.frame_12)
         self.topoYComboBox.setObjectName(u"topoYComboBox")
+        self.topoYComboBox.setStyleSheet(u"color: rgb(0, 0, 0);")
 
-        self.horizontalLayout_16.addWidget(self.topoYComboBox)
+        self.verticalLayout_61.addWidget(self.topoYComboBox)
 
 
         self.verticalLayout_34.addWidget(self.frame_12)
 
         self.frame_13 = QFrame(self.topoPlotToolView3)
         self.frame_13.setObjectName(u"frame_13")
-        self.frame_13.setFrameShape(QFrame.StyledPanel)
-        self.frame_13.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_17 = QHBoxLayout(self.frame_13)
-        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.frame_13.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_62 = QVBoxLayout(self.frame_13)
+        self.verticalLayout_62.setObjectName(u"verticalLayout_62")
         self.label_11 = QLabel(self.frame_13)
         self.label_11.setObjectName(u"label_11")
+        self.label_11.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"font: 700 9pt \"Segoe UI\";")
 
-        self.horizontalLayout_17.addWidget(self.label_11)
+        self.verticalLayout_62.addWidget(self.label_11)
 
         self.topoZComboBox = QComboBox(self.frame_13)
         self.topoZComboBox.setObjectName(u"topoZComboBox")
+        self.topoZComboBox.setStyleSheet(u"color: rgb(0, 0, 0);")
 
-        self.horizontalLayout_17.addWidget(self.topoZComboBox)
+        self.verticalLayout_62.addWidget(self.topoZComboBox)
 
 
         self.verticalLayout_34.addWidget(self.frame_13)
@@ -1335,8 +1354,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView4 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView4.setObjectName(u"topoPlotToolView4")
         self.topoPlotToolView4.setMaximumSize(QSize(16777215, 50))
-        self.topoPlotToolView4.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotToolView4.setFrameShadow(QFrame.Raised)
+        self.topoPlotToolView4.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_35 = QVBoxLayout(self.topoPlotToolView4)
         self.verticalLayout_35.setSpacing(0)
         self.verticalLayout_35.setObjectName(u"verticalLayout_35")
@@ -1344,6 +1362,7 @@ class Ui_MainWindow(object):
         self.pushButton_2 = QPushButton(self.topoPlotToolView4)
         self.pushButton_2.setObjectName(u"pushButton_2")
         self.pushButton_2.setMinimumSize(QSize(0, 50))
+        self.pushButton_2.setStyleSheet(u"border-color: rgb(118, 118, 118);")
 
         self.verticalLayout_35.addWidget(self.pushButton_2)
 
@@ -1355,10 +1374,57 @@ class Ui_MainWindow(object):
 
         self.topoPlotPlotView = QFrame(self.topologyView)
         self.topoPlotPlotView.setObjectName(u"topoPlotPlotView")
-        self.topoPlotPlotView.setFrameShape(QFrame.StyledPanel)
-        self.topoPlotPlotView.setFrameShadow(QFrame.Raised)
+        self.topoPlotPlotView.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_30 = QVBoxLayout(self.topoPlotPlotView)
+        self.verticalLayout_30.setSpacing(0)
         self.verticalLayout_30.setObjectName(u"verticalLayout_30")
+        self.verticalLayout_30.setContentsMargins(0, 0, 0, 0)
+        self.stackedWidget_3 = QStackedWidget(self.topoPlotPlotView)
+        self.stackedWidget_3.setObjectName(u"stackedWidget_3")
+        self.page = QWidget()
+        self.page.setObjectName(u"page")
+        self.verticalLayout_51 = QVBoxLayout(self.page)
+        self.verticalLayout_51.setSpacing(0)
+        self.verticalLayout_51.setObjectName(u"verticalLayout_51")
+        self.verticalLayout_51.setContentsMargins(0, 0, 0, 0)
+        self.frame_52 = QFrame(self.page)
+        self.frame_52.setObjectName(u"frame_52")
+        self.frame_52.setMouseTracking(False)
+        self.frame_52.setStyleSheet(u"color: black;")
+        self.frame_52.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_63 = QVBoxLayout(self.frame_52)
+        self.verticalLayout_63.setSpacing(0)
+        self.verticalLayout_63.setObjectName(u"verticalLayout_63")
+        self.verticalLayout_63.setContentsMargins(0, 0, 0, 0)
+        self.frame_53 = QFrame(self.frame_52)
+        self.frame_53.setObjectName(u"frame_53")
+        sizePolicy3 = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
+        sizePolicy3.setHorizontalStretch(0)
+        sizePolicy3.setVerticalStretch(0)
+        sizePolicy3.setHeightForWidth(self.frame_53.sizePolicy().hasHeightForWidth())
+        self.frame_53.setSizePolicy(sizePolicy3)
+        self.frame_53.setFrameShape(QFrame.NoFrame)
+
+        self.verticalLayout_63.addWidget(self.frame_53)
+
+        self.label_18 = QLabel(self.frame_52)
+        self.label_18.setObjectName(u"label_18")
+        self.label_18.setLayoutDirection(Qt.LeftToRight)
+        self.label_18.setStyleSheet(u"font: 9pt \"Segoe MDL2 Assets\";")
+        self.label_18.setAlignment(Qt.AlignCenter)
+
+        self.verticalLayout_63.addWidget(self.label_18)
+
+
+        self.verticalLayout_51.addWidget(self.frame_52)
+
+        self.stackedWidget_3.addWidget(self.page)
+        self.page_2 = QWidget()
+        self.page_2.setObjectName(u"page_2")
+        self.stackedWidget_3.addWidget(self.page_2)
+
+        self.verticalLayout_30.addWidget(self.stackedWidget_3)
+
 
         self.horizontalLayout_14.addWidget(self.topoPlotPlotView)
 
@@ -1366,6 +1432,165 @@ class Ui_MainWindow(object):
         self.horizontalLayout_12.addWidget(self.topologyView)
 
         self.stackedWidget_2.addWidget(self.topologyPlot)
+        self.topologyPlot_2 = QWidget()
+        self.topologyPlot_2.setObjectName(u"topologyPlot_2")
+        self.horizontalLayout_15 = QHBoxLayout(self.topologyPlot_2)
+        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.frame_44 = QFrame(self.topologyPlot_2)
+        self.frame_44.setObjectName(u"frame_44")
+        self.frame_44.setFrameShape(QFrame.StyledPanel)
+        self.frame_44.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_45 = QVBoxLayout(self.frame_44)
+        self.verticalLayout_45.setObjectName(u"verticalLayout_45")
+        self.frame_57 = QFrame(self.frame_44)
+        self.frame_57.setObjectName(u"frame_57")
+        self.frame_57.setMaximumSize(QSize(16777215, 100))
+        self.frame_57.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_65 = QVBoxLayout(self.frame_57)
+        self.verticalLayout_65.setObjectName(u"verticalLayout_65")
+        self.label_19 = QLabel(self.frame_57)
+        self.label_19.setObjectName(u"label_19")
+        self.label_19.setStyleSheet(u"font: 700 16pt \"Segoe UI\";\n"
+"color: rgb(0, 0, 0);")
+
+        self.verticalLayout_65.addWidget(self.label_19)
+
+        self.label_20 = QLabel(self.frame_57)
+        self.label_20.setObjectName(u"label_20")
+        self.label_20.setStyleSheet(u"font: 700 16pt \"Segoe UI\";\n"
+"color: rgb(0, 0, 0);")
+
+        self.verticalLayout_65.addWidget(self.label_20)
+
+        self.label_21 = QLabel(self.frame_57)
+        self.label_21.setObjectName(u"label_21")
+        self.label_21.setStyleSheet(u"font: 700 16pt \"Segoe UI\";\n"
+"color: rgb(0, 0, 0);")
+
+        self.verticalLayout_65.addWidget(self.label_21)
+
+
+        self.verticalLayout_45.addWidget(self.frame_57)
+
+        self.frame_58 = QFrame(self.frame_44)
+        self.frame_58.setObjectName(u"frame_58")
+        self.frame_58.setFrameShape(QFrame.NoFrame)
+        self.treeWidget = QTreeWidget(self.frame_58)
+        font1 = QFont()
+        font1.setPointSize(12)
+        __qtreewidgetitem1 = QTreeWidgetItem()
+        __qtreewidgetitem1.setFont(0, font1);
+        __qtreewidgetitem1.setBackground(0, QColor(177, 177, 177));
+        self.treeWidget.setHeaderItem(__qtreewidgetitem1)
+        self.treeWidget.setObjectName(u"treeWidget")
+        self.treeWidget.setGeometry(QRect(0, 10, 191, 171))
+        self.treeWidget.setStyleSheet(u"font: 700 9pt \"Segoe UI\";\n"
+"color: rgb(0, 0, 0);")
+
+        self.verticalLayout_45.addWidget(self.frame_58)
+
+        self.frame_73 = QFrame(self.frame_44)
+        self.frame_73.setObjectName(u"frame_73")
+        self.frame_73.setFrameShape(QFrame.NoFrame)
+        self.verticalLayout_64 = QVBoxLayout(self.frame_73)
+        self.verticalLayout_64.setObjectName(u"verticalLayout_64")
+        self.pushButton_10 = QPushButton(self.frame_73)
+        self.pushButton_10.setObjectName(u"pushButton_10")
+        self.pushButton_10.setMaximumSize(QSize(450, 60))
+        self.pushButton_10.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"border-color: rgb(0, 0, 0);\n"
+"background-color: rgb(170, 170, 170);\n"
+"font: 700 12pt \"Segoe UI\";\n"
+"Border-Radius: 6px;")
+
+        self.verticalLayout_64.addWidget(self.pushButton_10)
+
+        self.pushButton_11 = QPushButton(self.frame_73)
+        self.pushButton_11.setObjectName(u"pushButton_11")
+        self.pushButton_11.setMaximumSize(QSize(450, 60))
+        self.pushButton_11.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"border-color: rgb(0, 0, 0);\n"
+"background-color: rgb(170, 170, 170);\n"
+"font: 700 12pt \"Segoe UI\";\n"
+"Border-Radius: 6px;")
+
+        self.verticalLayout_64.addWidget(self.pushButton_11)
+
+        self.pushButton_12 = QPushButton(self.frame_73)
+        self.pushButton_12.setObjectName(u"pushButton_12")
+        self.pushButton_12.setMaximumSize(QSize(450, 60))
+        self.pushButton_12.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"border-color: rgb(0, 0, 0);\n"
+"background-color: rgb(170, 170, 170);\n"
+"font: 700 12pt \"Segoe UI\";\n"
+"Border-Radius: 6px;")
+
+        self.verticalLayout_64.addWidget(self.pushButton_12)
+
+        self.pushButton_13 = QPushButton(self.frame_73)
+        self.pushButton_13.setObjectName(u"pushButton_13")
+        self.pushButton_13.setMaximumSize(QSize(450, 60))
+        self.pushButton_13.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"background-color: rgb(170, 170, 170);\n"
+"font: 700 12pt \"Segoe UI\";\n"
+"Border-Radius: 6px;")
+
+        self.verticalLayout_64.addWidget(self.pushButton_13)
+
+
+        self.verticalLayout_45.addWidget(self.frame_73)
+
+        self.frame_72 = QFrame(self.frame_44)
+        self.frame_72.setObjectName(u"frame_72")
+        self.frame_72.setMaximumSize(QSize(16777215, 100))
+        self.frame_72.setFrameShape(QFrame.NoFrame)
+
+        self.verticalLayout_45.addWidget(self.frame_72)
+
+
+        self.horizontalLayout_15.addWidget(self.frame_44)
+
+        self.frame_56 = QFrame(self.topologyPlot_2)
+        self.frame_56.setObjectName(u"frame_56")
+        self.frame_56.setFrameShape(QFrame.StyledPanel)
+        self.frame_56.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_44 = QVBoxLayout(self.frame_56)
+        self.verticalLayout_44.setObjectName(u"verticalLayout_44")
+        self.frame_74 = QFrame(self.frame_56)
+        self.frame_74.setObjectName(u"frame_74")
+        self.frame_74.setMaximumSize(QSize(16777215, 50))
+        self.frame_74.setStyleSheet(u"font: 12pt \"Segoe UI\";")
+        self.frame_74.setFrameShape(QFrame.NoFrame)
+        self.horizontalLayout_41 = QHBoxLayout(self.frame_74)
+        self.horizontalLayout_41.setObjectName(u"horizontalLayout_41")
+        self.label_22 = QLabel(self.frame_74)
+        self.label_22.setObjectName(u"label_22")
+        self.label_22.setStyleSheet(u"color: rgb(0, 0, 0);\n"
+"\n"
+"font: 700 15pt \"Segoe UI\";")
+
+        self.horizontalLayout_41.addWidget(self.label_22)
+
+
+        self.verticalLayout_44.addWidget(self.frame_74)
+
+        self.frame_76 = QFrame(self.frame_56)
+        self.frame_76.setObjectName(u"frame_76")
+        self.frame_76.setFrameShape(QFrame.NoFrame)
+
+        self.verticalLayout_44.addWidget(self.frame_76)
+
+        self.frame_75 = QFrame(self.frame_56)
+        self.frame_75.setObjectName(u"frame_75")
+        self.frame_75.setMaximumSize(QSize(16777215, 50))
+        self.frame_75.setFrameShape(QFrame.NoFrame)
+
+        self.verticalLayout_44.addWidget(self.frame_75)
+
+
+        self.horizontalLayout_15.addWidget(self.frame_56)
+
+        self.stackedWidget_2.addWidget(self.topologyPlot_2)
         self.castingOperationPage = QWidget()
         self.castingOperationPage.setObjectName(u"castingOperationPage")
         self.horizontalLayout_19 = QHBoxLayout(self.castingOperationPage)
@@ -1697,6 +1922,15 @@ class Ui_MainWindow(object):
         self.stackedWidget_2.addWidget(self.castingOperationPage)
         self.CO2EmissionCastingPage = QWidget()
         self.CO2EmissionCastingPage.setObjectName(u"CO2EmissionCastingPage")
+        self.CO2EmissionCastingPage.setStyleSheet(u"QToolTip {\n"
+"    background-color: #ffffe0;        /* Light yellow background */\n"
+"    background-image: none;           /* \ud83d\udeab Ensure no background image is shown */\n"
+"    color: black;                     /* Tooltip text color */\n"
+"    border: 1px solid #666666;        /* Dark border for contrast */\n"
+"    padding: 6px;                     /* Internal spacing */\n"
+"    font: 10pt \"Segoe UI\";            /* Font style */\n"
+"    border-radius: 4px;               /* Rounded corners */\n"
+"}")
         self.horizontalLayout_39 = QHBoxLayout(self.CO2EmissionCastingPage)
         self.horizontalLayout_39.setSpacing(0)
         self.horizontalLayout_39.setObjectName(u"horizontalLayout_39")
@@ -1771,9 +2005,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_49.setObjectName(u"verticalLayout_49")
         self.verticalLayout_49.setContentsMargins(2, 2, 2, 2)
         self.CO2emissionCastingOperationTreeWidget = QTreeWidget(self.frame_38)
-        __qtreewidgetitem1 = QTreeWidgetItem()
-        __qtreewidgetitem1.setText(0, u"1");
-        self.CO2emissionCastingOperationTreeWidget.setHeaderItem(__qtreewidgetitem1)
+        __qtreewidgetitem2 = QTreeWidgetItem()
+        __qtreewidgetitem2.setText(0, u"1");
+        self.CO2emissionCastingOperationTreeWidget.setHeaderItem(__qtreewidgetitem2)
         self.CO2emissionCastingOperationTreeWidget.setObjectName(u"CO2emissionCastingOperationTreeWidget")
         self.CO2emissionCastingOperationTreeWidget.setStyleSheet(u"\n"
 "            QTreeWidget {\n"
@@ -1898,7 +2132,9 @@ class Ui_MainWindow(object):
         self.newProcessCO2ProcessBtn.setMinimumSize(QSize(0, 0))
         self.newProcessCO2ProcessBtn.setMaximumSize(QSize(40, 40))
         self.newProcessCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.newProcessCO2ProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/newProject.png);")
+        self.newProcessCO2ProcessBtn.setStyleSheet(u"QPushButton{background-image: url(:/icon/images/logo/newProject.png);}\n"
+"\n"
+"")
 
         self.horizontalLayout_47.addWidget(self.newProcessCO2ProcessBtn)
 
@@ -1906,7 +2142,7 @@ class Ui_MainWindow(object):
         self.saveProcessCO2ProcessBtn.setObjectName(u"saveProcessCO2ProcessBtn")
         self.saveProcessCO2ProcessBtn.setMaximumSize(QSize(40, 40))
         self.saveProcessCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.saveProcessCO2ProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
+        self.saveProcessCO2ProcessBtn.setStyleSheet(u"QPushButton {background-image: url(:/icon/images/logo/diskette.png);}")
 
         self.horizontalLayout_47.addWidget(self.saveProcessCO2ProcessBtn)
 
@@ -1914,7 +2150,7 @@ class Ui_MainWindow(object):
         self.importCO2CProcessBtn.setObjectName(u"importCO2CProcessBtn")
         self.importCO2CProcessBtn.setMaximumSize(QSize(40, 40))
         self.importCO2CProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.importCO2CProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
+        self.importCO2CProcessBtn.setStyleSheet(u"QPushButton{background-image: url(:/icon/images/logo/load.png);}")
 
         self.horizontalLayout_47.addWidget(self.importCO2CProcessBtn)
 
@@ -1922,7 +2158,7 @@ class Ui_MainWindow(object):
         self.exportCO2CProcessBtn.setObjectName(u"exportCO2CProcessBtn")
         self.exportCO2CProcessBtn.setMaximumSize(QSize(40, 40))
         self.exportCO2CProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.exportCO2CProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/export.png);")
+        self.exportCO2CProcessBtn.setStyleSheet(u"QPushButton{background-image: url(:/icon/images/logo/export.png);}")
 
         self.horizontalLayout_47.addWidget(self.exportCO2CProcessBtn)
 
@@ -1981,7 +2217,8 @@ class Ui_MainWindow(object):
         self.searchParameterCO2CProcessBtn.setObjectName(u"searchParameterCO2CProcessBtn")
         self.searchParameterCO2CProcessBtn.setMaximumSize(QSize(40, 40))
         self.searchParameterCO2CProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.searchParameterCO2CProcessBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/search.png);")
+        self.searchParameterCO2CProcessBtn.setStyleSheet(u"QPushButton{\n"
+"	background-image: url(:/icon/images/logo/questions.png);}")
 
         self.horizontalLayout_48.addWidget(self.searchParameterCO2CProcessBtn)
 
@@ -2024,9 +2261,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_52.setObjectName(u"verticalLayout_52")
         self.verticalLayout_52.setContentsMargins(5, 0, 5, 0)
         self.castingProcessTreeLibrary = QTreeWidget(self.frame_35)
-        __qtreewidgetitem2 = QTreeWidgetItem()
-        __qtreewidgetitem2.setText(0, u"1");
-        self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem2)
+        __qtreewidgetitem3 = QTreeWidgetItem()
+        __qtreewidgetitem3.setText(0, u"1");
+        self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem3)
         self.castingProcessTreeLibrary.setObjectName(u"castingProcessTreeLibrary")
         self.castingProcessTreeLibrary.setStyleSheet(u"\n"
 "            QTreeWidget {\n"
@@ -2102,6 +2339,10 @@ class Ui_MainWindow(object):
         self.pieChartVisCO2ProcessBtn.setMinimumSize(QSize(0, 50))
         self.pieChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
         self.pieChartVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+#if QT_CONFIG(tooltip)
+        self.pieChartVisCO2ProcessBtn.setToolTip(u"")
+#endif // QT_CONFIG(tooltip)
+        self.pieChartVisCO2ProcessBtn.setStyleSheet(u"")
 
         self.verticalLayout_43.addWidget(self.pieChartVisCO2ProcessBtn)
 
@@ -2110,6 +2351,9 @@ class Ui_MainWindow(object):
         self.barChartVisCO2ProcessBtn.setMinimumSize(QSize(0, 50))
         self.barChartVisCO2ProcessBtn.setMaximumSize(QSize(16777215, 50))
         self.barChartVisCO2ProcessBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+#if QT_CONFIG(tooltip)
+        self.barChartVisCO2ProcessBtn.setToolTip(u"")
+#endif // QT_CONFIG(tooltip)
 
         self.verticalLayout_43.addWidget(self.barChartVisCO2ProcessBtn)
 
@@ -2216,9 +2460,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_58.setObjectName(u"verticalLayout_58")
         self.verticalLayout_58.setContentsMargins(2, 2, 2, 2)
         self.CO2emissionCastingOperationTreeWidget_3 = QTreeWidget(self.frame_61)
-        __qtreewidgetitem3 = QTreeWidgetItem()
-        __qtreewidgetitem3.setText(0, u"1");
-        self.CO2emissionCastingOperationTreeWidget_3.setHeaderItem(__qtreewidgetitem3)
+        __qtreewidgetitem4 = QTreeWidgetItem()
+        __qtreewidgetitem4.setText(0, u"1");
+        self.CO2emissionCastingOperationTreeWidget_3.setHeaderItem(__qtreewidgetitem4)
         self.CO2emissionCastingOperationTreeWidget_3.setObjectName(u"CO2emissionCastingOperationTreeWidget_3")
         self.CO2emissionCastingOperationTreeWidget_3.setStyleSheet(u"\n"
 "            QTreeWidget {\n"
@@ -2456,9 +2700,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_54.setObjectName(u"verticalLayout_54")
         self.verticalLayout_54.setContentsMargins(5, 0, 5, 0)
         self.castingProcessTreeLibrary_2 = QTreeWidget(self.frame_51)
-        __qtreewidgetitem4 = QTreeWidgetItem()
-        __qtreewidgetitem4.setText(0, u"1");
-        self.castingProcessTreeLibrary_2.setHeaderItem(__qtreewidgetitem4)
+        __qtreewidgetitem5 = QTreeWidgetItem()
+        __qtreewidgetitem5.setText(0, u"1");
+        self.castingProcessTreeLibrary_2.setHeaderItem(__qtreewidgetitem5)
         self.castingProcessTreeLibrary_2.setObjectName(u"castingProcessTreeLibrary_2")
         self.castingProcessTreeLibrary_2.setStyleSheet(u"\n"
 "            QTreeWidget {\n"
@@ -2801,13 +3045,6 @@ class Ui_MainWindow(object):
         self.horizontalLayout_13.addWidget(self.loadTreeFrame)
 
         self.stackedWidget_2.addWidget(self.loadToolsPage)
-        self.page = QWidget()
-        self.page.setObjectName(u"page")
-        self.horizontalLayout_32 = QHBoxLayout(self.page)
-        self.horizontalLayout_32.setSpacing(0)
-        self.horizontalLayout_32.setObjectName(u"horizontalLayout_32")
-        self.horizontalLayout_32.setContentsMargins(0, 0, 0, 0)
-        self.stackedWidget_2.addWidget(self.page)
 
         self.verticalLayout_20.addWidget(self.stackedWidget_2)
 
@@ -2855,8 +3092,8 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.stackedWidget.setCurrentIndex(0)
-        self.stackedWidget_2.setCurrentIndex(3)
+        self.stackedWidget.setCurrentIndex(1)
+        self.stackedWidget_2.setCurrentIndex(1)
         self.castingOperationTab.setCurrentIndex(0)
         self.tabWidget_2.setCurrentIndex(0)
         self.tabWidget_3.setCurrentIndex(1)
@@ -2872,14 +3109,13 @@ class Ui_MainWindow(object):
         self.lowLable.setText(QCoreApplication.translate("MainWindow", u"Modern Style", None))
         self.toggleBtn.setText(QCoreApplication.translate("MainWindow", u"To hide", None))
 #if QT_CONFIG(tooltip)
-        self.castBtn.setToolTip("")
+        self.castBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Casting", None))
 #endif // QT_CONFIG(tooltip)
         self.castBtn.setText(QCoreApplication.translate("MainWindow", u"Casting Operation", None))
         self.topoBtn.setText(QCoreApplication.translate("MainWindow", u"Topology Optimization", None))
-        self.shapeBtn.setText(QCoreApplication.translate("MainWindow", u"Shape Optimization", None))
         self.fatigueBtn.setText(QCoreApplication.translate("MainWindow", u"Fatigue Analysis", None))
 #if QT_CONFIG(tooltip)
-        self.overlaysBtn.setToolTip("")
+        self.overlaysBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Simulation Overlayers", None))
 #endif // QT_CONFIG(tooltip)
         self.overlaysBtn.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlays", None))
         self.experimentBtn.setText(QCoreApplication.translate("MainWindow", u"Experiment Validation", None))
@@ -2891,10 +3127,10 @@ class Ui_MainWindow(object):
         self.castBtn4.setText(QCoreApplication.translate("MainWindow", u"Cast Test1", None))
         self.castBtn5.setText(QCoreApplication.translate("MainWindow", u"Cast Test2", None))
         self.castBtn6.setText(QCoreApplication.translate("MainWindow", u"Cast Test3", None))
-        self.label_6.setText(QCoreApplication.translate("MainWindow", u"Topology Optimization", None))
-        self.topoBtn1.setText(QCoreApplication.translate("MainWindow", u"Topo Test 1", None))
-        self.topoBtn2.setText(QCoreApplication.translate("MainWindow", u"Topo Test 2", None))
-        self.topoBtn3.setText(QCoreApplication.translate("MainWindow", u"Topo Test 3", None))
+        self.label_6.setText(QCoreApplication.translate("MainWindow", u"Design Optimization", None))
+        self.topoBtn1.setText(QCoreApplication.translate("MainWindow", u"Design Plotter", None))
+        self.topoBtn2.setText(QCoreApplication.translate("MainWindow", u"Test2", None))
+        self.topoBtn3.setText(QCoreApplication.translate("MainWindow", u"Test3", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"Shape Optimization", None))
         self.shaoeBtn1.setText(QCoreApplication.translate("MainWindow", u"Shape Test1", None))
         self.shapeBtn2.setText(QCoreApplication.translate("MainWindow", u"Shape Test 2", None))
@@ -2914,18 +3150,26 @@ class Ui_MainWindow(object):
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))
-#if QT_CONFIG(tooltip)
-        self.topoPlotRemoveEntry.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
-#endif // QT_CONFIG(tooltip)
-        self.topoPlotRemoveEntry.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
-        self.topoPlotDeleteEntry.setText(QCoreApplication.translate("MainWindow", u"Delete", None))
-        self.topoPlotselectall.setText(QCoreApplication.translate("MainWindow", u"Select All", None))
         self.topoPlotselectnone.setText(QCoreApplication.translate("MainWindow", u"Select None", None))
+        self.topoPlotRemoveEntry.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
+        self.topoPlotExport.setText(QCoreApplication.translate("MainWindow", u"Export", None))
+        self.topoPlotselectall.setText(QCoreApplication.translate("MainWindow", u"Select All", None))
         self.label_12.setText(QCoreApplication.translate("MainWindow", u"File", None))
-        self.label_9.setText(QCoreApplication.translate("MainWindow", u"X-axes", None))
-        self.label_10.setText(QCoreApplication.translate("MainWindow", u"Y-axes", None))
-        self.label_11.setText(QCoreApplication.translate("MainWindow", u"Z-axes", None))
+        self.label_9.setText(QCoreApplication.translate("MainWindow", u"X-Axis", None))
+        self.label_10.setText(QCoreApplication.translate("MainWindow", u"Y-Axis", None))
+        self.label_11.setText(QCoreApplication.translate("MainWindow", u"Z-Axis", None))
         self.pushButton_2.setText(QCoreApplication.translate("MainWindow", u"Plot", None))
+        self.label_18.setText(QCoreApplication.translate("MainWindow", u"Chart", None))
+        self.label_19.setText(QCoreApplication.translate("MainWindow", u"Topology", None))
+        self.label_20.setText(QCoreApplication.translate("MainWindow", u"Optimization", None))
+        self.label_21.setText(QCoreApplication.translate("MainWindow", u"Visualizer", None))
+        ___qtreewidgetitem = self.treeWidget.headerItem()
+        ___qtreewidgetitem.setText(0, QCoreApplication.translate("MainWindow", u"Imported Files", None));
+        self.pushButton_10.setText(QCoreApplication.translate("MainWindow", u"IMPORT FILES", None))
+        self.pushButton_11.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.pushButton_12.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.pushButton_13.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.label_22.setText(QCoreApplication.translate("MainWindow", u"Chart", None))
         self.moldBtn.setText("")
         self.rawMaterialBtn.setText("")
         self.meltingProcessBtn.setText("")
@@ -2952,14 +3196,23 @@ class Ui_MainWindow(object):
         self.tabWidget_2.setTabText(self.tabWidget_2.indexOf(self.CO2EmisisonCastingTab), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
         self.tabWidget_2.setTabText(self.tabWidget_2.indexOf(self.CO2EmissionVisualizationTab), QCoreApplication.translate("MainWindow", u"Visualization", None))
 #if QT_CONFIG(tooltip)
-        self.newProcessCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
+        self.newProcessCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Add new item", None))
 #endif // QT_CONFIG(tooltip)
         self.newProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.saveProcessCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Save", None))
+#endif // QT_CONFIG(tooltip)
         self.saveProcessCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.importCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Import", None))
+#endif // QT_CONFIG(tooltip)
         self.importCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.exportCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Export", None))
+#endif // QT_CONFIG(tooltip)
         self.exportCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
 #if QT_CONFIG(tooltip)
-        self.addParameterCO2CProcessBtn.setToolTip("")
+        self.addParameterCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Add item", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(statustip)
         self.addParameterCO2CProcessBtn.setStatusTip("")
@@ -2974,13 +3227,19 @@ class Ui_MainWindow(object):
         self.addParameterCO2CProcessBtn.setAccessibleDescription("")
 #endif // QT_CONFIG(accessibility)
         self.addParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.deleteParameterCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Delete item", None))
+#endif // QT_CONFIG(tooltip)
         self.deleteParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+#if QT_CONFIG(tooltip)
+        self.editParameterCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Edit item", None))
+#endif // QT_CONFIG(tooltip)
         self.editParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.functionParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
 #if QT_CONFIG(tooltip)
-        self.pieChartVisCO2ProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"HI", None))
+        self.searchParameterCO2CProcessBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Material library", None))
 #endif // QT_CONFIG(tooltip)
+        self.searchParameterCO2CProcessBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.pieChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Pie Chart", None))
         self.barChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Bar Chart", None))
         self.SankeyChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Sankey Diagram", None))

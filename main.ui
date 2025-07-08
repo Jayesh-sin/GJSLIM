@@ -516,7 +516,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                <property name="maximumSize">
                 <size>
                  <width>16777215</width>
-                 <height>300</height>
+                 <height>250</height>
                 </size>
                </property>
                <property name="frameShape">
@@ -588,28 +588,6 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                   </property>
                   <property name="text">
                    <string>Topology Optimization</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="shapeBtn">
-                  <property name="minimumSize">
-                   <size>
-                    <width>0</width>
-                    <height>50</height>
-                   </size>
-                  </property>
-                  <property name="cursor">
-                   <cursorShape>PointingHandCursor</cursorShape>
-                  </property>
-                  <property name="toolTip">
-                   <string/>
-                  </property>
-                  <property name="styleSheet">
-                   <string notr="true">background-image: url(:/icon/images/logo/shape.png);</string>
-                  </property>
-                  <property name="text">
-                   <string>Shape Optimization</string>
                   </property>
                  </widget>
                 </item>
@@ -831,7 +809,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
           <item>
            <widget class="QStackedWidget" name="stackedWidget">
             <property name="currentIndex">
-             <number>0</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="castingSubMenu">
              <property name="maximumSize">
@@ -1174,7 +1152,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                  <item>
                   <widget class="QLabel" name="label_6">
                    <property name="text">
-                    <string>Topology Optimization</string>
+                    <string>Design Optimization</string>
                    </property>
                   </widget>
                  </item>
@@ -1249,8 +1227,11 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
-                       <string>Topo Test 1</string>
+                       <string>Design Plotter</string>
                       </property>
                      </widget>
                     </item>
@@ -1262,8 +1243,11 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
-                       <string>Topo Test 2</string>
+                       <string>Test2</string>
                       </property>
                      </widget>
                     </item>
@@ -1275,8 +1259,11 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
-                       <string>Topo Test 3</string>
+                       <string>Test3</string>
                       </property>
                      </widget>
                     </item>
@@ -1426,6 +1413,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
                        <string>Shape Test1</string>
                       </property>
@@ -1439,6 +1429,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
                        <string>Shape Test 2</string>
                       </property>
@@ -1451,6 +1444,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <width>0</width>
                         <height>50</height>
                        </size>
+                      </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
                       </property>
                       <property name="text">
                        <string>Shape Test 3</string>
@@ -1606,6 +1602,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
                        <string>Fatigue Test 1</string>
                       </property>
@@ -1619,6 +1618,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <height>50</height>
                        </size>
                       </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
                       <property name="text">
                        <string>Fatigue Test 2</string>
                       </property>
@@ -1631,6 +1633,9 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                         <width>0</width>
                         <height>50</height>
                        </size>
+                      </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
                       </property>
                       <property name="text">
                        <string>Fatigue Test 3</string>
@@ -2099,7 +2104,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
              <item>
               <widget class="QStackedWidget" name="stackedWidget_2">
                <property name="currentIndex">
-                <number>4</number>
+                <number>1</number>
                </property>
                <widget class="QWidget" name="homePage">
                 <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -2339,10 +2344,7 @@ QPushButton:checked {
                        </size>
                       </property>
                       <property name="frameShape">
-                       <enum>QFrame::StyledPanel</enum>
-                      </property>
-                      <property name="frameShadow">
-                       <enum>QFrame::Raised</enum>
+                       <enum>QFrame::NoFrame</enum>
                       </property>
                       <layout class="QVBoxLayout" name="verticalLayout_31">
                        <property name="spacing">
@@ -2369,10 +2371,7 @@ QPushButton:checked {
                           </size>
                          </property>
                          <property name="frameShape">
-                          <enum>QFrame::StyledPanel</enum>
-                         </property>
-                         <property name="frameShadow">
-                          <enum>QFrame::Raised</enum>
+                          <enum>QFrame::NoFrame</enum>
                          </property>
                          <layout class="QVBoxLayout" name="verticalLayout_32">
                           <property name="spacing">
@@ -2419,6 +2418,9 @@ QPushButton:checked {
                               <bold>false</bold>
                              </font>
                             </property>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
+                            </property>
                             <property name="text">
                              <string>Import Files</string>
                             </property>
@@ -2442,10 +2444,7 @@ QPushButton:checked {
                           </size>
                          </property>
                          <property name="frameShape">
-                          <enum>QFrame::StyledPanel</enum>
-                         </property>
-                         <property name="frameShadow">
-                          <enum>QFrame::Raised</enum>
+                          <enum>QFrame::NoFrame</enum>
                          </property>
                          <layout class="QVBoxLayout" name="verticalLayout_33">
                           <property name="spacing">
@@ -2465,9 +2464,14 @@ QPushButton:checked {
                           </property>
                           <item>
                            <widget class="QTreeWidget" name="TopoPlotTreeView">
+                            <property name="styleSheet">
+                             <string notr="true">background-color: rgb(95, 95, 95);
+color: rgb(140, 140, 140);
+background-color: rgb(255, 255, 255);</string>
+                            </property>
                             <column>
                              <property name="text">
-                              <string notr="true">1</string>
+                              <string notr="true">File Management</string>
                              </property>
                             </column>
                            </widget>
@@ -2490,10 +2494,7 @@ QPushButton:checked {
                           </size>
                          </property>
                          <property name="frameShape">
-                          <enum>QFrame::StyledPanel</enum>
-                         </property>
-                         <property name="frameShadow">
-                          <enum>QFrame::Raised</enum>
+                          <enum>QFrame::NoFrame</enum>
                          </property>
                          <layout class="QGridLayout" name="gridLayout">
                           <property name="leftMargin">
@@ -2511,6 +2512,22 @@ QPushButton:checked {
                           <property name="spacing">
                            <number>0</number>
                           </property>
+                          <item row="0" column="0">
+                           <widget class="QPushButton" name="topoPlotselectnone">
+                            <property name="maximumSize">
+                             <size>
+                              <width>125</width>
+                              <height>50</height>
+                             </size>
+                            </property>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
+                            </property>
+                            <property name="text">
+                             <string>Select None</string>
+                            </property>
+                           </widget>
+                          </item>
                           <item row="3" column="0">
                            <widget class="QPushButton" name="topoPlotRemoveEntry">
                             <property name="maximumSize">
@@ -2519,8 +2536,8 @@ QPushButton:checked {
                               <height>50</height>
                              </size>
                             </property>
-                            <property name="toolTip">
-                             <string>HI</string>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
                             </property>
                             <property name="text">
                              <string>Remove</string>
@@ -2528,15 +2545,18 @@ QPushButton:checked {
                            </widget>
                           </item>
                           <item row="3" column="2">
-                           <widget class="QPushButton" name="topoPlotDeleteEntry">
+                           <widget class="QPushButton" name="topoPlotExport">
                             <property name="maximumSize">
                              <size>
                               <width>125</width>
                               <height>50</height>
                              </size>
                             </property>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
+                            </property>
                             <property name="text">
-                             <string>Delete</string>
+                             <string>Export</string>
                             </property>
                            </widget>
                           </item>
@@ -2554,21 +2574,11 @@ QPushButton:checked {
                               <height>50</height>
                              </size>
                             </property>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
+                            </property>
                             <property name="text">
                              <string>Select All</string>
-                            </property>
-                           </widget>
-                          </item>
-                          <item row="0" column="0">
-                           <widget class="QPushButton" name="topoPlotselectnone">
-                            <property name="maximumSize">
-                             <size>
-                              <width>125</width>
-                              <height>50</height>
-                             </size>
-                            </property>
-                            <property name="text">
-                             <string>Select None</string>
                             </property>
                            </widget>
                           </item>
@@ -2578,10 +2588,7 @@ QPushButton:checked {
                        <item>
                         <widget class="QFrame" name="topoPlotToolView3">
                          <property name="frameShape">
-                          <enum>QFrame::StyledPanel</enum>
-                         </property>
-                         <property name="frameShadow">
-                          <enum>QFrame::Raised</enum>
+                          <enum>QFrame::NoFrame</enum>
                          </property>
                          <layout class="QVBoxLayout" name="verticalLayout_34">
                           <property name="spacing">
@@ -2602,21 +2609,26 @@ QPushButton:checked {
                           <item>
                            <widget class="QFrame" name="frame_15">
                             <property name="frameShape">
-                             <enum>QFrame::StyledPanel</enum>
+                             <enum>QFrame::NoFrame</enum>
                             </property>
-                            <property name="frameShadow">
-                             <enum>QFrame::Raised</enum>
-                            </property>
-                            <layout class="QHBoxLayout" name="horizontalLayout_18">
+                            <layout class="QVBoxLayout" name="verticalLayout_59">
                              <item>
                               <widget class="QLabel" name="label_12">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);
+font: 700 9pt &quot;Segoe UI&quot;;</string>
+                               </property>
                                <property name="text">
                                 <string>File</string>
                                </property>
                               </widget>
                              </item>
                              <item>
-                              <widget class="QComboBox" name="topoFileComboBox"/>
+                              <widget class="QComboBox" name="topoFileComboBox">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);</string>
+                               </property>
+                              </widget>
                              </item>
                             </layout>
                            </widget>
@@ -2624,21 +2636,27 @@ QPushButton:checked {
                           <item>
                            <widget class="QFrame" name="frame_11">
                             <property name="frameShape">
-                             <enum>QFrame::StyledPanel</enum>
+                             <enum>QFrame::NoFrame</enum>
                             </property>
-                            <property name="frameShadow">
-                             <enum>QFrame::Raised</enum>
-                            </property>
-                            <layout class="QHBoxLayout" name="horizontalLayout_15">
+                            <layout class="QVBoxLayout" name="verticalLayout_60">
                              <item>
                               <widget class="QLabel" name="label_9">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);
+font: 700 9pt &quot;Segoe UI&quot;;</string>
+                               </property>
                                <property name="text">
-                                <string>X-axes</string>
+                                <string>X-Axis</string>
                                </property>
                               </widget>
                              </item>
                              <item>
-                              <widget class="QComboBox" name="topoXComboBox"/>
+                              <widget class="QComboBox" name="topoXComboBox">
+                               <property name="styleSheet">
+                                <string notr="true">
+color: rgb(0, 0, 0);</string>
+                               </property>
+                              </widget>
                              </item>
                             </layout>
                            </widget>
@@ -2646,21 +2664,26 @@ QPushButton:checked {
                           <item>
                            <widget class="QFrame" name="frame_12">
                             <property name="frameShape">
-                             <enum>QFrame::StyledPanel</enum>
+                             <enum>QFrame::NoFrame</enum>
                             </property>
-                            <property name="frameShadow">
-                             <enum>QFrame::Raised</enum>
-                            </property>
-                            <layout class="QHBoxLayout" name="horizontalLayout_16">
+                            <layout class="QVBoxLayout" name="verticalLayout_61">
                              <item>
                               <widget class="QLabel" name="label_10">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);
+font: 700 9pt &quot;Segoe UI&quot;;</string>
+                               </property>
                                <property name="text">
-                                <string>Y-axes</string>
+                                <string>Y-Axis</string>
                                </property>
                               </widget>
                              </item>
                              <item>
-                              <widget class="QComboBox" name="topoYComboBox"/>
+                              <widget class="QComboBox" name="topoYComboBox">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);</string>
+                               </property>
+                              </widget>
                              </item>
                             </layout>
                            </widget>
@@ -2668,21 +2691,26 @@ QPushButton:checked {
                           <item>
                            <widget class="QFrame" name="frame_13">
                             <property name="frameShape">
-                             <enum>QFrame::StyledPanel</enum>
+                             <enum>QFrame::NoFrame</enum>
                             </property>
-                            <property name="frameShadow">
-                             <enum>QFrame::Raised</enum>
-                            </property>
-                            <layout class="QHBoxLayout" name="horizontalLayout_17">
+                            <layout class="QVBoxLayout" name="verticalLayout_62">
                              <item>
                               <widget class="QLabel" name="label_11">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);
+font: 700 9pt &quot;Segoe UI&quot;;</string>
+                               </property>
                                <property name="text">
-                                <string>Z-axes</string>
+                                <string>Z-Axis</string>
                                </property>
                               </widget>
                              </item>
                              <item>
-                              <widget class="QComboBox" name="topoZComboBox"/>
+                              <widget class="QComboBox" name="topoZComboBox">
+                               <property name="styleSheet">
+                                <string notr="true">color: rgb(0, 0, 0);</string>
+                               </property>
+                              </widget>
                              </item>
                             </layout>
                            </widget>
@@ -2699,10 +2727,7 @@ QPushButton:checked {
                           </size>
                          </property>
                          <property name="frameShape">
-                          <enum>QFrame::StyledPanel</enum>
-                         </property>
-                         <property name="frameShadow">
-                          <enum>QFrame::Raised</enum>
+                          <enum>QFrame::NoFrame</enum>
                          </property>
                          <layout class="QVBoxLayout" name="verticalLayout_35">
                           <property name="spacing">
@@ -2728,6 +2753,9 @@ QPushButton:checked {
                               <height>50</height>
                              </size>
                             </property>
+                            <property name="styleSheet">
+                             <string notr="true">border-color: rgb(118, 118, 118);</string>
+                            </property>
                             <property name="text">
                              <string>Plot</string>
                             </property>
@@ -2742,12 +2770,373 @@ QPushButton:checked {
                     <item>
                      <widget class="QFrame" name="topoPlotPlotView">
                       <property name="frameShape">
-                       <enum>QFrame::StyledPanel</enum>
+                       <enum>QFrame::NoFrame</enum>
                       </property>
-                      <property name="frameShadow">
-                       <enum>QFrame::Raised</enum>
+                      <layout class="QVBoxLayout" name="verticalLayout_30">
+                       <property name="spacing">
+                        <number>0</number>
+                       </property>
+                       <property name="leftMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="topMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="rightMargin">
+                        <number>0</number>
+                       </property>
+                       <property name="bottomMargin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <widget class="QStackedWidget" name="stackedWidget_3">
+                         <widget class="QWidget" name="page">
+                          <layout class="QVBoxLayout" name="verticalLayout_51">
+                           <property name="spacing">
+                            <number>0</number>
+                           </property>
+                           <property name="leftMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="topMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="rightMargin">
+                            <number>0</number>
+                           </property>
+                           <property name="bottomMargin">
+                            <number>0</number>
+                           </property>
+                           <item>
+                            <widget class="QFrame" name="frame_52">
+                             <property name="mouseTracking">
+                              <bool>false</bool>
+                             </property>
+                             <property name="styleSheet">
+                              <string notr="true">color: black;</string>
+                             </property>
+                             <property name="frameShape">
+                              <enum>QFrame::NoFrame</enum>
+                             </property>
+                             <layout class="QVBoxLayout" name="verticalLayout_63">
+                              <property name="spacing">
+                               <number>0</number>
+                              </property>
+                              <property name="leftMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="topMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="rightMargin">
+                               <number>0</number>
+                              </property>
+                              <property name="bottomMargin">
+                               <number>0</number>
+                              </property>
+                              <item>
+                               <widget class="QFrame" name="frame_53">
+                                <property name="sizePolicy">
+                                 <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+                                  <horstretch>0</horstretch>
+                                  <verstretch>0</verstretch>
+                                 </sizepolicy>
+                                </property>
+                                <property name="frameShape">
+                                 <enum>QFrame::NoFrame</enum>
+                                </property>
+                               </widget>
+                              </item>
+                              <item>
+                               <widget class="QLabel" name="label_18">
+                                <property name="layoutDirection">
+                                 <enum>Qt::LeftToRight</enum>
+                                </property>
+                                <property name="styleSheet">
+                                 <string notr="true">font: 9pt &quot;Segoe MDL2 Assets&quot;;</string>
+                                </property>
+                                <property name="text">
+                                 <string>Chart</string>
+                                </property>
+                                <property name="alignment">
+                                 <set>Qt::AlignCenter</set>
+                                </property>
+                               </widget>
+                              </item>
+                             </layout>
+                            </widget>
+                           </item>
+                          </layout>
+                         </widget>
+                         <widget class="QWidget" name="page_2"/>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                </layout>
+               </widget>
+               <widget class="QWidget" name="topologyPlot_2">
+                <layout class="QHBoxLayout" name="horizontalLayout_15">
+                 <item>
+                  <widget class="QFrame" name="frame_44">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_45">
+                    <item>
+                     <widget class="QFrame" name="frame_57">
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>100</height>
+                       </size>
                       </property>
-                      <layout class="QVBoxLayout" name="verticalLayout_30"/>
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_65">
+                       <item>
+                        <widget class="QLabel" name="label_19">
+                         <property name="styleSheet">
+                          <string notr="true">font: 700 16pt &quot;Segoe UI&quot;;
+color: rgb(0, 0, 0);</string>
+                         </property>
+                         <property name="text">
+                          <string>Topology</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="label_20">
+                         <property name="styleSheet">
+                          <string notr="true">font: 700 16pt &quot;Segoe UI&quot;;
+color: rgb(0, 0, 0);</string>
+                         </property>
+                         <property name="text">
+                          <string>Optimization</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QLabel" name="label_21">
+                         <property name="styleSheet">
+                          <string notr="true">font: 700 16pt &quot;Segoe UI&quot;;
+color: rgb(0, 0, 0);</string>
+                         </property>
+                         <property name="text">
+                          <string>Visualizer</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_58">
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                      <widget class="QTreeWidget" name="treeWidget">
+                       <property name="geometry">
+                        <rect>
+                         <x>0</x>
+                         <y>10</y>
+                         <width>191</width>
+                         <height>171</height>
+                        </rect>
+                       </property>
+                       <property name="styleSheet">
+                        <string notr="true">font: 700 9pt &quot;Segoe UI&quot;;
+color: rgb(0, 0, 0);</string>
+                       </property>
+                       <column>
+                        <property name="text">
+                         <string>Imported Files</string>
+                        </property>
+                        <property name="font">
+                         <font>
+                          <pointsize>12</pointsize>
+                         </font>
+                        </property>
+                        <property name="background">
+                         <color>
+                          <red>177</red>
+                          <green>177</green>
+                          <blue>177</blue>
+                         </color>
+                        </property>
+                       </column>
+                      </widget>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_73">
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_64">
+                       <item>
+                        <widget class="QPushButton" name="pushButton_10">
+                         <property name="maximumSize">
+                          <size>
+                           <width>450</width>
+                           <height>60</height>
+                          </size>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">color: rgb(0, 0, 0);
+border-color: rgb(0, 0, 0);
+background-color: rgb(170, 170, 170);
+font: 700 12pt &quot;Segoe UI&quot;;
+Border-Radius: 6px;</string>
+                         </property>
+                         <property name="text">
+                          <string>IMPORT FILES</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="pushButton_11">
+                         <property name="maximumSize">
+                          <size>
+                           <width>450</width>
+                           <height>60</height>
+                          </size>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">color: rgb(0, 0, 0);
+border-color: rgb(0, 0, 0);
+background-color: rgb(170, 170, 170);
+font: 700 12pt &quot;Segoe UI&quot;;
+Border-Radius: 6px;</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="pushButton_12">
+                         <property name="maximumSize">
+                          <size>
+                           <width>450</width>
+                           <height>60</height>
+                          </size>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">color: rgb(0, 0, 0);
+border-color: rgb(0, 0, 0);
+background-color: rgb(170, 170, 170);
+font: 700 12pt &quot;Segoe UI&quot;;
+Border-Radius: 6px;</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="pushButton_13">
+                         <property name="maximumSize">
+                          <size>
+                           <width>450</width>
+                           <height>60</height>
+                          </size>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">color: rgb(0, 0, 0);
+background-color: rgb(170, 170, 170);
+font: 700 12pt &quot;Segoe UI&quot;;
+Border-Radius: 6px;</string>
+                         </property>
+                         <property name="text">
+                          <string>PushButton</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_72">
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>100</height>
+                       </size>
+                      </property>
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                     </widget>
+                    </item>
+                   </layout>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QFrame" name="frame_56">
+                   <property name="frameShape">
+                    <enum>QFrame::StyledPanel</enum>
+                   </property>
+                   <property name="frameShadow">
+                    <enum>QFrame::Raised</enum>
+                   </property>
+                   <layout class="QVBoxLayout" name="verticalLayout_44">
+                    <item>
+                     <widget class="QFrame" name="frame_74">
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true">font: 12pt &quot;Segoe UI&quot;;</string>
+                      </property>
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                      <layout class="QHBoxLayout" name="horizontalLayout_41">
+                       <item>
+                        <widget class="QLabel" name="label_22">
+                         <property name="styleSheet">
+                          <string notr="true">color: rgb(0, 0, 0);
+
+font: 700 15pt &quot;Segoe UI&quot;;</string>
+                         </property>
+                         <property name="text">
+                          <string>Chart</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_76">
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QFrame" name="frame_75">
+                      <property name="maximumSize">
+                       <size>
+                        <width>16777215</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="frameShape">
+                       <enum>QFrame::NoFrame</enum>
+                      </property>
                      </widget>
                     </item>
                    </layout>
@@ -5623,25 +6012,6 @@ background-image: url(:/icon/images/logo/questions.png);</string>
                    </layout>
                   </widget>
                  </item>
-                </layout>
-               </widget>
-               <widget class="QWidget" name="page">
-                <layout class="QHBoxLayout" name="horizontalLayout_32">
-                 <property name="spacing">
-                  <number>0</number>
-                 </property>
-                 <property name="leftMargin">
-                  <number>0</number>
-                 </property>
-                 <property name="topMargin">
-                  <number>0</number>
-                 </property>
-                 <property name="rightMargin">
-                  <number>0</number>
-                 </property>
-                 <property name="bottomMargin">
-                  <number>0</number>
-                 </property>
                 </layout>
                </widget>
               </widget>
