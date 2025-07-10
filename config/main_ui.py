@@ -16,11 +16,11 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
-    QHBoxLayout, QHeaderView, QLabel, QMainWindow,
-    QPushButton, QSizePolicy, QStackedWidget, QTabWidget,
-    QTableWidget, QTableWidgetItem, QTreeView, QTreeWidget,
-    QTreeWidgetItem, QVBoxLayout, QWidget)
-from . import resources_rc  # Import the resources file for icons and images
+    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QMainWindow, QPushButton, QSizePolicy, QStackedWidget,
+    QTabWidget, QTableWidget, QTableWidgetItem, QTreeView,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from . import resources_rc      
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -222,9 +222,9 @@ class Ui_MainWindow(object):
 "\n"
 "\n"
 "")
-        self.verticalLayout = QVBoxLayout(self.centeralSheet)
-        self.verticalLayout.setObjectName(u"verticalLayout")
-        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_17 = QHBoxLayout(self.centeralSheet)
+        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
         self.bgApp = QFrame(self.centeralSheet)
         self.bgApp.setObjectName(u"bgApp")
         self.bgApp.setMinimumSize(QSize(0, 0))
@@ -788,6 +788,70 @@ class Ui_MainWindow(object):
         self.stackedWidget.addWidget(self.fatigueSubMenu)
         self.overlaysSubMenu = QWidget()
         self.overlaysSubMenu.setObjectName(u"overlaysSubMenu")
+        self.verticalLayout_46 = QVBoxLayout(self.overlaysSubMenu)
+        self.verticalLayout_46.setSpacing(0)
+        self.verticalLayout_46.setObjectName(u"verticalLayout_46")
+        self.verticalLayout_46.setContentsMargins(0, 0, 0, 0)
+        self.simulationOverlaysExtMenuFrame1 = QFrame(self.overlaysSubMenu)
+        self.simulationOverlaysExtMenuFrame1.setObjectName(u"simulationOverlaysExtMenuFrame1")
+        self.simulationOverlaysExtMenuFrame1.setMinimumSize(QSize(0, 50))
+        self.simulationOverlaysExtMenuFrame1.setMaximumSize(QSize(16777215, 50))
+        self.simulationOverlaysExtMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
+        self.simulationOverlaysExtMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simulationOverlaysExtMenuFrame1.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_16 = QHBoxLayout(self.simulationOverlaysExtMenuFrame1)
+        self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
+        self.label_14 = QLabel(self.simulationOverlaysExtMenuFrame1)
+        self.label_14.setObjectName(u"label_14")
+
+        self.horizontalLayout_16.addWidget(self.label_14)
+
+
+        self.verticalLayout_46.addWidget(self.simulationOverlaysExtMenuFrame1)
+
+        self.simulationOverlaysExtMenuFrame2 = QFrame(self.overlaysSubMenu)
+        self.simulationOverlaysExtMenuFrame2.setObjectName(u"simulationOverlaysExtMenuFrame2")
+        self.simulationOverlaysExtMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simulationOverlaysExtMenuFrame2.setFrameShadow(QFrame.Raised)
+        self.simOverBtnFrame = QFrame(self.simulationOverlaysExtMenuFrame2)
+        self.simOverBtnFrame.setObjectName(u"simOverBtnFrame")
+        self.simOverBtnFrame.setGeometry(QRect(0, 0, 200, 150))
+        self.simOverBtnFrame.setMaximumSize(QSize(16777215, 150))
+        self.simOverBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.simOverBtnFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_66 = QVBoxLayout(self.simOverBtnFrame)
+        self.verticalLayout_66.setSpacing(0)
+        self.verticalLayout_66.setObjectName(u"verticalLayout_66")
+        self.verticalLayout_66.setContentsMargins(0, 0, 0, 0)
+        self.simBtn1 = QPushButton(self.simOverBtnFrame)
+        self.simBtn1.setObjectName(u"simBtn1")
+        self.simBtn1.setMinimumSize(QSize(0, 50))
+        self.simBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_66.addWidget(self.simBtn1)
+
+        self.simBtn2 = QPushButton(self.simOverBtnFrame)
+        self.simBtn2.setObjectName(u"simBtn2")
+        self.simBtn2.setMinimumSize(QSize(0, 50))
+        self.simBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_66.addWidget(self.simBtn2)
+
+        self.simBtn3 = QPushButton(self.simOverBtnFrame)
+        self.simBtn3.setObjectName(u"simBtn3")
+        self.simBtn3.setMinimumSize(QSize(0, 50))
+        self.simBtn3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_66.addWidget(self.simBtn3)
+
+        self.frame_45 = QFrame(self.simulationOverlaysExtMenuFrame2)
+        self.frame_45.setObjectName(u"frame_45")
+        self.frame_45.setGeometry(QRect(0, 150, 200, 687))
+        self.frame_45.setFrameShape(QFrame.StyledPanel)
+        self.frame_45.setFrameShadow(QFrame.Raised)
+
+        self.verticalLayout_46.addWidget(self.simulationOverlaysExtMenuFrame2)
+
         self.stackedWidget.addWidget(self.overlaysSubMenu)
         self.experimentSubMenu = QWidget()
         self.experimentSubMenu.setObjectName(u"experimentSubMenu")
@@ -960,7 +1024,285 @@ class Ui_MainWindow(object):
         self.contentMainFrame = QFrame(self.contentBox)
         self.contentMainFrame.setObjectName(u"contentMainFrame")
         self.contentMainFrame.setMinimumSize(QSize(0, 0))
-        self.contentMainFrame.setStyleSheet(u"background-color: rgb(255, 255, 255);")
+        self.contentMainFrame.setStyleSheet(u"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* Base frame: white background                                           */\n"
+"#contentMainFrame {\n"
+"    background-color: rgb(255, 255, 255);\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* QPushButton styling inside contentMainFrame                             */\n"
+"#contentMainFrame QPushButton {\n"
+"    background-position: center;\n"
+"    background-repeat: no-repeat;\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    border-radius: 8px;\n"
+"    background-color: rgb(230, 230, 235);\n"
+"    color: rgb(50, 50, 55);\n"
+"    padding: 6px 12px;\n"
+"    text-align: center;\n"
+"}\n"
+"#contentMainFrame QPushButton:hover {\n"
+"    background-color: rgb(210, 215, 220);\n"
+"    color: rgb(30, 30, 35);\n"
+"}\n"
+"#contentMainFrame QPushButton:pressed {\n"
+"    background-color: rgb(180, 185, 190);\n"
+"    color: rgb(70, 70, 75);\n"
+"}\n"
+"#contentMainFrame QPushButton:checked {\n"
+"    background-color: rgb(200, 205, 210);\n"
+"    color: rgb(30, 30, 35);\n"
+"}\n"
+"#contentMainFrame QPushButton:disabled {\n"
+"    background-color: #eeeeee;\n"
+"    color: #777777;\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* Common text-color for labels, line-edits and combos inside the frame     */\n"
+"#contentMainFrame QLabel,\n"
+"#contentMainFrame QLineEdit,\n"
+"#contentMainFrame QComboBox {\n"
+"    color: rgb(50, 50, 55);       /* dark gray text */\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* QLineEdit styling                                                         */\n"
+"#contentMainFrame QLineEdit {\n"
+"    background-color: rgb(255, 255, 255);\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    border-radius: 6px;\n"
+"    padding: 4px 8px;\n"
+"    selection-background-color: rgb(200, 210, 225);\n"
+"    selection-color: rgb(10, 10, 10);\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* 1) Base combobox (the display area) \u2013 makes sure the shown text is dark */\n"
+"#contentMainFrame QComboBox {\n"
+""
+                        "    background-color: rgb(245, 245, 250);\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    border-radius: 6px;\n"
+"    padding: 4px 8px;\n"
+"    min-height: 24px;\n"
+"    color: rgb(50, 50, 55);       /* <\u2014 ensure display text is dark */\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* 2) Editable combo: keep the same background and force the inner QLineEdit */\n"
+"#contentMainFrame QComboBox:editable {\n"
+"    padding-right: 20px;          /* leave space for drop-down arrow */\n"
+"}\n"
+"#contentMainFrame QComboBox:editable QLineEdit {\n"
+"    background: transparent;      /* sh"
+                        "ow combo\u2019s bg */\n"
+"    color: rgb(50, 50, 55);       /* <\u2014 force chosen-file text to be dark */\n"
+"    selection-background-color: rgb(200, 210, 225);\n"
+"    selection-color: rgb(10, 10, 10);\n"
+"}\n"
+"/* style the placeholder (if you\u2019re using placeholderText=\"No file selected\u2026\") */\n"
+"#contentMainFrame QComboBox:editable QLineEdit::placeholder {\n"
+"    color: rgb(80, 80, 85);       /* make the \u201cNo file selected\u2026\u201d grey-dark */\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* 3) Drop-down arrow and container */\n"
+"#contentMainFrame QComboBox::dro"
+                        "p-down {\n"
+"    subcontrol-origin: padding;\n"
+"    subcontrol-position: top right;\n"
+"    width: 20px;\n"
+"    border-left: 1px solid rgb(200, 200, 205);\n"
+"}\n"
+"#contentMainFrame QComboBox::down-arrow {\n"
+"    width: 8px;\n"
+"    height: 8px;\n"
+"    image: url(:/icons/chevron-down.svg);  /* your arrow icon */\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* 4) Popup list styling */\n"
+"#contentMainFrame QComboBox QAbstractItemView {\n"
+"    background-color: rgb(255, 255, 255);\n"
+"    color: rgb(50, 50, 55);       /* make list-item text dark too */\n"
+"    border: 1px solid rgb(2"
+                        "00, 200, 205);\n"
+"    border-radius: 6px;\n"
+"    selection-background-color: rgb(210, 215, 220);\n"
+"    selection-color: rgb(30, 30, 35);\n"
+"}\n"
+"#contentMainFrame QComboBox QAbstractItemView::item {\n"
+"    padding: 4px 8px;\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* 5) Focus and disabled states */\n"
+"#contentMainFrame QComboBox:focus {\n"
+"    border: 1px solid rgb(100, 150, 200);\n"
+"    background-color: rgb(255, 255, 255);\n"
+"}\n"
+"#contentMainFrame QComboBox:disabled {\n"
+"    background-color: #f5f5f5;\n"
+"    color: #999999;\n"
+"}\n"
+"\n"
+"\n"
+"\n"
+"/* \u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"   QTreeView Styling (scoped to contentMainFrame)\n"
+"   \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"\n"
+"/* 1) Base view: white background, no zebra stripes, black text */\n"
+"#contentMainFrame QTreeView {\n"
+"    background-color: rgb(255, 255, 255);           /* pure white */\n"
+"    alternate-background-color: rgb(255, 255, 255); /* force white on alternating rows */\n"
+"    color: rgb(0, 0, 0);                            /* text in black */\n"
+"    selection-background-color: rgb(200, 220, 245); /* subtle blue-tint on select */\n"
+"    selection-color: rgb(0, 0, 0);     "
+                        "             /* keep selected text black */\n"
+"    gridline-color: rgb(200, 200, 205);             /* light grid lines if used */\n"
+"    icon-size: 24px 24px;                           /* larger icons help drive row height */\n"
+"    outline: none;                                  /* remove focus rectangle */\n"
+"    border: 1px solid rgb(200, 200, 205);           /* light grey border around view */\n"
+"}\n"
+"\n"
+"/* 2) Items (rows): ensure taller rows and pure white bg */\n"
+"#contentMainFrame QTreeView::item {\n"
+"    background-color: rgb(255, 255, 255); /* force white row background */\n"
+"    min-height: 20px;                     /* prevent rows from being too short */\n"
+"    padding-top: 6px;\n"
+"    padding-bottom: 6px;\n"
+"    color: rgb(0, 0, 0);                  /* item text in black */\n"
+"}\n"
+"\n"
+"/* 3) Hover state (optional feedback) */\n"
+"#contentMainFrame QTreeView::item:hover {\n"
+"    background-color: rgb(245, 245, 245); /* very light grey hover */\n"
+"    color: rgb(0, 0, 0);\n"
+"}\n"
+""
+                        "\n"
+"/* 4) Selected row override */\n"
+"#contentMainFrame QTreeView::item:selected {\n"
+"    background-color: rgb(200, 220, 245);\n"
+"    color: rgb(0, 0, 0);\n"
+"}\n"
+"\n"
+"/* 5) Header sections: light grey background, black text */\n"
+"#contentMainFrame QTreeView QHeaderView::section {\n"
+"    background-color: rgb(230, 230, 235);\n"
+"    padding: 4px;\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    border-left: none;\n"
+"    border-top: none;\n"
+"    font-weight: bold;\n"
+"    color: rgb(0, 0, 0);\n"
+"}\n"
+"\n"
+"/* 6) Branch indicators: supply your own icons */\n"
+"#contentMainFrame QTreeView::branch:has-children:!adjoins-item {\n"
+"    border-image: none;\n"
+"    image: url(:/icons/branch_closed.png);\n"
+"}\n"
+"#contentMainFrame QTreeView::branch:has-children:adjoins-item {\n"
+"    border-image: none;\n"
+"    image: url(:/icons/branch_open.png);\n"
+"}\n"
+"\n"
+"/* 7) Vertical scrollbar styling (optional) */\n"
+"#contentMainFrame QTreeView QScrollBar:vertical {\n"
+"    background: transparent;\n"
+"   "
+                        " width: 10px;\n"
+"    margin: 0;\n"
+"}\n"
+"#contentMainFrame QTreeView QScrollBar::handle:vertical {\n"
+"    background: rgb(200, 200, 205);\n"
+"    min-height: 20px;\n"
+"    border-radius: 5px;\n"
+"}\n"
+"#contentMainFrame QTreeView QScrollBar::add-line:vertical,\n"
+"#contentMainFrame QTreeView QScrollBar::sub-line:vertical {\n"
+"    height: 0;\n"
+"}\n"
+"#contentMainFrame QTreeView QScrollBar::add-page:vertical,\n"
+"#contentMainFrame QTreeView QScrollBar::sub-page:vertical {\n"
+"    background: none;\n"
+"}\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* QTableWidget Styling                    "
+                        "                                  */\n"
+"#contentMainFrame QTableWidget {\n"
+"    background-color: rgb(255, 255, 255);\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    gridline-color: rgb(220, 220, 225);\n"
+"    color: rgb(0, 0, 0);\n"
+"    selection-background-color: rgb(200, 220, 245);\n"
+"    selection-color: rgb(0, 0, 0);\n"
+"    alternate-background-color: rgb(248, 248, 250);\n"
+"    font-size: 13px;\n"
+"}\n"
+"\n"
+"/* Headers */\n"
+"#contentMainFrame QTableWidget QHeaderView::section {\n"
+"    background-color: rgb(230, 230, 235);\n"
+"    color: rgb(0, 0, 0);\n"
+"    padding: 4px 6px;\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+"    font-weight: bold;\n"
+"}\n"
+"\n"
+"/* Cells */\n"
+"#contentMainFrame QTableWidget::item {\n"
+"    padding: 6px;\n"
+"    border: none;  /* keep it clean, gridlines already visible */\n"
+"}\n"
+"\n"
+"/* Hover on cells */\n"
+"#contentMainFrame QTableWidget::item:hover {\n"
+"    background-color: rgb(240, 245, 250);\n"
+"    color: rgb(0, 0, 0);\n"
+"}\n"
+"\n"
+"/* Selected "
+                        "cells */\n"
+"#contentMainFrame QTableWidget::item:selected {\n"
+"    background-color: rgb(200, 220, 245);\n"
+"    color: rgb(0, 0, 0);\n"
+"}\n"
+"\n"
+"/* Focus indicator removal (optional) */\n"
+"#contentMainFrame QTableWidget::item:focus {\n"
+"    outline: none;\n"
+"}\n"
+"\n"
+"/* Scrollbars */\n"
+"#contentMainFrame QTableWidget QScrollBar:vertical {\n"
+"    background: transparent;\n"
+"    width: 10px;\n"
+"    margin: 0;\n"
+"}\n"
+"#contentMainFrame QTableWidget QScrollBar::handle:vertical {\n"
+"    background: rgb(200, 200, 205);\n"
+"    min-height: 20px;\n"
+"    border-radius: 5px;\n"
+"}\n"
+"#contentMainFrame QTableWidget QScrollBar::add-line:vertical,\n"
+"#contentMainFrame QTableWidget QScrollBar::sub-line:vertical {\n"
+"    height: 0;\n"
+"}\n"
+"#contentMainFrame QTableWidget QScrollBar::add-page:vertical,\n"
+"#contentMainFrame QTableWidget QScrollBar::sub-page:vertical {\n"
+"    background: none;\n"
+"}\n"
+"")
         self.contentMainFrame.setFrameShape(QFrame.StyledPanel)
         self.contentMainFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_20 = QVBoxLayout(self.contentMainFrame)
@@ -984,171 +1326,7 @@ class Ui_MainWindow(object):
         self.stackedWidget_2.addWidget(self.homePage)
         self.topologyPlot = QWidget()
         self.topologyPlot.setObjectName(u"topologyPlot")
-        self.topologyPlot.setStyleSheet(u"/* Base QTreeView Styling */\n"
-"QTreeView {\n"
-"    background-color: rgb(40, 44, 52);  /* Darker background for better contrast */\n"
-"    border: 1px solid rgb(64, 69, 82);\n"
-"    border-radius: 8px;\n"
-"    padding: 8px;\n"
-"    font-size: 14px;\n"
-"    color: rgb(220, 220, 220);  /* Lighter text color */\n"
-"    selection-background-color: rgb(61, 90, 254);\n"
-"    font-family: \"Segoe UI\", Arial, sans-serif;\n"
-"}\n"
-"\n"
-"/* Item Styling */\n"
-"QTreeView::item {\n"
-"    padding: 8px;\n"
-"    border-radius: 4px;\n"
-"    margin: 3px 0;\n"
-"    min-height: 30px;\n"
-"}\n"
-"\n"
-"/* Hover State */\n"
-"QTreeView::item:hover {\n"
-"    background-color: rgba(61, 90, 254, 0.2);  /* Semi-transparent blue */\n"
-"    border: 1px solid rgba(61, 90, 254, 0.3);\n"
-"}\n"
-"\n"
-"/* Selected State */\n"
-"QTreeView::item:selected {\n"
-"    background-color: rgb(61, 90, 254);\n"
-"    color: white;\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"/* Selected + Hover State */\n"
-"QTreeView::item:selected:hover {\n"
-"    background-color"
-                        ": rgb(71, 100, 255);\n"
-"}\n"
-"\n"
-"/* Branch (Arrow) Styling */\n"
-"QTreeView::branch {\n"
-"    background-color: transparent;\n"
-"    padding-left: 8px;\n"
-"}\n"
-"\n"
-"QTreeView::branch:has-children:!has-siblings:closed,\n"
-"QTreeView::branch:closed:has-children:has-siblings {\n"
-"    image: url(:/icons/right-arrow.png);  /* Make sure to have these icons */\n"
-"}\n"
-"\n"
-"QTreeView::branch:open:has-children:!has-siblings,\n"
-"QTreeView::branch:open:has-children:has-siblings {\n"
-"    image: url(:/icons/down-arrow.png);  /* Make sure to have these icons */\n"
-"}\n"
-"\n"
-"/* Header Styling */\n"
-"QHeaderView::section {\n"
-"    background-color: rgb(30, 34, 42);  /* Slightly darker than background */\n"
-"    color: rgb(220, 220, 220);\n"
-"    padding: 10px;\n"
-"    border: none;\n"
-"    border-right: 1px solid rgb(64, 69, 82);\n"
-"    border-bottom: 1px solid rgb(64, 69, 82);\n"
-"    font-weight: bold;\n"
-"}\n"
-"\n"
-"QHeaderView::section:hover {\n"
-"    background-color: rgb(45, 49, 57);\n"
-"}\n"
-"\n"
-"/* Scrol"
-                        "lbar Styling */\n"
-"QTreeView QScrollBar:vertical {\n"
-"    background: rgb(30, 34, 42);\n"
-"    width: 12px;\n"
-"    margin: 0;\n"
-"    border-radius: 6px;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical {\n"
-"    background: rgb(61, 90, 254);\n"
-"    border-radius: 6px;\n"
-"    min-height: 30px;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical:hover {\n"
-"    background: rgb(71, 100, 255);\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::add-line:vertical,\n"
-"QTreeView QScrollBar::sub-line:vertical {\n"
-"    height: 0px;\n"
-"}\n"
-"\n"
-"/* Grid Lines */\n"
-"QTreeView::item {\n"
-"    border-bottom: 1px solid rgba(64, 69, 82, 0.5);\n"
-"}\n"
-"\n"
-"/* Alternate Row Colors */\n"
-"QTreeView::item:alternate {\n"
-"    background-color: rgb(45, 49, 57);\n"
-"}\n"
-"\n"
-"/* Focus Indication */\n"
-"QTreeView:focus {\n"
-"    border: 2px solid rgb(61, 90, 254);\n"
-"}\n"
-"\n"
-"/* Disabled State */\n"
-"QTreeView:disabled {\n"
-"    background-color: rgb(35, 39, 47);\n"
-"    color: rgb(140, 140, 140);\n"
-"}\n"
-"\n"
-"/* Column Siz"
-                        "ing */\n"
-"QTreeView QHeaderView {\n"
-"    min-height: 40px;\n"
-"}\n"
-"\n"
-"QTreeView QHeaderView::section:first {\n"
-"    border-top-left-radius: 8px;\n"
-"}\n"
-"\n"
-"QTreeView QHeaderView::section:last {\n"
-"    border-top-right-radius: 8px;\n"
-"    border-right: none;\n"
-"}\n"
-"\n"
-"QPushButton {\n"
-"    /* Align icon or background image at the center without repetition */\n"
-"    \n"
-"    background-repeat: no-repeat;\n"
-"\n"
-"    /* Button appearance */\n"
-"    border: 1px solid rgb(200, 200, 205); /* Subtle border for definition */\n"
-"    border-radius: 8px; /* Smooth, rounded corners */\n"
-"    background-color: rgb(230, 230, 235); /* Light background color */\n"
-"    \n"
-"    /* Text settings */\n"
-"    text-align: center; /* Align text to the left */\n"
-"    padding-left: 0; /* Add space for text positioning */\n"
-"    color: rgb(50, 50, 55); /* Dark text for clear readability */\n"
-"}\n"
-"\n"
-"/* Hover State */\n"
-"QPushButton:hover {\n"
-"    background-color: rgb(210, 215, 220); /* Darken background"
-                        " slightly on hover */\n"
-"    color: rgb(30, 30, 35); /* Use darker text for better contrast */\n"
-"}\n"
-"\n"
-"/* Pressed State */\n"
-"QPushButton:pressed {\n"
-"    background-color: rgb(180, 185, 190); /* Darker background to indicate pressing */\n"
-"    color: rgb(70, 70, 75); /* Subtly dim text for pressed state feedback */\n"
-"}\n"
-"\n"
-"/* Checked State (For toggle buttons) */\n"
-"QPushButton:checked {\n"
-"    background-color: rgb(200, 205, 210); /* Moderate active state color */\n"
-"    color: rgb(30, 30, 35); /* Maintain legible text with a slightly bold feel */\n"
-"}\n"
-"")
+        self.topologyPlot.setStyleSheet(u"")
         self.horizontalLayout_12 = QHBoxLayout(self.topologyPlot)
         self.horizontalLayout_12.setSpacing(0)
         self.horizontalLayout_12.setObjectName(u"horizontalLayout_12")
@@ -1167,9 +1345,9 @@ class Ui_MainWindow(object):
         self.topoPlotToolView.setMaximumSize(QSize(250, 16777215))
         self.topoPlotToolView.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_31 = QVBoxLayout(self.topoPlotToolView)
-        self.verticalLayout_31.setSpacing(0)
+        self.verticalLayout_31.setSpacing(5)
         self.verticalLayout_31.setObjectName(u"verticalLayout_31")
-        self.verticalLayout_31.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout_31.setContentsMargins(9, 9, 9, 9)
         self.topoPlotToolView1_2 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView1_2.setObjectName(u"topoPlotToolView1_2")
         self.topoPlotToolView1_2.setMaximumSize(QSize(16777215, 50))
@@ -1185,7 +1363,7 @@ class Ui_MainWindow(object):
         self.topoPlotImportFile.setMinimumSize(QSize(0, 50))
         self.topoPlotImportFile.setMaximumSize(QSize(250, 50))
         self.topoPlotImportFile.setFont(font)
-        self.topoPlotImportFile.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.topoPlotImportFile.setStyleSheet(u"")
 
         self.verticalLayout_32.addWidget(self.topoPlotImportFile)
 
@@ -1206,9 +1384,8 @@ class Ui_MainWindow(object):
         __qtreewidgetitem.setText(0, u"File Management");
         self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem)
         self.TopoPlotTreeView.setObjectName(u"TopoPlotTreeView")
-        self.TopoPlotTreeView.setStyleSheet(u"background-color: rgb(95, 95, 95);\n"
-"color: rgb(140, 140, 140);\n"
-"background-color: rgb(255, 255, 255);")
+        self.TopoPlotTreeView.setStyleSheet(u"")
+        self.TopoPlotTreeView.setFrameShape(QFrame.StyledPanel)
 
         self.verticalLayout_33.addWidget(self.TopoPlotTreeView)
 
@@ -1227,21 +1404,21 @@ class Ui_MainWindow(object):
         self.topoPlotselectnone = QPushButton(self.frame_14)
         self.topoPlotselectnone.setObjectName(u"topoPlotselectnone")
         self.topoPlotselectnone.setMaximumSize(QSize(125, 50))
-        self.topoPlotselectnone.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.topoPlotselectnone.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.topoPlotselectnone, 0, 0, 1, 1)
 
         self.topoPlotRemoveEntry = QPushButton(self.frame_14)
         self.topoPlotRemoveEntry.setObjectName(u"topoPlotRemoveEntry")
         self.topoPlotRemoveEntry.setMaximumSize(QSize(125, 50))
-        self.topoPlotRemoveEntry.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.topoPlotRemoveEntry.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.topoPlotRemoveEntry, 3, 0, 1, 1)
 
         self.topoPlotExport = QPushButton(self.frame_14)
         self.topoPlotExport.setObjectName(u"topoPlotExport")
         self.topoPlotExport.setMaximumSize(QSize(125, 50))
-        self.topoPlotExport.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.topoPlotExport.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.topoPlotExport, 3, 2, 1, 1)
 
@@ -1249,7 +1426,7 @@ class Ui_MainWindow(object):
         self.topoPlotselectall.setObjectName(u"topoPlotselectall")
         self.topoPlotselectall.setMinimumSize(QSize(125, 0))
         self.topoPlotselectall.setMaximumSize(QSize(125, 50))
-        self.topoPlotselectall.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.topoPlotselectall.setStyleSheet(u"")
 
         self.gridLayout.addWidget(self.topoPlotselectall, 0, 2, 1, 1)
 
@@ -1362,7 +1539,7 @@ class Ui_MainWindow(object):
         self.pushButton_2 = QPushButton(self.topoPlotToolView4)
         self.pushButton_2.setObjectName(u"pushButton_2")
         self.pushButton_2.setMinimumSize(QSize(0, 50))
-        self.pushButton_2.setStyleSheet(u"border-color: rgb(118, 118, 118);")
+        self.pushButton_2.setStyleSheet(u"")
 
         self.verticalLayout_35.addWidget(self.pushButton_2)
 
@@ -1378,7 +1555,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_30 = QVBoxLayout(self.topoPlotPlotView)
         self.verticalLayout_30.setSpacing(0)
         self.verticalLayout_30.setObjectName(u"verticalLayout_30")
-        self.verticalLayout_30.setContentsMargins(0, 0, 0, 0)
+        self.verticalLayout_30.setContentsMargins(9, 9, 9, 9)
         self.stackedWidget_3 = QStackedWidget(self.topoPlotPlotView)
         self.stackedWidget_3.setObjectName(u"stackedWidget_3")
         self.page = QWidget()
@@ -1934,7 +2111,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_39 = QHBoxLayout(self.CO2EmissionCastingPage)
         self.horizontalLayout_39.setSpacing(0)
         self.horizontalLayout_39.setObjectName(u"horizontalLayout_39")
-        self.horizontalLayout_39.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_39.setContentsMargins(9, 9, 9, 9)
         self.frame_50 = QFrame(self.CO2EmissionCastingPage)
         self.frame_50.setObjectName(u"frame_50")
         self.frame_50.setMinimumSize(QSize(550, 0))
@@ -2009,29 +2186,10 @@ class Ui_MainWindow(object):
         __qtreewidgetitem2.setText(0, u"1");
         self.CO2emissionCastingOperationTreeWidget.setHeaderItem(__qtreewidgetitem2)
         self.CO2emissionCastingOperationTreeWidget.setObjectName(u"CO2emissionCastingOperationTreeWidget")
-        self.CO2emissionCastingOperationTreeWidget.setStyleSheet(u"\n"
-"            QTreeWidget {\n"
-"                border: 1px solid #ccc;\n"
-"                font-size: 12px;\n"
-"            }\n"
-"            QHeaderView::section {\n"
-"                background-color: #f0f0f0;\n"
-"                padding: 5px;\n"
-"                border: 1px solid #ccc;\n"
-"                font-weight: bold;\n"
-"                color: #333333;\n"
-"            }\n"
-"            QTreeWidget::item {\n"
-"                height: 24px;\n"
-"                padding: 2px;\n"
-"                color: black\n"
-"                \n"
-"            }\n"
-"            QTreeWidget::item:selected {\n"
-"                background-color: #e0e0e0;\n"
-"                color: black;\n"
-"            }\n"
-"")
+        self.CO2emissionCastingOperationTreeWidget.setStyleSheet(u"")
+        self.CO2emissionCastingOperationTreeWidget.setAlternatingRowColors(True)
+        self.CO2emissionCastingOperationTreeWidget.setIconSize(QSize(12, 12))
+        self.CO2emissionCastingOperationTreeWidget.setUniformRowHeights(True)
 
         self.verticalLayout_49.addWidget(self.CO2emissionCastingOperationTreeWidget)
 
@@ -2265,29 +2423,9 @@ class Ui_MainWindow(object):
         __qtreewidgetitem3.setText(0, u"1");
         self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem3)
         self.castingProcessTreeLibrary.setObjectName(u"castingProcessTreeLibrary")
-        self.castingProcessTreeLibrary.setStyleSheet(u"\n"
-"            QTreeWidget {\n"
-"                border: 1px solid #ccc;\n"
-"                font-size: 12px;\n"
-"            }\n"
-"            QHeaderView::section {\n"
-"                background-color: #f0f0f0;\n"
-"                padding: 5px;\n"
-"                border: 1px solid #ccc;\n"
-"                font-weight: bold;\n"
-"                color: #333333;\n"
-"            }\n"
-"            QTreeWidget::item {\n"
-"                height: 24px;\n"
-"                padding: 2px;\n"
-"                color: black\n"
-"                \n"
-"            }\n"
-"            QTreeWidget::item:selected {\n"
-"                background-color: #e0e0e0;\n"
-"                color: black;\n"
-"            }\n"
-"")
+        self.castingProcessTreeLibrary.setStyleSheet(u"")
+        self.castingProcessTreeLibrary.setAlternatingRowColors(True)
+        self.castingProcessTreeLibrary.setIconSize(QSize(12, 12))
 
         self.verticalLayout_52.addWidget(self.castingProcessTreeLibrary)
 
@@ -2378,487 +2516,312 @@ class Ui_MainWindow(object):
         self.horizontalLayout_39.addWidget(self.frame_34)
 
         self.stackedWidget_2.addWidget(self.CO2EmissionCastingPage)
-        self.Topo = QWidget()
-        self.Topo.setObjectName(u"Topo")
-        self.verticalLayout_41 = QVBoxLayout(self.Topo)
-        self.verticalLayout_41.setSpacing(0)
-        self.verticalLayout_41.setObjectName(u"verticalLayout_41")
-        self.verticalLayout_41.setContentsMargins(0, 0, 0, 0)
-        self.frame_47 = QFrame(self.Topo)
-        self.frame_47.setObjectName(u"frame_47")
-        self.frame_47.setFrameShape(QFrame.StyledPanel)
-        self.frame_47.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_31 = QHBoxLayout(self.frame_47)
-        self.horizontalLayout_31.setObjectName(u"horizontalLayout_31")
-        self.frame_54 = QFrame(self.frame_47)
-        self.frame_54.setObjectName(u"frame_54")
-        self.frame_54.setMinimumSize(QSize(550, 0))
-        self.frame_54.setFrameShape(QFrame.StyledPanel)
-        self.frame_54.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_55 = QVBoxLayout(self.frame_54)
-        self.verticalLayout_55.setSpacing(0)
-        self.verticalLayout_55.setObjectName(u"verticalLayout_55")
-        self.verticalLayout_55.setContentsMargins(0, 0, 0, 0)
-        self.frame_55 = QFrame(self.frame_54)
-        self.frame_55.setObjectName(u"frame_55")
-        self.frame_55.setFrameShape(QFrame.StyledPanel)
-        self.frame_55.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_52 = QHBoxLayout(self.frame_55)
-        self.horizontalLayout_52.setSpacing(0)
-        self.horizontalLayout_52.setObjectName(u"horizontalLayout_52")
-        self.horizontalLayout_52.setContentsMargins(0, 0, 0, 0)
-        self.tabWidget_3 = QTabWidget(self.frame_55)
-        self.tabWidget_3.setObjectName(u"tabWidget_3")
-        self.CO2EmisisonCastingTab_2 = QWidget()
-        self.CO2EmisisonCastingTab_2.setObjectName(u"CO2EmisisonCastingTab_2")
-        self.verticalLayout_56 = QVBoxLayout(self.CO2EmisisonCastingTab_2)
-        self.verticalLayout_56.setSpacing(0)
-        self.verticalLayout_56.setObjectName(u"verticalLayout_56")
-        self.verticalLayout_56.setContentsMargins(0, 0, 0, 0)
-        self.frame_59 = QFrame(self.CO2EmisisonCastingTab_2)
-        self.frame_59.setObjectName(u"frame_59")
-        self.frame_59.setFrameShape(QFrame.StyledPanel)
-        self.frame_59.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_57 = QVBoxLayout(self.frame_59)
-        self.verticalLayout_57.setSpacing(5)
-        self.verticalLayout_57.setObjectName(u"verticalLayout_57")
-        self.verticalLayout_57.setContentsMargins(0, 0, 0, 0)
-        self.frame_60 = QFrame(self.frame_59)
-        self.frame_60.setObjectName(u"frame_60")
-        self.frame_60.setMinimumSize(QSize(0, 100))
-        self.frame_60.setMaximumSize(QSize(16777215, 100))
-        self.frame_60.setFrameShape(QFrame.StyledPanel)
-        self.frame_60.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_53 = QHBoxLayout(self.frame_60)
-        self.horizontalLayout_53.setSpacing(0)
-        self.horizontalLayout_53.setObjectName(u"horizontalLayout_53")
-        self.horizontalLayout_53.setContentsMargins(0, 0, 0, 0)
-        self.label_17 = QLabel(self.frame_60)
-        self.label_17.setObjectName(u"label_17")
-        self.label_17.setStyleSheet(u"\n"
-"    font-size: 14px;\n"
-"    font-weight: bold;\n"
-"    color: rgb(30, 30, 30);\n"
-"    background-color: rgba(240, 240, 245, 0.6); /* subtle background */\n"
-"    border: 1px solid rgb(180, 180, 185);\n"
-"    border-radius: 6px;\n"
-"    padding: 6px 12px;\n"
-"    min-width: 200px;\n"
-"")
+        self.simulationOverlaysPage = QWidget()
+        self.simulationOverlaysPage.setObjectName(u"simulationOverlaysPage")
+        self.horizontalLayout_18 = QHBoxLayout(self.simulationOverlaysPage)
+        self.horizontalLayout_18.setSpacing(9)
+        self.horizontalLayout_18.setObjectName(u"horizontalLayout_18")
+        self.horizontalLayout_18.setContentsMargins(9, 9, 9, 9)
+        self.simulatioOverlaysFrame1 = QFrame(self.simulationOverlaysPage)
+        self.simulatioOverlaysFrame1.setObjectName(u"simulatioOverlaysFrame1")
+        self.simulatioOverlaysFrame1.setStyleSheet(u"")
+        self.simulatioOverlaysFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simulatioOverlaysFrame1.setFrameShadow(QFrame.Raised)
+        self.verticalLayout = QVBoxLayout(self.simulatioOverlaysFrame1)
+        self.verticalLayout.setSpacing(5)
+        self.verticalLayout.setObjectName(u"verticalLayout")
+        self.verticalLayout.setContentsMargins(0, 0, 0, 0)
+        self.simTrasnformerFrame = QFrame(self.simulatioOverlaysFrame1)
+        self.simTrasnformerFrame.setObjectName(u"simTrasnformerFrame")
+        self.simTrasnformerFrame.setStyleSheet(u"/* Only simulatioOverlaysFrame1 itself gets this border */\n"
+"QFrame#simTrasnformerFrame {\n"
+"    border: 2px dashed rgb(180, 180, 180);\n"
+"    /* or for a solid line: border: 2px solid black; */\n"
+"}")
+        self.simTrasnformerFrame.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_67 = QVBoxLayout(self.simTrasnformerFrame)
+        self.verticalLayout_67.setSpacing(0)
+        self.verticalLayout_67.setObjectName(u"verticalLayout_67")
+        self.verticalLayout_67.setContentsMargins(0, 0, 0, 0)
+        self.simTrasnformerFrame1 = QFrame(self.simTrasnformerFrame)
+        self.simTrasnformerFrame1.setObjectName(u"simTrasnformerFrame1")
+        self.simTrasnformerFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame1.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_35 = QHBoxLayout(self.simTrasnformerFrame1)
+        self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
+        self.inFileLabel = QFrame(self.simTrasnformerFrame1)
+        self.inFileLabel.setObjectName(u"inFileLabel")
+        self.inFileLabel.setFrameShape(QFrame.StyledPanel)
+        self.inFileLabel.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_36 = QHBoxLayout(self.inFileLabel)
+        self.horizontalLayout_36.setObjectName(u"horizontalLayout_36")
+        self.label_15 = QLabel(self.inFileLabel)
+        self.label_15.setObjectName(u"label_15")
 
-        self.horizontalLayout_53.addWidget(self.label_17)
+        self.horizontalLayout_36.addWidget(self.label_15)
 
 
-        self.verticalLayout_57.addWidget(self.frame_60)
+        self.horizontalLayout_35.addWidget(self.inFileLabel)
 
-        self.frame_61 = QFrame(self.frame_59)
-        self.frame_61.setObjectName(u"frame_61")
-        self.frame_61.setFrameShape(QFrame.StyledPanel)
-        self.frame_61.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_58 = QVBoxLayout(self.frame_61)
-        self.verticalLayout_58.setSpacing(0)
-        self.verticalLayout_58.setObjectName(u"verticalLayout_58")
-        self.verticalLayout_58.setContentsMargins(2, 2, 2, 2)
-        self.CO2emissionCastingOperationTreeWidget_3 = QTreeWidget(self.frame_61)
+        self.frame_77 = QFrame(self.simTrasnformerFrame1)
+        self.frame_77.setObjectName(u"frame_77")
+        self.frame_77.setFrameShape(QFrame.StyledPanel)
+        self.frame_77.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_58 = QHBoxLayout(self.frame_77)
+        self.horizontalLayout_58.setObjectName(u"horizontalLayout_58")
+        self.inputFileTransCombo = QComboBox(self.frame_77)
+        self.inputFileTransCombo.setObjectName(u"inputFileTransCombo")
+
+        self.horizontalLayout_58.addWidget(self.inputFileTransCombo)
+
+
+        self.horizontalLayout_35.addWidget(self.frame_77)
+
+
+        self.verticalLayout_67.addWidget(self.simTrasnformerFrame1)
+
+        self.simTrasnformerFrame2 = QFrame(self.simTrasnformerFrame)
+        self.simTrasnformerFrame2.setObjectName(u"simTrasnformerFrame2")
+        self.simTrasnformerFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame2.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_34 = QHBoxLayout(self.simTrasnformerFrame2)
+        self.horizontalLayout_34.setObjectName(u"horizontalLayout_34")
+        self.inFIleDataLabel = QFrame(self.simTrasnformerFrame2)
+        self.inFIleDataLabel.setObjectName(u"inFIleDataLabel")
+        self.inFIleDataLabel.setFrameShape(QFrame.StyledPanel)
+        self.inFIleDataLabel.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_37 = QHBoxLayout(self.inFIleDataLabel)
+        self.horizontalLayout_37.setObjectName(u"horizontalLayout_37")
+        self.label_23 = QLabel(self.inFIleDataLabel)
+        self.label_23.setObjectName(u"label_23")
+
+        self.horizontalLayout_37.addWidget(self.label_23)
+
+
+        self.horizontalLayout_34.addWidget(self.inFIleDataLabel)
+
+        self.frame_79 = QFrame(self.simTrasnformerFrame2)
+        self.frame_79.setObjectName(u"frame_79")
+        self.frame_79.setMinimumSize(QSize(250, 0))
+        self.frame_79.setMaximumSize(QSize(250, 16777215))
+        self.frame_79.setFrameShape(QFrame.StyledPanel)
+        self.frame_79.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_45 = QHBoxLayout(self.frame_79)
+        self.horizontalLayout_45.setObjectName(u"horizontalLayout_45")
+        self.inputTransLineEdit = QLineEdit(self.frame_79)
+        self.inputTransLineEdit.setObjectName(u"inputTransLineEdit")
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        sizePolicy4.setHorizontalStretch(0)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.inputTransLineEdit.sizePolicy().hasHeightForWidth())
+        self.inputTransLineEdit.setSizePolicy(sizePolicy4)
+        self.inputTransLineEdit.setMinimumSize(QSize(220, 0))
+        self.inputTransLineEdit.setReadOnly(True)
+
+        self.horizontalLayout_45.addWidget(self.inputTransLineEdit)
+
+
+        self.horizontalLayout_34.addWidget(self.frame_79)
+
+        self.frame_80 = QFrame(self.simTrasnformerFrame2)
+        self.frame_80.setObjectName(u"frame_80")
+        self.frame_80.setFrameShape(QFrame.StyledPanel)
+        self.frame_80.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_44 = QHBoxLayout(self.frame_80)
+        self.horizontalLayout_44.setObjectName(u"horizontalLayout_44")
+        self.inputFileTransBtn = QPushButton(self.frame_80)
+        self.inputFileTransBtn.setObjectName(u"inputFileTransBtn")
+        self.inputFileTransBtn.setMinimumSize(QSize(120, 25))
+        self.inputFileTransBtn.setMaximumSize(QSize(120, 25))
+        self.inputFileTransBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.horizontalLayout_44.addWidget(self.inputFileTransBtn)
+
+
+        self.horizontalLayout_34.addWidget(self.frame_80)
+
+
+        self.verticalLayout_67.addWidget(self.simTrasnformerFrame2)
+
+        self.simTrasnformerFrame3 = QFrame(self.simTrasnformerFrame)
+        self.simTrasnformerFrame3.setObjectName(u"simTrasnformerFrame3")
+        self.simTrasnformerFrame3.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame3.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_33 = QHBoxLayout(self.simTrasnformerFrame3)
+        self.horizontalLayout_33.setObjectName(u"horizontalLayout_33")
+        self.outFileLabel = QFrame(self.simTrasnformerFrame3)
+        self.outFileLabel.setObjectName(u"outFileLabel")
+        self.outFileLabel.setFrameShape(QFrame.StyledPanel)
+        self.outFileLabel.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_38 = QHBoxLayout(self.outFileLabel)
+        self.horizontalLayout_38.setObjectName(u"horizontalLayout_38")
+        self.label_24 = QLabel(self.outFileLabel)
+        self.label_24.setObjectName(u"label_24")
+
+        self.horizontalLayout_38.addWidget(self.label_24)
+
+
+        self.horizontalLayout_33.addWidget(self.outFileLabel)
+
+        self.frame_82 = QFrame(self.simTrasnformerFrame3)
+        self.frame_82.setObjectName(u"frame_82")
+        self.frame_82.setFrameShape(QFrame.StyledPanel)
+        self.frame_82.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_57 = QHBoxLayout(self.frame_82)
+        self.horizontalLayout_57.setObjectName(u"horizontalLayout_57")
+        self.outputFileTransCombo = QComboBox(self.frame_82)
+        self.outputFileTransCombo.setObjectName(u"outputFileTransCombo")
+
+        self.horizontalLayout_57.addWidget(self.outputFileTransCombo)
+
+
+        self.horizontalLayout_33.addWidget(self.frame_82)
+
+
+        self.verticalLayout_67.addWidget(self.simTrasnformerFrame3)
+
+        self.simTrasnformerFrame4 = QFrame(self.simTrasnformerFrame)
+        self.simTrasnformerFrame4.setObjectName(u"simTrasnformerFrame4")
+        self.simTrasnformerFrame4.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame4.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_32 = QHBoxLayout(self.simTrasnformerFrame4)
+        self.horizontalLayout_32.setObjectName(u"horizontalLayout_32")
+        self.outFileDataLabel = QFrame(self.simTrasnformerFrame4)
+        self.outFileDataLabel.setObjectName(u"outFileDataLabel")
+        self.outFileDataLabel.setFrameShape(QFrame.StyledPanel)
+        self.outFileDataLabel.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_40 = QHBoxLayout(self.outFileDataLabel)
+        self.horizontalLayout_40.setObjectName(u"horizontalLayout_40")
+        self.label_25 = QLabel(self.outFileDataLabel)
+        self.label_25.setObjectName(u"label_25")
+
+        self.horizontalLayout_40.addWidget(self.label_25)
+
+
+        self.horizontalLayout_32.addWidget(self.outFileDataLabel)
+
+        self.frame_84 = QFrame(self.simTrasnformerFrame4)
+        self.frame_84.setObjectName(u"frame_84")
+        self.frame_84.setMinimumSize(QSize(250, 0))
+        self.frame_84.setFrameShape(QFrame.StyledPanel)
+        self.frame_84.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_46 = QHBoxLayout(self.frame_84)
+        self.horizontalLayout_46.setObjectName(u"horizontalLayout_46")
+        self.outputTansLineEdit = QLineEdit(self.frame_84)
+        self.outputTansLineEdit.setObjectName(u"outputTansLineEdit")
+        sizePolicy4.setHeightForWidth(self.outputTansLineEdit.sizePolicy().hasHeightForWidth())
+        self.outputTansLineEdit.setSizePolicy(sizePolicy4)
+        self.outputTansLineEdit.setMinimumSize(QSize(220, 0))
+        self.outputTansLineEdit.setReadOnly(True)
+
+        self.horizontalLayout_46.addWidget(self.outputTansLineEdit)
+
+
+        self.horizontalLayout_32.addWidget(self.frame_84)
+
+        self.frame_85 = QFrame(self.simTrasnformerFrame4)
+        self.frame_85.setObjectName(u"frame_85")
+        self.frame_85.setFrameShape(QFrame.StyledPanel)
+        self.frame_85.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_68 = QVBoxLayout(self.frame_85)
+        self.verticalLayout_68.setObjectName(u"verticalLayout_68")
+        self.verticalLayout_68.setContentsMargins(9, 5, -1, -1)
+        self.outputFileTransBtn = QPushButton(self.frame_85)
+        self.outputFileTransBtn.setObjectName(u"outputFileTransBtn")
+        self.outputFileTransBtn.setMinimumSize(QSize(120, 25))
+        self.outputFileTransBtn.setMaximumSize(QSize(120, 25))
+        self.outputFileTransBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_68.addWidget(self.outputFileTransBtn)
+
+
+        self.horizontalLayout_32.addWidget(self.frame_85)
+
+
+        self.verticalLayout_67.addWidget(self.simTrasnformerFrame4)
+
+        self.simTrasnformerFrame5 = QFrame(self.simTrasnformerFrame)
+        self.simTrasnformerFrame5.setObjectName(u"simTrasnformerFrame5")
+        self.simTrasnformerFrame5.setStyleSheet(u"")
+        self.simTrasnformerFrame5.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame5.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_42 = QHBoxLayout(self.simTrasnformerFrame5)
+        self.horizontalLayout_42.setObjectName(u"horizontalLayout_42")
+        self.fileTransformerBtn = QPushButton(self.simTrasnformerFrame5)
+        self.fileTransformerBtn.setObjectName(u"fileTransformerBtn")
+        self.fileTransformerBtn.setMinimumSize(QSize(170, 50))
+        self.fileTransformerBtn.setMaximumSize(QSize(170, 50))
+        self.fileTransformerBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.fileTransformerBtn.setStyleSheet(u"")
+
+        self.horizontalLayout_42.addWidget(self.fileTransformerBtn)
+
+        self.loadHDFFileBtn = QPushButton(self.simTrasnformerFrame5)
+        self.loadHDFFileBtn.setObjectName(u"loadHDFFileBtn")
+        self.loadHDFFileBtn.setMinimumSize(QSize(170, 50))
+        self.loadHDFFileBtn.setMaximumSize(QSize(170, 50))
+
+        self.horizontalLayout_42.addWidget(self.loadHDFFileBtn)
+
+        self.pushButton_14 = QPushButton(self.simTrasnformerFrame5)
+        self.pushButton_14.setObjectName(u"pushButton_14")
+        sizePolicy2.setHeightForWidth(self.pushButton_14.sizePolicy().hasHeightForWidth())
+        self.pushButton_14.setSizePolicy(sizePolicy2)
+        self.pushButton_14.setMinimumSize(QSize(0, 50))
+        self.pushButton_14.setMaximumSize(QSize(16777215, 50))
+
+        self.horizontalLayout_42.addWidget(self.pushButton_14)
+
+
+        self.verticalLayout_67.addWidget(self.simTrasnformerFrame5)
+
+
+        self.verticalLayout.addWidget(self.simTrasnformerFrame)
+
+        self.simDataMangFrame = QFrame(self.simulatioOverlaysFrame1)
+        self.simDataMangFrame.setObjectName(u"simDataMangFrame")
+        self.simDataMangFrame.setStyleSheet(u"")
+        self.simDataMangFrame.setFrameShape(QFrame.StyledPanel)
+        self.simDataMangFrame.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_59 = QHBoxLayout(self.simDataMangFrame)
+        self.horizontalLayout_59.setSpacing(0)
+        self.horizontalLayout_59.setObjectName(u"horizontalLayout_59")
+        self.horizontalLayout_59.setContentsMargins(0, 0, 0, 0)
+        self.hdfStructureTableWidget = QTreeWidget(self.simDataMangFrame)
         __qtreewidgetitem4 = QTreeWidgetItem()
         __qtreewidgetitem4.setText(0, u"1");
-        self.CO2emissionCastingOperationTreeWidget_3.setHeaderItem(__qtreewidgetitem4)
-        self.CO2emissionCastingOperationTreeWidget_3.setObjectName(u"CO2emissionCastingOperationTreeWidget_3")
-        self.CO2emissionCastingOperationTreeWidget_3.setStyleSheet(u"\n"
-"            QTreeWidget {\n"
-"                border: 1px solid #ccc;\n"
-"                font-size: 12px;\n"
-"            }\n"
-"            QHeaderView::section {\n"
-"                background-color: #f0f0f0;\n"
-"                padding: 5px;\n"
-"                border: 1px solid #ccc;\n"
-"                font-weight: bold;\n"
-"                color: #333333;\n"
-"            }\n"
-"            QTreeWidget::item {\n"
-"                height: 24px;\n"
-"                padding: 2px;\n"
-"                color: black\n"
-"                \n"
-"            }\n"
-"            QTreeWidget::item:selected {\n"
-"                background-color: #e0e0e0;\n"
-"                color: black;\n"
-"            }\n"
-"")
+        self.hdfStructureTableWidget.setHeaderItem(__qtreewidgetitem4)
+        self.hdfStructureTableWidget.setObjectName(u"hdfStructureTableWidget")
 
-        self.verticalLayout_58.addWidget(self.CO2emissionCastingOperationTreeWidget_3)
+        self.horizontalLayout_59.addWidget(self.hdfStructureTableWidget)
 
 
-        self.verticalLayout_57.addWidget(self.frame_61)
+        self.verticalLayout.addWidget(self.simDataMangFrame)
 
 
-        self.verticalLayout_56.addWidget(self.frame_59)
+        self.horizontalLayout_18.addWidget(self.simulatioOverlaysFrame1)
 
-        self.tabWidget_3.addTab(self.CO2EmisisonCastingTab_2, "")
-        self.CO2EmissionVisualizationTab_2 = QWidget()
-        self.CO2EmissionVisualizationTab_2.setObjectName(u"CO2EmissionVisualizationTab_2")
-        self.horizontalLayout_30 = QHBoxLayout(self.CO2EmissionVisualizationTab_2)
-        self.horizontalLayout_30.setSpacing(0)
-        self.horizontalLayout_30.setObjectName(u"horizontalLayout_30")
-        self.horizontalLayout_30.setContentsMargins(0, 0, 0, 0)
-        self.frame_62 = QFrame(self.CO2EmissionVisualizationTab_2)
-        self.frame_62.setObjectName(u"frame_62")
-        self.frame_62.setFrameShape(QFrame.StyledPanel)
-        self.frame_62.setFrameShadow(QFrame.Raised)
+        self.simulatioOverlaysFrame2 = QFrame(self.simulationOverlaysPage)
+        self.simulatioOverlaysFrame2.setObjectName(u"simulatioOverlaysFrame2")
+        self.simulatioOverlaysFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simulatioOverlaysFrame2.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_43 = QHBoxLayout(self.simulatioOverlaysFrame2)
+        self.horizontalLayout_43.setSpacing(0)
+        self.horizontalLayout_43.setObjectName(u"horizontalLayout_43")
+        self.horizontalLayout_43.setContentsMargins(0, 0, 0, 0)
+        self.hdfDataTableWidget = QTableWidget(self.simulatioOverlaysFrame2)
+        self.hdfDataTableWidget.setObjectName(u"hdfDataTableWidget")
 
-        self.horizontalLayout_30.addWidget(self.frame_62)
-
-        self.tabWidget_3.addTab(self.CO2EmissionVisualizationTab_2, "")
-
-        self.horizontalLayout_52.addWidget(self.tabWidget_3)
+        self.horizontalLayout_43.addWidget(self.hdfDataTableWidget)
 
 
-        self.verticalLayout_55.addWidget(self.frame_55)
+        self.horizontalLayout_18.addWidget(self.simulatioOverlaysFrame2)
 
-        self.frame_63 = QFrame(self.frame_54)
-        self.frame_63.setObjectName(u"frame_63")
-        self.frame_63.setMinimumSize(QSize(0, 50))
-        self.frame_63.setMaximumSize(QSize(16777215, 50))
-        self.frame_63.setStyleSheet(u"/* Frame 5 Buttons */\n"
-"#frame_39 .QPushButton {\n"
-"    background-position: center; /* Center align background or icon */\n"
-"    background-repeat: no-repeat; /* Prevent repeating background */\n"
-"    border: 1px solid rgb(200, 200, 205); /* Lighter border color */\n"
-"    border-radius: 8px; /* Slightly rounded corners */\n"
-"    background-color: rgb(230, 230, 235); /* Light default button color */\n"
-"    text-align: left; /* Align text to the left */\n"
-"    padding-left: 48px; /* Adjust padding for text */\n"
-"    color: rgb(50, 50, 55); /* Darker text for contrast */\n"
-"}\n"
-"\n"
-"/* Hover State for Frame 5 Buttons */\n"
-"#frame_39 .QPushButton:hover {\n"
-"    background-color: rgb(210, 215, 220); /* Slightly darker hover color */\n"
-"    color: rgb(30, 30, 35); /* Slightly darker text on hover */\n"
-"}\n"
-"\n"
-"/* Pressed State for Frame 5 Buttons */\n"
-"#frame_39 .QPushButton:pressed {\n"
-"    background-color: rgb(180, 185, 190); /* Darker pressed state color */\n"
-"    color: rgb(70, 70, 75); "
-                        "/* Dimmer text for pressed state */\n"
-"}\n"
-"\n"
-"/* Active State (Optional, for toggle buttons) */\n"
-"#frame_39 .QPushButton:checked {\n"
-"    background-color: rgb(200, 205, 210); /* Light active state color */\n"
-"    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
-"}\n"
-"")
-        self.frame_63.setFrameShape(QFrame.StyledPanel)
-        self.frame_63.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_54 = QHBoxLayout(self.frame_63)
-        self.horizontalLayout_54.setSpacing(0)
-        self.horizontalLayout_54.setObjectName(u"horizontalLayout_54")
-        self.horizontalLayout_54.setContentsMargins(0, 0, 0, 0)
-        self.frame_64 = QFrame(self.frame_63)
-        self.frame_64.setObjectName(u"frame_64")
-        self.frame_64.setMaximumSize(QSize(200, 16777215))
-        self.frame_64.setFrameShape(QFrame.StyledPanel)
-        self.frame_64.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_55 = QHBoxLayout(self.frame_64)
-        self.horizontalLayout_55.setSpacing(0)
-        self.horizontalLayout_55.setObjectName(u"horizontalLayout_55")
-        self.horizontalLayout_55.setContentsMargins(0, 0, 0, 0)
-        self.newProcessCO2ProcessBtn_5 = QPushButton(self.frame_64)
-        self.newProcessCO2ProcessBtn_5.setObjectName(u"newProcessCO2ProcessBtn_5")
-        sizePolicy2.setHeightForWidth(self.newProcessCO2ProcessBtn_5.sizePolicy().hasHeightForWidth())
-        self.newProcessCO2ProcessBtn_5.setSizePolicy(sizePolicy2)
-        self.newProcessCO2ProcessBtn_5.setMinimumSize(QSize(0, 0))
-        self.newProcessCO2ProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.newProcessCO2ProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.newProcessCO2ProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/newProject.png);")
-
-        self.horizontalLayout_55.addWidget(self.newProcessCO2ProcessBtn_5)
-
-        self.saveProcessCO2ProcessBtn_5 = QPushButton(self.frame_64)
-        self.saveProcessCO2ProcessBtn_5.setObjectName(u"saveProcessCO2ProcessBtn_5")
-        self.saveProcessCO2ProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.saveProcessCO2ProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.saveProcessCO2ProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
-
-        self.horizontalLayout_55.addWidget(self.saveProcessCO2ProcessBtn_5)
-
-        self.importCO2CProcessBtn_5 = QPushButton(self.frame_64)
-        self.importCO2CProcessBtn_5.setObjectName(u"importCO2CProcessBtn_5")
-        self.importCO2CProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.importCO2CProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.importCO2CProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
-
-        self.horizontalLayout_55.addWidget(self.importCO2CProcessBtn_5)
-
-        self.exportCO2CProcessBtn_5 = QPushButton(self.frame_64)
-        self.exportCO2CProcessBtn_5.setObjectName(u"exportCO2CProcessBtn_5")
-        self.exportCO2CProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.exportCO2CProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.exportCO2CProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/export.png);")
-
-        self.horizontalLayout_55.addWidget(self.exportCO2CProcessBtn_5)
-
-
-        self.horizontalLayout_54.addWidget(self.frame_64)
-
-        self.frame_69 = QFrame(self.frame_63)
-        self.frame_69.setObjectName(u"frame_69")
-        self.frame_69.setFrameShape(QFrame.StyledPanel)
-        self.frame_69.setFrameShadow(QFrame.Raised)
-
-        self.horizontalLayout_54.addWidget(self.frame_69)
-
-        self.frame_70 = QFrame(self.frame_63)
-        self.frame_70.setObjectName(u"frame_70")
-        self.frame_70.setMaximumSize(QSize(250, 16777215))
-        self.frame_70.setFrameShape(QFrame.StyledPanel)
-        self.frame_70.setFrameShadow(QFrame.Raised)
-        self.horizontalLayout_56 = QHBoxLayout(self.frame_70)
-        self.horizontalLayout_56.setSpacing(0)
-        self.horizontalLayout_56.setObjectName(u"horizontalLayout_56")
-        self.horizontalLayout_56.setContentsMargins(0, 0, 0, 0)
-        self.addParameterCO2CProcessBtn_2 = QPushButton(self.frame_70)
-        self.addParameterCO2CProcessBtn_2.setObjectName(u"addParameterCO2CProcessBtn_2")
-        self.addParameterCO2CProcessBtn_2.setMaximumSize(QSize(40, 40))
-        self.addParameterCO2CProcessBtn_2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.addParameterCO2CProcessBtn_2.setStyleSheet(u"background-image: url(:/icon/images/logo/addparameters.png);")
-
-        self.horizontalLayout_56.addWidget(self.addParameterCO2CProcessBtn_2)
-
-        self.deleteParameterCO2CProcessBtn_2 = QPushButton(self.frame_70)
-        self.deleteParameterCO2CProcessBtn_2.setObjectName(u"deleteParameterCO2CProcessBtn_2")
-        self.deleteParameterCO2CProcessBtn_2.setMaximumSize(QSize(40, 40))
-        self.deleteParameterCO2CProcessBtn_2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.deleteParameterCO2CProcessBtn_2.setStyleSheet(u"background-image: url(:/icon/images/logo/deleteParameter.png);")
-
-        self.horizontalLayout_56.addWidget(self.deleteParameterCO2CProcessBtn_2)
-
-        self.editParameterCO2CProcessBtn_5 = QPushButton(self.frame_70)
-        self.editParameterCO2CProcessBtn_5.setObjectName(u"editParameterCO2CProcessBtn_5")
-        self.editParameterCO2CProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.editParameterCO2CProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.editParameterCO2CProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/editParameter.png);")
-
-        self.horizontalLayout_56.addWidget(self.editParameterCO2CProcessBtn_5)
-
-        self.functionParameterCO2CProcessBtn_5 = QPushButton(self.frame_70)
-        self.functionParameterCO2CProcessBtn_5.setObjectName(u"functionParameterCO2CProcessBtn_5")
-        self.functionParameterCO2CProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.functionParameterCO2CProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.functionParameterCO2CProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/formula.png);")
-
-        self.horizontalLayout_56.addWidget(self.functionParameterCO2CProcessBtn_5)
-
-        self.searchParameterCO2CProcessBtn_5 = QPushButton(self.frame_70)
-        self.searchParameterCO2CProcessBtn_5.setObjectName(u"searchParameterCO2CProcessBtn_5")
-        self.searchParameterCO2CProcessBtn_5.setMaximumSize(QSize(40, 40))
-        self.searchParameterCO2CProcessBtn_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.searchParameterCO2CProcessBtn_5.setStyleSheet(u"background-image: url(:/icon/images/logo/search.png);")
-
-        self.horizontalLayout_56.addWidget(self.searchParameterCO2CProcessBtn_5)
-
-
-        self.horizontalLayout_54.addWidget(self.frame_70)
-
-
-        self.verticalLayout_55.addWidget(self.frame_63)
-
-
-        self.horizontalLayout_31.addWidget(self.frame_54)
-
-        self.frame_48 = QFrame(self.frame_47)
-        self.frame_48.setObjectName(u"frame_48")
-        self.frame_48.setMinimumSize(QSize(200, 0))
-        self.frame_48.setMaximumSize(QSize(200, 16777215))
-        self.frame_48.setFrameShape(QFrame.StyledPanel)
-        self.frame_48.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_53 = QVBoxLayout(self.frame_48)
-        self.verticalLayout_53.setSpacing(0)
-        self.verticalLayout_53.setObjectName(u"verticalLayout_53")
-        self.verticalLayout_53.setContentsMargins(0, 0, 0, 0)
-        self.frame_67 = QFrame(self.frame_48)
-        self.frame_67.setObjectName(u"frame_67")
-        self.frame_67.setMinimumSize(QSize(0, 25))
-        self.frame_67.setMaximumSize(QSize(16777215, 25))
-        self.frame_67.setFrameShape(QFrame.StyledPanel)
-        self.frame_67.setFrameShadow(QFrame.Raised)
-
-        self.verticalLayout_53.addWidget(self.frame_67)
-
-        self.frame_51 = QFrame(self.frame_48)
-        self.frame_51.setObjectName(u"frame_51")
-        self.frame_51.setMinimumSize(QSize(0, 250))
-        self.frame_51.setMaximumSize(QSize(16777215, 250))
-        self.frame_51.setStyleSheet(u"")
-        self.frame_51.setFrameShape(QFrame.StyledPanel)
-        self.frame_51.setFrameShadow(QFrame.Raised)
-        self.verticalLayout_54 = QVBoxLayout(self.frame_51)
-        self.verticalLayout_54.setObjectName(u"verticalLayout_54")
-        self.verticalLayout_54.setContentsMargins(5, 0, 5, 0)
-        self.castingProcessTreeLibrary_2 = QTreeWidget(self.frame_51)
-        __qtreewidgetitem5 = QTreeWidgetItem()
-        __qtreewidgetitem5.setText(0, u"1");
-        self.castingProcessTreeLibrary_2.setHeaderItem(__qtreewidgetitem5)
-        self.castingProcessTreeLibrary_2.setObjectName(u"castingProcessTreeLibrary_2")
-        self.castingProcessTreeLibrary_2.setStyleSheet(u"\n"
-"            QTreeWidget {\n"
-"                border: 1px solid #ccc;\n"
-"                font-size: 12px;\n"
-"            }\n"
-"            QHeaderView::section {\n"
-"                background-color: #f0f0f0;\n"
-"                padding: 5px;\n"
-"                border: 1px solid #ccc;\n"
-"                font-weight: bold;\n"
-"                color: #333333;\n"
-"            }\n"
-"            QTreeWidget::item {\n"
-"                height: 24px;\n"
-"                padding: 2px;\n"
-"                color: black\n"
-"                \n"
-"            }\n"
-"            QTreeWidget::item:selected {\n"
-"                background-color: #e0e0e0;\n"
-"                color: black;\n"
-"            }\n"
-"")
-
-        self.verticalLayout_54.addWidget(self.castingProcessTreeLibrary_2)
-
-
-        self.verticalLayout_53.addWidget(self.frame_51)
-
-        self.frame_68 = QFrame(self.frame_48)
-        self.frame_68.setObjectName(u"frame_68")
-        self.frame_68.setFrameShape(QFrame.StyledPanel)
-        self.frame_68.setFrameShadow(QFrame.Raised)
-
-        self.verticalLayout_53.addWidget(self.frame_68)
-
-
-        self.horizontalLayout_31.addWidget(self.frame_48)
-
-
-        self.verticalLayout_41.addWidget(self.frame_47)
-
-        self.stackedWidget_2.addWidget(self.Topo)
+        self.stackedWidget_2.addWidget(self.simulationOverlaysPage)
         self.loadToolsPage = QWidget()
         self.loadToolsPage.setObjectName(u"loadToolsPage")
-        self.loadToolsPage.setStyleSheet(u"/* -------------------------------------------------------------------------- */\n"
-"/* QTreeView Styling */\n"
-"/* Base QTreeView Styling */\n"
-"QTreeView {\n"
-"    background-color: rgb(110, 114, 120);  /* Matches your app's theme */\n"
-"    border: 1px solid rgb(64, 64, 64);\n"
-"    border-radius: 4px;\n"
-"    padding: 5px;\n"
-"    font-size: 13px;\n"
-"    color: rgb(110, 110, 110);  /* White text for better visibility */\n"
-"}\n"
-"\n"
-"/* Item Styling */\n"
-"QTreeView::item {\n"
-"    padding: 5px;\n"
-"    border-radius: 2px;\n"
-"    margin: 2px 0;\n"
-"    min-height: 25px;\n"
-"}\n"
-"\n"
-"/* Hover State */\n"
-"QTreeView::item:hover {\n"
-"    background-color: rgb(120, 124, 130);\n"
-"    border: 1px solid rgb(80, 80, 80);\n"
-"}\n"
-"\n"
-"/* Selected State */\n"
-"QTreeView::item:selected {\n"
-"    background-color: rgb(80, 85, 90);\n"
-"    color: rgb(255, 255, 255);\n"
-"    border: none;\n"
-"}\n"
-"\n"
-"/* Selected + Hover State */\n"
-"QTreeView::item:selected:hover {\n"
-"    background-color: rgb(90, 95, 100);"
-                        "\n"
-"}\n"
-"\n"
-"/* Branch (Arrow) Styling */\n"
-"QTreeView::branch {\n"
-"    background-color: transparent;\n"
-"    padding-left: 5px;\n"
-"}\n"
-"\n"
-"QTreeView::branch:has-siblings:!adjoins-item {\n"
-"    border-image: url(vline.png) 0;\n"
-"}\n"
-"\n"
-"QTreeView::branch:has-siblings:adjoins-item {\n"
-"    border-image: url(branch-more.png) 0;\n"
-"}\n"
-"\n"
-"QTreeView::branch:!has-children:!has-siblings:adjoins-item {\n"
-"    border-image: url(branch-end.png) 0;\n"
-"}\n"
-"\n"
-"/* Header Styling */\n"
-"QHeaderView::section {\n"
-"    background-color: rgb(100, 104, 110);\n"
-"    color: rgb(255, 255, 255);\n"
-"    padding: 5px;\n"
-"    border: 1px solid rgb(64, 64, 64);\n"
-"    border-radius: 2px;\n"
-"}\n"
-"\n"
-"QHeaderView::section:hover {\n"
-"    background-color: rgb(110, 114, 120);\n"
-"}\n"
-"\n"
-"/* Scrollbar Styling */\n"
-"QTreeView QScrollBar:vertical {\n"
-"    background: rgb(100, 104, 110);\n"
-"    width: 10px;\n"
-"    margin: 0;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical {\n"
-"    background: rgb"
-                        "(80, 85, 90);\n"
-"    border-radius: 5px;\n"
-"    min-height: 20px;\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::handle:vertical:hover {\n"
-"    background: rgb(90, 95, 100);\n"
-"}\n"
-"\n"
-"QTreeView QScrollBar::add-line:vertical,\n"
-"QTreeView QScrollBar::sub-line:vertical {\n"
-"    height: 0px;\n"
-"}\n"
-"\n"
-"/* Alternate Row Colors */\n"
-"QTreeView::item:alternate {\n"
-"    background-color: rgb(100, 104, 110);\n"
-"}\n"
-"\n"
-"/* Focus Indication */\n"
-"QTreeView:focus {\n"
-"    border: 1px solid rgb(80, 85, 90);\n"
-"}\n"
-"\n"
-"/* Disabled State */\n"
-"QTreeView:disabled {\n"
-"    background-color: rgb(90, 94, 100);\n"
-"    color: rgb(180, 180, 180);\n"
-"}\n"
-"\n"
-"/* -------------------------------------------------------------------------- */")
+        self.loadToolsPage.setStyleSheet(u"")
         self.horizontalLayout_13 = QHBoxLayout(self.loadToolsPage)
         self.horizontalLayout_13.setSpacing(0)
         self.horizontalLayout_13.setObjectName(u"horizontalLayout_13")
@@ -2874,20 +2837,13 @@ class Ui_MainWindow(object):
         self.verticalLayout_27.setContentsMargins(0, 0, 0, 0)
         self.driveTreeView = QTreeView(self.driveTreeFrame)
         self.driveTreeView.setObjectName(u"driveTreeView")
-        self.driveTreeView.setStyleSheet(u"\n"
-"            QTreeView {\n"
-"                background-color: #f5f5f5;\n"
-"                alternate-background-color: #e8e8e8;\n"
-"                border: 1px solid #ccc;\n"
-"            }\n"
-"            QTreeView::item:hover {\n"
-"                background-color: #d0eaff;\n"
-"                color: #000;\n"
-"            }\n"
-"            QTreeView::item:selected {\n"
-"                background-color: #a0c4ff;\n"
-"                color: #000;\n"
-"}")
+        self.driveTreeView.setMinimumSize(QSize(0, 0))
+        self.driveTreeView.setStyleSheet(u"")
+        self.driveTreeView.setDragEnabled(True)
+        self.driveTreeView.setDragDropOverwriteMode(True)
+        self.driveTreeView.setAlternatingRowColors(False)
+        self.driveTreeView.setIconSize(QSize(12, 12))
+        self.driveTreeView.setUniformRowHeights(False)
 
         self.verticalLayout_27.addWidget(self.driveTreeView)
 
@@ -3023,21 +2979,12 @@ class Ui_MainWindow(object):
         self.loadTreeView = QTreeView(self.loadTreeFrame)
         self.loadTreeView.setObjectName(u"loadTreeView")
         self.loadTreeView.viewport().setProperty(u"cursor", QCursor(Qt.CursorShape.ArrowCursor))
-        self.loadTreeView.setStyleSheet(u"\n"
-"            QTreeView {\n"
-"                background-color: #f5f5f5;\n"
-"                alternate-background-color: #e8e8e8;\n"
-"                border: 1px solid #ccc;\n"
-"            }\n"
-"            QTreeView::item:hover {\n"
-"                background-color: #d0eaff;\n"
-"                color: #000;\n"
-"            }\n"
-"            QTreeView::item:selected {\n"
-"                background-color: #a0c4ff;\n"
-"                color: #000;\n"
-"            }\n"
-"")
+        self.loadTreeView.setStyleSheet(u"")
+        self.loadTreeView.setDragEnabled(True)
+        self.loadTreeView.setDragDropOverwriteMode(True)
+        self.loadTreeView.setIconSize(QSize(12, 12))
+        self.loadTreeView.setUniformRowHeights(True)
+        self.loadTreeView.setAllColumnsShowFocus(False)
 
         self.verticalLayout_26.addWidget(self.loadTreeView)
 
@@ -3086,17 +3033,16 @@ class Ui_MainWindow(object):
         self.horizontalLayout.addWidget(self.contentBox)
 
 
-        self.verticalLayout.addWidget(self.bgApp)
+        self.horizontalLayout_17.addWidget(self.bgApp)
 
         MainWindow.setCentralWidget(self.centeralSheet)
 
         self.retranslateUi(MainWindow)
 
-        self.stackedWidget.setCurrentIndex(1)
-        self.stackedWidget_2.setCurrentIndex(1)
+        self.stackedWidget.setCurrentIndex(4)
+        self.stackedWidget_2.setCurrentIndex(5)
         self.castingOperationTab.setCurrentIndex(0)
         self.tabWidget_2.setCurrentIndex(0)
-        self.tabWidget_3.setCurrentIndex(1)
 
 
         QMetaObject.connectSlotsByName(MainWindow)
@@ -3139,6 +3085,10 @@ class Ui_MainWindow(object):
         self.fatBtn1.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 1", None))
         self.fatBtn2.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 2", None))
         self.fatBtn3.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 3", None))
+        self.label_14.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers", None))
+        self.simBtn1.setText(QCoreApplication.translate("MainWindow", u"File Transformer", None))
+        self.simBtn2.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers 1", None))
+        self.simBtn3.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers 2", None))
         self.label_8.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
         self.toolBtn1.setText(QCoreApplication.translate("MainWindow", u"Load", None))
         self.toolBtn3.setText(QCoreApplication.translate("MainWindow", u"Save", None))
@@ -3243,36 +3193,17 @@ class Ui_MainWindow(object):
         self.pieChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Pie Chart", None))
         self.barChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Bar Chart", None))
         self.SankeyChartVisCO2ProcessBtn.setText(QCoreApplication.translate("MainWindow", u"Sankey Diagram", None))
-        self.label_17.setText(QCoreApplication.translate("MainWindow", u"Calculate CO\u2082 emissions for the casting process", None))
-        self.tabWidget_3.setTabText(self.tabWidget_3.indexOf(self.CO2EmisisonCastingTab_2), QCoreApplication.translate("MainWindow", u"Casting Parameters", None))
-        self.tabWidget_3.setTabText(self.tabWidget_3.indexOf(self.CO2EmissionVisualizationTab_2), QCoreApplication.translate("MainWindow", u"Visualization", None))
-#if QT_CONFIG(tooltip)
-        self.newProcessCO2ProcessBtn_5.setToolTip("")
-#endif // QT_CONFIG(tooltip)
-        self.newProcessCO2ProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.saveProcessCO2ProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.importCO2CProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.exportCO2CProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-#if QT_CONFIG(tooltip)
-        self.addParameterCO2CProcessBtn_2.setToolTip("")
-#endif // QT_CONFIG(tooltip)
-#if QT_CONFIG(statustip)
-        self.addParameterCO2CProcessBtn_2.setStatusTip("")
-#endif // QT_CONFIG(statustip)
-#if QT_CONFIG(whatsthis)
-        self.addParameterCO2CProcessBtn_2.setWhatsThis("")
-#endif // QT_CONFIG(whatsthis)
-#if QT_CONFIG(accessibility)
-        self.addParameterCO2CProcessBtn_2.setAccessibleName("")
-#endif // QT_CONFIG(accessibility)
-#if QT_CONFIG(accessibility)
-        self.addParameterCO2CProcessBtn_2.setAccessibleDescription("")
-#endif // QT_CONFIG(accessibility)
-        self.addParameterCO2CProcessBtn_2.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.deleteParameterCO2CProcessBtn_2.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.editParameterCO2CProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.functionParameterCO2CProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
-        self.searchParameterCO2CProcessBtn_5.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
+        self.label_15.setText(QCoreApplication.translate("MainWindow", u"Input File Format:", None))
+        self.label_23.setText(QCoreApplication.translate("MainWindow", u"Input File", None))
+        self.inputTransLineEdit.setText(QCoreApplication.translate("MainWindow", u"No file selected\u2026", None))
+        self.inputFileTransBtn.setText(QCoreApplication.translate("MainWindow", u"Browse", None))
+        self.label_24.setText(QCoreApplication.translate("MainWindow", u"Output File Format:", None))
+        self.label_25.setText(QCoreApplication.translate("MainWindow", u"Output FIle:", None))
+        self.outputTansLineEdit.setText(QCoreApplication.translate("MainWindow", u"No file selected\u2026", None))
+        self.outputFileTransBtn.setText(QCoreApplication.translate("MainWindow", u"Browse", None))
+        self.fileTransformerBtn.setText(QCoreApplication.translate("MainWindow", u"Start", None))
+        self.loadHDFFileBtn.setText(QCoreApplication.translate("MainWindow", u"Load HDF File", None))
+        self.pushButton_14.setText(QCoreApplication.translate("MainWindow", u"Save HDF File", None))
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.clearToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))

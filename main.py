@@ -48,6 +48,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         CO2_Emission_Process = CO2EmissionProcess(parent=self)
         
         
+        file_transformer = FileTransformer(parent=self)
+        
+        
         
         # TopoLogy SubModule Plotting
         # TopologyPlotting.main(self)

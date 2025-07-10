@@ -23,7 +23,7 @@ class Functions(Ui_MainWindow):
         # Maximize/Restore button action
         self.maximBtn.clicked.connect(lambda: Functions.toggleMaximizeRestore(self))
         #Set the home page
-        self.stackedWidget_2.setCurrentWidget(self.homePage)
+        self.stackedWidget_2.setCurrentWidget(self.simulationOverlaysPage)
         # Drop shadow effect for visual enhancement
         self.shadow = QGraphicsDropShadowEffect(self)
         self.shadow.setBlurRadius(15)
@@ -97,9 +97,10 @@ class Functions(Ui_MainWindow):
         self.toggleBtn.clicked.connect(lambda: Functions.toggleMenu(self, 200, True))
         self.castBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.castingSubMenu, self.castBtn))
         self.topoBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.topoSubMenu, self.topoBtn))
-        # self.shapeBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.shapeSubMenu, self.shapeBtn))
+        self.experimentBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.shapeSubMenu, self.experimentBtn))
         self.fatigueBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.fatigueSubMenu, self.fatigueBtn))
         self.toolBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.toolsSubMenu, self.toolBtn))
+        self.overlaysBtn.clicked.connect(lambda: Functions.toggleSubMenu(self, 200, self.simulationOverlaysPage, self.overlaysBtn))
         
     def subMenuButtons(self):
         # SUBMENU BUTTONS

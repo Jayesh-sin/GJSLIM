@@ -1,0 +1,476 @@
+from pathlib import Path
+import numpy as np
+import pyvista as pv
+import meshio
+import matplotlib.pyplot as plt
+
+def parse_permas_dat(dat_path):
+    """Parse PERMAS .dat file and extract nodes and elements."""
+    nodes = {}         # {node_id: [x, y, z]}
+    elements = []      # [[n1, n2, n3, n4], ...]
+    
+    with open(dat_path, "r") as f:
+        lines = f.readlines()
+    
+    reading_nodes = False
+    reading_elements = False
+    
+    for line in lines:
+        line = line.strip()
+        # Skip empty or comment lines
+        if not line or line.startswith("!") or line.startswith("*"):
+            continue
+        
+        # Detect section headers
+        if "$COOR" in line:
+            reading_nodes = True
+            reading_elements = False
+            continue
+        elif "$ELEMENT TYPE = PLOTA4" in line:
+            reading_nodes = False
+            reading_elements = True
+            continue
+        elif line.startswith("$"):
+            reading_nodes = False
+            reading_elements = False
+            continue
+        
+        if reading_nodes:
+            try:
+                parts = line.split()
+                node_id = int(parts[0])
+                x, y, z = map(float, parts[1:4])  # Ensure we only take first 3 coordinates
+                nodes[node_id] = [x, y, z]
+            except (ValueError, IndexError) as e:
+                print(f"Skipping invalid COOR line: {line} - Error: {e}")
+                continue
+        
+        elif reading_elements:
+            try:
+                parts = line.split()
+                if len(parts) >= 5:  # Element ID + 4 nodes for tetrahedron
+                    node_ids = list(map(int, parts[1:5]))  # Take first 4 nodes for tetrahedron
+                    elements.append(node_ids)
+            except (ValueError, IndexError) as e:
+                print(f"Skipping invalid ELEMENT line: {line} - Error: {e}")
+                continue
+    
+    return nodes, elements
+
+def create_volumetric_mesh(nodes, elements):
+    """Create a volumetric mesh from nodes and elements."""
+    print(f"Creating volumetric mesh with {len(nodes)} nodes and {len(elements)} elements")
+    
+    # Sort nodes by ID to ensure index consistency
+    sorted_node_ids = sorted(nodes.keys())
+    id_to_index = {nid: i for i, nid in enumerate(sorted_node_ids)}
+    
+    # Create points array
+    points = np.array([nodes[nid] for nid in sorted_node_ids])
+    
+    # Convert element node IDs to indices
+    cells = []
+    valid_elements = 0
+    
+    for elem in elements:
+        try:
+            # Convert node IDs to indices
+            cell_indices = [id_to_index[nid] for nid in elem]
+            cells.append(cell_indices)
+            valid_elements += 1
+        except KeyError as e:
+            print(f"Warning: Element references non-existent node {e}")
+            continue
+    
+    print(f"Valid elements: {valid_elements}")
+    
+    if not cells:
+        raise ValueError("No valid elements found!")
+    
+    # Format cells for PyVista (VTK format): [4, n0, n1, n2, n3, 4, ...]
+    vtk_cells = np.hstack([[4] + cell for cell in cells])
+    cell_types = np.full(len(cells), 10)  # VTK_TETRA = 10
+    
+    # Create PyVista unstructured grid
+    grid = pv.UnstructuredGrid(vtk_cells, cell_types, points)
+    
+    return grid, points, cells
+
+def calculate_mesh_quality(grid):
+    """Calculate mesh quality metrics."""
+    print("\n=== Mesh Quality Analysis ===")
+    
+    # Check if mesh is valid
+    if grid.n_cells == 0:
+        print("❌ ERROR: No cells in mesh!")
+        return np.array([])
+    
+    # Volume calculations
+    try:
+        volumes = grid.compute_cell_sizes()['Volume']
+        total_volume = np.sum(volumes)
+        
+        print(f"Total volume: {total_volume:.6f}")
+        
+        if total_volume == 0:
+            print("⚠️  WARNING: Zero total volume detected!")
+            print("   This might indicate:")
+            print("   - Degenerate elements (collapsed tetrahedra)")
+            print("   - Incorrect element connectivity")
+            print("   - 2D mesh in 3D space")
+            print("   - Mesh coordinate units issue")
+            
+            # Check for degenerate elements
+            zero_vol_count = np.sum(volumes == 0)
+            print(f"   Elements with zero volume: {zero_vol_count}/{len(volumes)}")
+            
+            # Check coordinate ranges
+            bounds = grid.bounds
+            print(f"   Mesh bounds: X[{bounds[0]:.6f}, {bounds[1]:.6f}], "
+                  f"Y[{bounds[2]:.6f}, {bounds[3]:.6f}], Z[{bounds[4]:.6f}, {bounds[5]:.6f}]")
+            
+            # Check if mesh is essentially 2D
+            x_range = bounds[1] - bounds[0]
+            y_range = bounds[3] - bounds[2]
+            z_range = bounds[5] - bounds[4]
+            
+            min_range = min(x_range, y_range, z_range)
+            max_range = max(x_range, y_range, z_range)
+            
+            if min_range / max_range < 1e-6:
+                print("   ⚠️  Mesh appears to be essentially 2D!")
+                print(f"   Coordinate ranges: X={x_range:.6f}, Y={y_range:.6f}, Z={z_range:.6f}")
+        else:
+            print(f"Min cell volume: {np.min(volumes):.6f}")
+            print(f"Max cell volume: {np.max(volumes):.6f}")
+            print(f"Mean cell volume: {np.mean(volumes):.6f}")
+            
+            # Check for very small elements
+            small_elements = np.sum(volumes < 1e-10)
+            if small_elements > 0:
+                print(f"⚠️ Warning: {small_elements} very small elements detected")
+    
+    except Exception as e:
+        print(f"❌ Error computing volumes: {e}")
+        volumes = np.array([])
+    
+    # Aspect ratio (measure of element quality)
+    try:
+        aspect_ratios = grid.compute_aspect_ratio()['AspectRatio']
+        print(f"Min aspect ratio: {np.min(aspect_ratios):.3f}")
+        print(f"Max aspect ratio: {np.max(aspect_ratios):.3f}")
+        print(f"Mean aspect ratio: {np.mean(aspect_ratios):.3f}")
+        
+        # Check for highly skewed elements
+        bad_elements = np.sum(aspect_ratios > 100)
+        if bad_elements > 0:
+            print(f"⚠️ Warning: {bad_elements} highly skewed elements (aspect ratio > 100)")
+    except Exception as e:
+        print(f"Could not compute aspect ratios: {e}")
+    
+    return volumes
+
+def export_volumetric_formats(grid, points, cells, base_name="volumetric_mesh"):
+    """Export volumetric mesh in multiple formats with ParaView-friendly options."""
+    print(f"\n=== Exporting Volumetric Mesh ===")
+    
+    # Add cell and point data for better visualization
+    grid.cell_data['CellID'] = np.arange(grid.n_cells)
+    grid.cell_data['Volume'] = grid.compute_cell_sizes()['Volume']
+    grid.point_data['PointID'] = np.arange(grid.n_points)
+    
+    # Add some dummy scalar fields for visualization
+    grid.cell_data['Material'] = np.ones(grid.n_cells)
+    grid.point_data['Displacement'] = np.zeros((grid.n_points, 3))
+    
+    # PyVista native formats
+    vtu_file = f"{base_name}.vtu"
+    vtk_file = f"{base_name}.vtk"
+    
+    grid.save(vtu_file)
+    grid.save(vtk_file)
+    print(f"✅ Saved PyVista formats: {vtu_file}, {vtk_file}")
+    
+    # Create a version with clipped interior for ParaView visualization
+    clip_plane = grid.clip('x', value=grid.center[0])
+    clip_file = f"{base_name}_clipped.vtu"
+    clip_plane.save(clip_file)
+    print(f"✅ Saved clipped version for interior visualization: {clip_file}")
+    
+    # Create a version with some cells removed to show interior
+    if grid.n_cells > 100:
+        # Remove every 5th cell to create a "cutaway" view
+        cells_to_keep = np.arange(0, grid.n_cells, 5)
+        cutaway = grid.extract_cells(cells_to_keep)
+        cutaway_file = f"{base_name}_cutaway.vtu"
+        cutaway.save(cutaway_file)
+        print(f"✅ Saved cutaway version: {cutaway_file}")
+    
+    # Meshio format (good for other FEM software)
+    try:
+        meshio_file = f"{base_name}_meshio.vtu"
+        meshio_mesh = meshio.Mesh(
+            points=points,
+            cells=[("tetra", np.array(cells))],
+            cell_data={"material": [np.ones(len(cells))]},
+            point_data={"node_id": np.arange(len(points))}
+        )
+        meshio.write(meshio_file, meshio_mesh)
+        print(f"✅ Saved meshio format: {meshio_file}")
+    except Exception as e:
+        print(f"❌ Failed to save meshio format: {e}")
+    
+    # CGNS format (for CFD applications)
+    try:
+        cgns_file = f"{base_name}.cgns"
+        meshio.write(
+            cgns_file,
+            meshio.Mesh(
+                points=points,
+                cells=[("tetra", np.array(cells))]
+            )
+        )
+        print(f"✅ Saved CGNS format: {cgns_file}")
+    except Exception as e:
+        print(f"❌ Failed to save CGNS format: {e}")
+
+def create_surface_model(grid, base_name="surface_mesh"):
+    """Extract and export surface mesh."""
+    print(f"\n=== Creating Surface Model ===")
+    
+    # Extract surface
+    surface = grid.extract_surface()
+    
+    # Clean up surface (remove duplicate points, etc.)
+    surface = surface.clean()
+    
+    print(f"Surface mesh: {surface.n_points} points, {surface.n_cells} faces")
+    
+    # Export surface formats
+    stl_file = f"{base_name}.stl"
+    ply_file = f"{base_name}.ply"
+    obj_file = f"{base_name}.obj"
+    
+    surface.save(stl_file)
+    surface.save(ply_file)
+    surface.save(obj_file)
+    
+    print(f"✅ Saved surface formats: {stl_file}, {ply_file}, {obj_file}")
+    
+    return surface
+
+def create_paraview_instructions():
+    """Create instructions for visualizing volumetric mesh in ParaView."""
+    instructions = """
+=== ParaView Visualization Instructions ===
+
+ParaView shows only the surface of volumetric meshes by default. To see the interior:
+
+1. LOAD THE MAIN MESH:
+   - Open 'volumetric_mesh.vtu' in ParaView
+   - Click Apply
+
+2. TO SEE VOLUMETRIC ELEMENTS:
+   
+   Option A - Use Wireframe:
+   - In Properties panel, change 'Representation' to 'Wireframe'
+   - This shows all tetrahedron edges
+   
+   Option B - Use Clip Filter:
+   - Select your mesh in Pipeline Browser
+   - Go to Filters -> Common -> Clip
+   - Adjust the clip plane to cut through the volume
+   - Click Apply
+   
+   Option C - Use Slice Filter:
+   - Select your mesh
+   - Go to Filters -> Common -> Slice  
+   - Create multiple slices to see interior structure
+   
+   Option D - Use the Pre-made Clipped/Cutaway Files:
+   - Open 'volumetric_mesh_clipped.vtu' (shows interior via clipping)
+   - Open 'volumetric_mesh_cutaway.vtu' (shows interior with removed cells)
+
+3. TO VISUALIZE CELL DATA:
+   - In Properties, change 'Coloring' from 'Solid Color' to 'CellID' or 'Volume'
+   - This will color each tetrahedron differently
+
+4. TO VERIFY VOLUMETRIC ELEMENTS:
+   - In Information panel, check 'Number of Cells' and 'Cell Types'
+   - Should show tetrahedra (VTK_TETRA = 10)
+   - 'Number of Points' shows mesh vertices
+
+5. ADVANCED VISUALIZATION:
+   - Use 'Extract Surface' filter to get just the boundary
+   - Use 'Threshold' filter to show cells within value ranges
+   - Use 'Glyph' filter to show vectors at cell centers
+
+Remember: The surface you see IS the correct boundary of your volumetric mesh!
+"""
+    
+    with open("ParaView_Instructions.txt", "w", encoding='utf-8') as f:
+        f.write(instructions)
+    
+    print("✅ Created ParaView_Instructions.txt")
+    return instructions
+    """Create visualization of the volumetric and surface mesh."""
+    if not show_plot:
+        return
+    
+    print(f"\n=== Creating Visualization ===")
+    
+    # Create plotter
+    plotter = pv.Plotter(shape=(1, 2))
+    
+    # Plot volumetric mesh (with transparency)
+    plotter.subplot(0, 0)
+    plotter.add_mesh(grid, opacity=0.3, color='blue', show_edges=True)
+    plotter.add_title("Volumetric Mesh")
+    plotter.show_bounds()
+    
+    # Plot surface mesh
+    plotter.subplot(0, 1)
+    plotter.add_mesh(surface, color='red', show_edges=True)
+    plotter.add_title("Surface Mesh")
+    plotter.show_bounds()
+    
+    # Show plot
+    try:
+        plotter.show()
+    except:
+        print("Could not display interactive plot (may require GUI)")
+        # Save screenshot instead
+        plotter.screenshot("mesh_visualization.png")
+        print("✅ Saved visualization: mesh_visualization.png")
+
+def debug_mesh_structure(nodes, elements, grid):
+    """Debug mesh structure to identify issues."""
+    print("\n=== Mesh Structure Debug ===")
+    
+    # Check node coordinates
+    node_coords = np.array(list(nodes.values()))
+    print(f"Node coordinate ranges:")
+    print(f"  X: [{np.min(node_coords[:, 0]):.6f}, {np.max(node_coords[:, 0]):.6f}]")
+    print(f"  Y: [{np.min(node_coords[:, 1]):.6f}, {np.max(node_coords[:, 1]):.6f}]")
+    print(f"  Z: [{np.min(node_coords[:, 2]):.6f}, {np.max(node_coords[:, 2]):.6f}]")
+    
+    # Check element connectivity
+    print(f"\nElement connectivity check:")
+    print(f"  First 5 elements: {elements[:5]}")
+    
+    # Check for duplicate nodes
+    unique_nodes = len(set(tuple(coord) for coord in node_coords))
+    print(f"  Total nodes: {len(nodes)}")
+    print(f"  Unique coordinate positions: {unique_nodes}")
+    if unique_nodes < len(nodes):
+        print("  ⚠️ Warning: Duplicate node coordinates detected!")
+    
+    # Sample a few tetrahedra and compute their volumes manually
+    print(f"\nManual volume check for first few elements:")
+    for i, elem in enumerate(elements[:3]):
+        try:
+            # Get coordinates of the 4 vertices
+            coords = []
+            for node_id in elem:
+                if node_id in nodes:
+                    coords.append(nodes[node_id])
+                else:
+                    print(f"  Element {i}: Invalid node reference {node_id}")
+                    break
+            
+            if len(coords) == 4:
+                coords = np.array(coords)
+                # Compute tetrahedron volume using determinant formula
+                # V = |det(v1-v0, v2-v0, v3-v0)| / 6
+                v1_v0 = coords[1] - coords[0]
+                v2_v0 = coords[2] - coords[0]
+                v3_v0 = coords[3] - coords[0]
+                
+                matrix = np.column_stack([v1_v0, v2_v0, v3_v0])
+                volume = abs(np.linalg.det(matrix)) / 6.0
+                print(f"  Element {i}: Volume = {volume:.6f}")
+                
+                if volume < 1e-12:
+                    print(f"    ⚠️ Degenerate element detected!")
+                    print(f"    Node coordinates:")
+                    for j, coord in enumerate(coords):
+                        print(f"      Node {elem[j]}: {coord}")
+            
+        except Exception as e:
+            print(f"  Element {i}: Error computing volume - {e}")
+    
+    # Export debug info to file
+    debug_file = "mesh_debug_info.txt"
+    with open(debug_file, "w", encoding='utf-8') as f:
+        f.write("=== MESH DEBUG INFORMATION ===\n\n")
+        f.write(f"Total nodes: {len(nodes)}\n")
+        f.write(f"Total elements: {len(elements)}\n")
+        f.write(f"Mesh bounds: {grid.bounds}\n\n")
+        
+        f.write("Node coordinate statistics:\n")
+        f.write(f"X range: [{np.min(node_coords[:, 0]):.6f}, {np.max(node_coords[:, 0]):.6f}]\n")
+        f.write(f"Y range: [{np.min(node_coords[:, 1]):.6f}, {np.max(node_coords[:, 1]):.6f}]\n")
+        f.write(f"Z range: [{np.min(node_coords[:, 2]):.6f}, {np.max(node_coords[:, 2]):.6f}]\n\n")
+        
+        f.write("First 10 elements:\n")
+        for i, elem in enumerate(elements[:10]):
+            f.write(f"Element {i}: {elem}\n")
+    
+    print(f"✅ Debug info saved to: {debug_file}")
+    
+    return debug_file
+
+def main():
+    """Main function to process PERMAS file and create volumetric/surface models."""
+    # === Step 1: Read and Parse the PERMAS .dat File ===
+    this_dir = Path(__file__).resolve().parent
+    dat_path = this_dir / "TopoDesign.dat"
+    
+    if not dat_path.exists():
+        print(f"❌ Error: File {dat_path} not found!")
+        return
+    
+    print(f"Reading PERMAS file: {dat_path}")
+    nodes, elements = parse_permas_dat(dat_path)
+    
+    if not nodes or not elements:
+        print("❌ Error: No nodes or elements found in file!")
+        return
+    
+    # === Step 2: Create Volumetric Mesh ===
+    try:
+        grid, points, cells = create_volumetric_mesh(nodes, elements)
+    except Exception as e:
+        print(f"❌ Error creating mesh: {e}")
+        return
+    
+    # === Step 3: Analyze Mesh Quality ===
+    volumes = calculate_mesh_quality(grid)
+    
+    # === Step 3.5: Debug mesh if volume is zero ===
+    if len(volumes) == 0 or np.sum(volumes) == 0:
+        print("\n🔍 Running detailed mesh analysis...")
+        debug_mesh_structure(nodes, elements, grid)
+    
+    # === Step 4: Export Volumetric Formats ===
+    export_volumetric_formats(grid, points, cells)
+    
+    # === Step 5: Create and Export Surface Model ===
+    surface = create_surface_model(grid)
+    
+    # === Step 6: Create ParaView Instructions ===
+    paraview_instructions = create_paraview_instructions()
+    
+    # === Step 7: Visualization (optional) ===
+    # Set to False if running without GUI
+    visualize_mesh(grid, surface, show_plot=False)
+    
+    print(f"\n🎉 Processing completed successfully!")
+    print(f"📊 Mesh statistics:")
+    print(f"   - Nodes: {len(nodes)}")
+    print(f"   - Elements: {len(elements)}")
+    print(f"   - Surface faces: {surface.n_cells}")
+    print(f"   - Total volume: {np.sum(volumes):.6f}")
+
+if __name__ == "__main__":
+    main()

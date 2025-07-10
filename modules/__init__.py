@@ -7,5 +7,6 @@ from PySide6.QtWidgets import *
 from . dataCollector import DataCollector
 from . topologyPlotting import TopologyPlotting
 from . CastingProcess import *
-
+from . SimulationOverlayer import *
 import importlib.util
+

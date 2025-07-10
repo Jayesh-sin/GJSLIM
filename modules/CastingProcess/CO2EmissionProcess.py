@@ -69,11 +69,11 @@ class CO2EmissionProcess:
         
         self.tree.setColumnCount(5)
         self.tree.setHeaderLabels(["Name", "EmissionFactor", "Value", "Unit", "Recovered Value (%)" ])
-        self.tree.setAlternatingRowColors(True)
+        self.tree.setAlternatingRowColors(False)
         
         self.manageTree.setHeaderLabels(["Processes"])
         self.manageTree.setColumnCount(1)
-        self.manageTree.setAlternatingRowColors(True)
+        self.manageTree.setAlternatingRowColors(False)
 
 
 

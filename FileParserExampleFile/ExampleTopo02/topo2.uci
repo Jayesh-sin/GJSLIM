@@ -1,0 +1,30 @@
+! See PERMAS Examples manual "um550.pdf" for more informations.
+!
+! REQUEST.MODULES =  LS; MQA; TOPO
+!
+NEW
+INPUT
+  READ PERMAS FILE = topo2.dat
+  READ PERMAS FILE = topo2-topo.dat
+RETURN
+EXEC
+TASK LOOPS = 40
+  EXEC
+    ACTIVATE SITUATION = STATIC
+    STATIC
+!
+  PRINT
+    ACTIVE NSET = LOAD_NODES
+    ITEM DISP
+!
+  EXEC
+    ACTIVATE SITUATION = TOPO
+    TOPO
+!
+  EXPORT
+    ITEM CLEAR MODL
+    ITEM EFRATIO
+    GO PERMAS
+!
+TASK END
+STOP
