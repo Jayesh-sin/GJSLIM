@@ -530,9 +530,9 @@ class TopologyPlotting:
         self.TopoPlotTreeView.itemClicked.connect(lambda: TopologyPlotting.handle_tree_item_click(self))
 
         # Setup enhanced layout for canvas
-        self.topo_graph_canvas = GraphCanvas(parent=self.frame_50, width=10, height=8)
+        self.topo_graph_canvas = GraphCanvas(parent=self.frame_53, width=10, height=8)
 
-        layout = QVBoxLayout(self.frame_50)
+        layout = QVBoxLayout(self.frame_53)
         
         # Add view mode toggle buttons
         view_layout = QHBoxLayout()
@@ -582,7 +582,7 @@ class TopologyPlotting:
         
         layout.addLayout(view_layout)
         layout.addWidget(self.topo_graph_canvas)
-        self.frame_50.setLayout(layout)
+        self.frame_53.setLayout(layout)
 
         # Initialize file tracking
         self.file_paths = []

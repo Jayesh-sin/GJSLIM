@@ -1,0 +1,122 @@
+[
+    {
+        "Node_ID": "1001",
+        "Stress_X": "125.5",
+        "Stress_Y": "89.2",
+        "Stress_Z": "45.8",
+        "Von_Mises": "156.3",
+        "Temperature": "22.5"
+    },
+    {
+        "Node_ID": "1002",
+        "Stress_X": "134.2",
+        "Stress_Y": "92.7",
+        "Stress_Z": "52.1",
+        "Von_Mises": "168.9",
+        "Temperature": "23.1"
+    },
+    {
+        "Node_ID": "1003",
+        "Stress_X": "142.8",
+        "Stress_Y": "96.3",
+        "Stress_Z": "58.4",
+        "Von_Mises": "181.5",
+        "Temperature": "23.7"
+    },
+    {
+        "Node_ID": "1004",
+        "Stress_X": "151.4",
+        "Stress_Y": "99.8",
+        "Stress_Z": "64.7",
+        "Von_Mises": "194.1",
+        "Temperature": "24.3"
+    },
+    {
+        "Node_ID": "1005",
+        "Stress_X": "160.0",
+        "Stress_Y": "103.4",
+        "Stress_Z": "71.0",
+        "Von_Mises": "206.7",
+        "Temperature": "24.9"
+    },
+    {
+        "Node_ID": "1006",
+        "Stress_X": "168.6",
+        "Stress_Y": "106.9",
+        "Stress_Z": "77.3",
+        "Von_Mises": "219.3",
+        "Temperature": "25.5"
+    },
+    {
+        "Node_ID": "1007",
+        "Stress_X": "177.2",
+        "Stress_Y": "110.5",
+        "Stress_Z": "83.6",
+        "Von_Mises": "231.9",
+        "Temperature": "26.1"
+    },
+    {
+        "Node_ID": "1008",
+        "Stress_X": "185.8",
+        "Stress_Y": "114.0",
+        "Stress_Z": "89.9",
+        "Von_Mises": "244.5",
+        "Temperature": "26.7"
+    },
+    {
+        "Node_ID": "1009",
+        "Stress_X": "194.4",
+        "Stress_Y": "117.6",
+        "Stress_Z": "96.2",
+        "Von_Mises": "257.1",
+        "Temperature": "27.3"
+    },
+    {
+        "Node_ID": "1010",
+        "Stress_X": "203.0",
+        "Stress_Y": "121.1",
+        "Stress_Z": "102.5",
+        "Von_Mises": "269.7",
+        "Temperature": "27.9"
+    },
+    {
+        "Node_ID": "1011",
+        "Stress_X": "211.6",
+        "Stress_Y": "124.7",
+        "Stress_Z": "108.8",
+        "Von_Mises": "282.3",
+        "Temperature": "28.5"
+    },
+    {
+        "Node_ID": "1012",
+        "Stress_X": "220.2",
+        "Stress_Y": "128.2",
+        "Stress_Z": "115.1",
+        "Von_Mises": "294.9",
+        "Temperature": "29.1"
+    },
+    {
+        "Node_ID": "1013",
+        "Stress_X": "228.8",
+        "Stress_Y": "131.8",
+        "Stress_Z": "121.4",
+        "Von_Mises": "307.5",
+        "Temperature": "29.7"
+    },
+    {
+        "Node_ID": "1014",
+        "Stress_X": "237.4",
+        "Stress_Y": "135.3",
+        "Stress_Z": "127.7",
+        "Von_Mises": "320.1",
+        "Temperature": "30.3"
+    },
+    {
+        "Node_ID": "1015",
+        "Stress_X": "246.0",
+        "Stress_Y": "138.9",
+        "Stress_Z": "134.0",
+        "Von_Mises": "332.7",
+        "Temperature": "30.9"
+    }
+]

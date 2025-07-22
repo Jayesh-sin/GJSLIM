@@ -107,10 +107,10 @@ class Functions(Ui_MainWindow):
         self.toolBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.loadToolsPage))
         self.castBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.CO2EmissionCastingPage))
         self.topoBtn1.clicked.connect(lambda: Functions.subBtnClidked(self, self.topologyPlot))
-        self.topoBtn2.clicked.connect(lambda: Functions.subBtnClidked(self, self.topologyPlot_2))
+        # self.topoBtn2.clicked.connect(lambda: Functions.subBtnClidked(self, self.topologyPlot_2))
         self.topoPlotRemoveEntry.clicked.connect(lambda: TopologyPlotting.remove_selected_files(self))
         # Connect the Abaqus import button
-        self.pushButton_10.clicked.connect(lambda:ParameterExtractor.import_abaqus_file(self))
+        # self.pushButton_10.clicked.connect(lambda:ParameterExtractor.import_abaqus_file(self))
         self.pushButton_2.clicked.connect(lambda: TopologyPlotting.plot_selected_data(self))
         # Add this new line for HDF to CSV export
         self.topoPlotExport.clicked.connect(lambda: TopologyPlotting.export_hdf_to_csv(self))

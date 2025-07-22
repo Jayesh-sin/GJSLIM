@@ -1,7 +1,7 @@
 from main import *
 from . HDFLoad import HDFLoader
+from .TransformationManager import TransformationManager  
 
-import os
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QComboBox
 from PySide6.QtCore import Signal, QObject
 
@@ -26,7 +26,7 @@ class FileTransformer(QObject):
         super().__init__(parent)
         self.parent = parent
         
-
+        self.TransformationManager = TransformationManager()
         
         self.hdf_loader = HDFLoader(
             parent.hdfStructureTableWidget,
@@ -103,6 +103,8 @@ class FileTransformer(QObject):
             
             # Connect browse buttons
             self.connect_browse_buttons()
+            
+            self.parent.fileTransformerBtn.clicked.connect(self.run_transformation)
             
         except Exception as e:
             if self.parent:
@@ -402,3 +404,23 @@ class FileTransformer(QObject):
             return file_ext == expected_ext
         
         return False
+    
+    
+    def run_transformation(self):
+        """
+        Run the actual file transformation using TransformationManager.
+        """
+        input_path = self.input_line_edit.text().strip()
+        output_path = self.output_line_edit.text().strip()
+        input_format = self.get_selected_input_format()
+        output_format = self.get_selected_output_format()
+
+        if not input_path or not output_path:
+            QMessageBox.warning(self.parent, "Missing Input", "Please select both input and output files.")
+            return
+
+        try:
+            self.TransformationManager.transform(input_format, output_format, input_path, output_path)
+            QMessageBox.information(self.parent, "Success", f"Transformed {input_format} → {output_format} successfully.")
+        except Exception as e:
+            QMessageBox.critical(self.parent, "Error", f"Transformation failed:\n{str(e)}")

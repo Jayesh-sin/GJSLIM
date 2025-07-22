@@ -5,7 +5,7 @@ from PySide6.QtWidgets import *
 
 # GUI FILE
 from . dataCollector import DataCollector
-from . topologyPlotting import TopologyPlotting
+from . topologyPlotting import *
 from . CastingProcess import *
 from . SimulationOverlayer import *
 import importlib.util

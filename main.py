@@ -58,7 +58,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Parameter_Extractor = ParameterExtractor.main(self)
         
         # Setup TreeWidget for file management
-        ParameterExtractor.setup_tree_widget(self)
+        TopologyPlotting.main(self)
+        # ParameterExtractor.setup_tree_widget(self)
 
         
     # RESIZE EVENTS
