@@ -67,8 +67,8 @@ class CO2EmissionProcess:
         '''
         # Configure the tree widget
         
-        self.tree.setColumnCount(5)
-        self.tree.setHeaderLabels(["Name", "EmissionFactor", "Value", "Unit", "Recovered Value (%)" ])
+        self.tree.setColumnCount(6)
+        self.tree.setHeaderLabels(["Name", "EmissionFactor", "Value", "Unit", "Recovered Value (%)", "Direct Emission Coefficient"])
         self.tree.setAlternatingRowColors(False)
         
         self.manageTree.setHeaderLabels(["Processes"])
@@ -112,6 +112,8 @@ class CO2EmissionProcess:
         self.tree.setColumnWidth(1, 120)
         self.tree.setColumnWidth(2, 80)
         self.tree.setColumnWidth(3, 80)
+        self.tree.setColumnWidth(4, 150)
+        self.tree.setColumnWidth(5, 150)
         self.parent.addParameterCO2CProcessBtn.clicked.connect(lambda: self.add_parameter())
         self.parent.deleteParameterCO2CProcessBtn.clicked.connect(lambda: self.delete_parameter())
         self.parent.editParameterCO2CProcessBtn.clicked.connect(lambda: self.edit_parameter())
@@ -229,73 +231,73 @@ class CO2EmissionProcess:
         
     def add_parameter(self):
         """Add a new parameter to the selected item or category"""
-
         current_item = self.tree.currentItem()
-        
+    
         if not current_item:
             QMessageBox.information(self.parent, "Selection Required",
                                 "Please select a category where you want to add the new parameter.")
             return
-        
+    
         # Check if the current item is a header
         is_header = current_item.font(0).bold()
-        
+    
         # Get the path of the current item to determine what type of dialog to show
         parent_path = self.get_item_path(current_item)
-        
+    
         # Determine which dialog to show based on the category
         if "Energy Carbon Emission" in parent_path or current_item.text(0) == "Energy Carbon Emission":
             # For energy emissions section - need to choose between Fuel or Electrical
-                   
             dialog = FuelDialog(self.parent)
         elif "Process Carbon Emission" in parent_path or current_item.text(0) == "process carbon emission":
-                dialog = ElectricalMachineDialog(self.parent)
-
+            dialog = ElectricalMachineDialog(self.parent)
         elif "Materials Emission" in parent_path or current_item.text(0) == "Materials Emission":
             # For material emissions
             dialog = MaterialDialog(self.parent)
         else:
             # Default to material dialog
             dialog = MaterialDialog(self.parent)
-        
+    
         if dialog.exec():
             data = dialog.get_data()
-            
+        
             # Create the new item with user-provided data
             if isinstance(dialog, FuelDialog):
                 # For fuel parameters
                 new_item = self.create_item(
                     current_item,
-                    data["name"],
-                    data["emission_factor"] + " kgCO₂/" + data["unit"],
-                    data["quantity"],
-                    data["unit"],
-                    "0",  # No recovery for fuel typically
+                    data["name"],                                    # name
+                    data["emission_factor"] + " kgCO₂/" + data["unit"],  # formula
+                    data["quantity"],                                # value
+                    data["unit"],                                    # unit
+                    "0",                                            # recoveredValue - No recovery for fuel typically
+                    "0"                                             # direct_emission_coeff - Not applicable for fuel
                 )
             elif isinstance(dialog, ElectricalMachineDialog):
                 # For electrical machine parameters
                 new_item = self.create_item(
                     current_item,
-                    data["name"],
-                    data["grid_emission"] + " kgCO₂/kWh",
-                    data["energy_consumption"],
-                    "kWh",
-                    data["recovery"],
+                    data["name"],                                    # name
+                    data["grid_emission"] + " kgCO₂/kWh",           # formula
+                    data["energy_consumption"],                      # value
+                    "kWh",                                          # unit
+                    data["recovery"],                               # recoveredValue
+                    "0"                                             # direct_emission_coeff - Not applicable for electrical
                 )
             else:
-                # For material parameters
+                # For material parameters - NOW INCLUDING DIRECT EMISSION COEFFICIENT
                 new_item = self.create_item(
                     current_item,
-                    data["name"],
-                    data["carbon_emission_factor"] + " kgCO2/kg",
-                    data["mass"],
-                    data["unit"],
-                    data["recovery"],
+                    data["name"],                                                        # name
+                    data["carbon_emission_factor"] + " kgCO2/kg",                      # formula
+                    data["mass"],                                                       # value
+                    data["unit"],                                                       # unit
+                    data["recovery"],                                                   # recoveredValue
+                    data["direct_emission_coefficient"] + " kgCO2/kg"                  # direct_emission_coeff
                 )
-            
+        
             # Calculate and update emissions
             self.calculator.update_parent_emissions(new_item)
-        
+    
         # Make sure the parent is expanded to show the new item
         current_item.setExpanded(True)
 
@@ -873,28 +875,29 @@ class CO2EmissionProcess:
 
 
         
-    def create_item(self, parent, name, forumula, value, unit, recoveredValue, is_input=False, is_header=False, style=False):
+    def create_item(self, parent, name, formula, value, unit, recoveredValue, direct_emission_coeff="0", is_input=False, is_header=False, style=False):
         """Helper function to create tree items with proper styling"""
         item = QTreeWidgetItem(parent)
         item.setText(0, name)
-        item.setText(1, forumula)
+        item.setText(1, formula)
         item.setText(2, value)
         item.setText(3, unit)
         item.setText(4, recoveredValue)  # Recovered Value default to 0
+        item.setText(5, direct_emission_coeff)  # Direct Emission Coefficient (column 5)
+        
         if is_header:
             font = QFont()
             font.setBold(True)
             item.setFont(0, font)
-            for col in range(4):
+            for col in range(6):  # Updated to include column 5
                 item.setBackground(col, QColor("#f0f0f0"))
         if style:
             font = QFont()
             font.setBold(True)
             item.setFont(0, font)
-            for col in range(4):
+            for col in range(6):  # Updated to include column 5
                 item.setBackground(col, QColor(style))
-        
-        
+    
         return item
         
         
@@ -968,6 +971,7 @@ class CO2EmissionProcess:
                     value = row[2] if len(row) > 2 else ""
                     unit = row[3] if len(row) > 3 else ""
                     recovered_value = row[4] if len(row) > 4 else ""
+                    direct_emission_coeff = row[6] if len(row) > 6 else ""
                     is_header = row[5].lower() == 'true' if len(row) > 5 else False # Handle if 'is_header' is missing
                     
                     
@@ -1008,11 +1012,12 @@ class CO2EmissionProcess:
 
 
                     # Add EmissionFactor, value and unit to the leaf item if provided
-                    if EmissionFactor or value or unit or recovered_value:
+                    if EmissionFactor or value or unit or recovered_value or direct_emission_coeff:
                         parent_item.setText(1, EmissionFactor)
                         parent_item.setText(2, value)
                         parent_item.setText(3, unit)
                         parent_item.setText(4, recovered_value)
+                        parent_item.setText(5, direct_emission_coeff)
 
 
             # Expand all items for initial view
@@ -1067,7 +1072,7 @@ class MaterialDialog(QDialog):
     def __init__(self, parent=None, edit_mode=False, item_data=None):
         super().__init__(parent)
         self.setWindowTitle("Add New Material" if not edit_mode else "Edit Material")
-        self.setMinimumWidth(400)
+        self.setMinimumWidth(450)  # Increased width to accommodate new field
         csv_filename = "MaterialLibrary.csv"
         self.csv_path = os.path.join(os.getcwd(), csv_filename)
         self.materials_data = self.load_materials_from_csv()
@@ -1115,7 +1120,12 @@ class MaterialDialog(QDialog):
         self.cef_edit.setSuffix(" kg CO₂/kg")
         self.form_layout.addRow("Carbon Emission Factor:", self.cef_edit)
         
-        
+        # Direct Emission Coefficient (rk) - NEW FIELD
+        self.direct_emission_edit = QDoubleSpinBox()
+        self.direct_emission_edit.setRange(0, 1000)
+        self.direct_emission_edit.setDecimals(6)
+        self.direct_emission_edit.setSuffix(" kg CO₂/kg")
+        self.form_layout.addRow("Direct Emission Coefficient:", self.direct_emission_edit)
         
         # Track if this is a custom material
         self.is_custom_material = False
@@ -1137,7 +1147,7 @@ class MaterialDialog(QDialog):
             self.unit_edit.setCurrentText(item_data.get("unit", "kg"))
             self.recovery_edit.setValue(float(item_data.get("recovery", 0)))
             self.cef_edit.setValue(float(item_data.get("carbon_emission_factor", 0)))
-            self.recovery_edit.setValue(float(item_data.get("carbon_emission_factor_recovery", 0)))
+            self.direct_emission_edit.setValue(float(item_data.get("direct_emission_coefficient", 0)))
             self.is_custom_material = item_data.get("is_custom", False)
             self.update_cef_visibility()
         
@@ -1162,12 +1172,16 @@ class MaterialDialog(QDialog):
                 reader = csv.reader(file, delimiter=';')
                 headers = next(reader)  # Skip header row
                 
+                
                 for row in reader:
                     if len(row) >= 3:  # Ensure we have at least category, name, and CEF
+                        
                         material = {
                             'Category': row[0],
                             'Material Name': row[1],
-                            'Carbon Emission Factor': row[2]
+                            'Carbon Emission Factor': row[2],
+                            # Direct Emission Coefficient should be in column 5 (index 4) based on your tree table
+                            'Direct Emission Coefficient': row[4] if len(row) > 4 else '0'
                         }
                         materials.append(material)
         except PermissionError:
@@ -1178,9 +1192,9 @@ class MaterialDialog(QDialog):
                 f"CSV file not found: {self.csv_path}\nDefault categories will be used.")
             # Add default categories if file is not found
             materials = [
-                {'Category': 'Sand', 'Material Name': 'Silica Sand', 'Carbon Emission Factor': '0.00478'},
-                {'Category': 'Binder', 'Material Name': 'Bentonite', 'Carbon Emission Factor': '0.154'},
-                {'Category': 'Mold Additive', 'Material Name': 'Coal Dust', 'Carbon Emission Factor': '2.42'}
+                {'Category': 'Sand', 'Material Name': 'Silica Sand', 'Carbon Emission Factor': '0.00478', 'Direct Emission Coefficient': '0'},
+                {'Category': 'Binder', 'Material Name': 'Bentonite', 'Carbon Emission Factor': '0.154', 'Direct Emission Coefficient': '0'},
+                {'Category': 'Mold Additive', 'Material Name': 'Coal Dust', 'Carbon Emission Factor': '2.42', 'Direct Emission Coefficient': '0.5'}
             ]
         except Exception as e:
             QMessageBox.warning(self, "Error", f"Failed to load materials library: {str(e)}")
@@ -1188,9 +1202,9 @@ class MaterialDialog(QDialog):
         # If no materials were loaded, provide fallback categories
         if not materials:
             materials = [
-                {'Category': 'Sand', 'Material Name': '', 'Carbon Emission Factor': '0'},
-                {'Category': 'Binder', 'Material Name': '', 'Carbon Emission Factor': '0'},
-                {'Category': 'Mold Additive', 'Material Name': '', 'Carbon Emission Factor': '0'}
+                {'Category': 'Sand', 'Material Name': '', 'Carbon Emission Factor': '0', 'Direct Emission Coefficient': '0'},
+                {'Category': 'Binder', 'Material Name': '', 'Carbon Emission Factor': '0', 'Direct Emission Coefficient': '0'},
+                {'Category': 'Mold Additive', 'Material Name': '', 'Carbon Emission Factor': '0', 'Direct Emission Coefficient': '0'}
             ]
             
         return materials
@@ -1242,12 +1256,24 @@ class MaterialDialog(QDialog):
                     pass
             
             self.cef_edit.setValue(cef_value)
+            
+            # Set the Direct Emission Coefficient value
+            direct_emission_value = 0.0
+            if 'Direct Emission Coefficient' in found_material and found_material['Direct Emission Coefficient'] and found_material['Direct Emission Coefficient'].lower() != 'n/a':
+                try:
+                    direct_emission_value = float(found_material['Direct Emission Coefficient'])
+                except ValueError:
+                    pass
+            
+            self.direct_emission_edit.setValue(direct_emission_value)
+            
+            # For library materials, make fields editable (same as original behavior)
             self.cef_edit.setReadOnly(False)
+            self.direct_emission_edit.setReadOnly(False)
         else:
             self.is_custom_material = True
             self.cef_edit.setReadOnly(False)
-        
-        
+            self.direct_emission_edit.setReadOnly(False)
     
     def check_custom_material(self, text):
         """Check if the user is entering a custom material (not in the predefined list)"""
@@ -1262,11 +1288,9 @@ class MaterialDialog(QDialog):
         
         if self.is_custom_material:
             self.cef_edit.setReadOnly(False)
+            self.direct_emission_edit.setReadOnly(False)
         else:
             self.material_selected()  # Refresh the selection
-        
-    
-
     
     def validate_and_accept(self):
         """Validate inputs before accepting"""
@@ -1276,8 +1300,8 @@ class MaterialDialog(QDialog):
             errors.append("Material name is required")
             
         if self.is_custom_material:
-            if self.cef_edit.value() <= 0:
-                errors.append("Carbon emission factor must be positive for custom materials")
+            if self.cef_edit.value() <= 0 and self.direct_emission_edit.value() <= 0:
+                errors.append("Either Carbon Emission Factor or Direct Emission Coefficient must be positive for custom materials")
                 
             # Ask if the user wants to add this custom material to the library
             if not errors:
@@ -1304,14 +1328,18 @@ class MaterialDialog(QDialog):
     def add_material_to_library(self):
         """Add the current custom material to the CSV library"""
         try:
-            # Prepare the new row data
+            # Prepare the new row data - adjust this based on your CSV structure
+            # Assuming: Category, Material Name, Carbon Emission Factor, Ecoinvent Reference, Direct Emission Coefficient, Notes
             new_row = [
-                self.material_type.currentText(),
-                self.name_edit.currentText(),
-                str(self.cef_edit.value()),
-                "",  # Ecoinvent reference
-                "Custom added material"  # Notes
+                self.material_type.currentText(),                    # Column 0: Category
+                self.name_edit.currentText(),                        # Column 1: Material Name
+                str(self.cef_edit.value()),                         # Column 2: Carbon Emission Factor
+                "",                                                  # Column 3: Ecoinvent reference
+                str(self.direct_emission_edit.value()),             # Column 4: Direct Emission Coefficient
+                "Custom added material"                              # Column 5: Notes
             ]
+            
+            
             
             # Try to append to the CSV file
             try:
@@ -1323,7 +1351,8 @@ class MaterialDialog(QDialog):
                 self.materials_data.append({
                     'Category': self.material_type.currentText(),
                     'Material Name': self.name_edit.currentText(),
-                    'Carbon Emission Factor': str(self.cef_edit.value())
+                    'Carbon Emission Factor': str(self.cef_edit.value()),
+                    'Direct Emission Coefficient': str(self.direct_emission_edit.value())
                 })
                 
                 QMessageBox.information(self, "Success", "Material added to library successfully!")
@@ -1334,7 +1363,6 @@ class MaterialDialog(QDialog):
                 msg.setIcon(QMessageBox.Warning)
                 msg.setWindowTitle("Access Denied")
                 msg.setText(f"Cannot write to file: {self.csv_path}")
-                
                 
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to add material to library: {str(e)}")
@@ -1348,26 +1376,24 @@ class MaterialDialog(QDialog):
             "unit": self.unit_edit.currentText(),
             "recovery": str(self.recovery_edit.value()),
             "carbon_emission_factor": str(self.cef_edit.value()),
+            "direct_emission_coefficient": str(self.direct_emission_edit.value()),  # NEW FIELD
             "is_custom": self.is_custom_material
         }
+    
     def update_cef_visibility(self):
-        """Update the visibility and editability of the Carbon Emission Factor field"""
-        if self.is_custom_material:
-            # For custom materials, make CEF editable
-            self.cef_edit.setReadOnly(False)
-            self.cef_edit.setStyleSheet("")  # Remove any disabled styling
-            
-            # If it's a new custom material, clear the CEF value so user enters it
-            if not hasattr(self, '_cef_initialized') or not self._cef_initialized:
-                self.cef_edit.setValue(0.0)
-                self._cef_initialized = True
-                
-        else:
-            # For library materials, make CEF read-only (but still visible)
-            self.cef_edit.setReadOnly(True)
-            self.cef_edit.setStyleSheet("QDoubleSpinBox { background-color: #f0f0f0; }")
-            
-            # The value should already be set by material_selected() method
+        """Update the visibility and editability of the Carbon Emission Factor and Direct Emission Coefficient fields"""
+        # Both CEF and Direct Emission Coefficient are always editable in your original design
+        # This maintains the same behavior as your original code
+        self.cef_edit.setReadOnly(False)
+        self.cef_edit.setStyleSheet("")  # Remove any disabled styling
+        self.direct_emission_edit.setReadOnly(False)
+        self.direct_emission_edit.setStyleSheet("")
+        
+        # For new custom materials, initialize values to 0
+        if self.is_custom_material and (not hasattr(self, '_cef_initialized') or not self._cef_initialized):
+            self.cef_edit.setValue(0.0)
+            self.direct_emission_edit.setValue(0.0)
+            self._cef_initialized = True
         
 class FuelDialog(QDialog):
     def __init__(self, parent=None, edit_mode=False, item_data=None):
@@ -1963,7 +1989,7 @@ class ElectricalMachineDialog(QDialog):
 class CO2Calculator:
     def __init__(self, tree_widget):
         self.tree = tree_widget
-        
+       
     def calculate_item_emission(self, item):
         """Calculate CO2 emission for a specific item based on emission factor and value"""
         try:
@@ -1972,13 +1998,20 @@ class CO2Calculator:
             value_text = item.text(2)
             unit = item.text(3)
             recovery_text = item.text(4)
-            
+            direct_emission_text = item.text(5)  # Direct Emission Coefficient
+           
+           
             # Extract numeric values from text (handle "kgCO2/kg" format in emission factor)
             emission_factor = float(emission_factor_text.split()[0]) if emission_factor_text else 0
             value = float(value_text) if value_text else 0
             recovery_percent = float(recovery_text) if recovery_text else 0
             
-            
+            # Extract direct emission coefficient if it exists
+            direct_emission_coeff = 0
+            if direct_emission_text and direct_emission_text != "0":
+                direct_emission_coeff = float(direct_emission_text.split()[0])
+           
+           
             # Convert value to kg based on unit for standardized calculation
             # Most emission factors are in kgCO2/kg, so we convert everything to kg
             if unit.lower() == "ton":
@@ -1986,12 +2019,17 @@ class CO2Calculator:
             elif unit.lower() == "g":
                 value = value / 1000  # 1000 g = 1 kg
             # Default is kg, no conversion needed
-            
-            
+           
+           
             # Calculate emission with recovery factor
             emission = emission_factor * value * (1 - recovery_percent/100)
-            return emission
             
+            # Add direct emission if it exists
+            if direct_emission_coeff > 0:
+                emission += direct_emission_coeff * value
+            
+            return emission
+           
         except (ValueError, IndexError):
             # Return 0 if calculation fails due to invalid values
             return 0

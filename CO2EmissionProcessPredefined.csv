@@ -1,4 +1,4 @@
-Path;Formula;Value;Unit;Recovered Value(%);is_header;;CO2emissionType
+Path;Formula;Value;Unit;Recovered Value(%);is_header;Direct Emission Coefficient;CO2emissionType
 Material Carbon Emissions;;;KgCO2;;True;;material
 Material Carbon Emissions/Mold Preparation;;;KgCO2;;True;;material
 Material Carbon Emissions/Mold Preparation/Sand;;;KgCO2;;True;;material
