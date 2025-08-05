@@ -1,0 +1,26 @@
+Material Type;Property;Value;Unit;Temperature (°C);Notes
+Green Sand;Density;1600;kg/m³;20;Typical green sand mixture
+Green Sand;Thermal Conductivity;0.8;W/mK;20;At room temperature
+Green Sand;Permeability;150;-;20;AFS permeability number
+Green Sand;Compressive Strength;0.15;MPa;20;Green strength
+Green Sand;Moisture Content;3.5;%;20;Optimal moisture content
+Dry Sand;Density;1650;kg/m³;20;After drying process
+Dry Sand;Thermal Conductivity;0.85;W/mK;20;Higher than green sand
+Dry Sand;Permeability;140;-;20;AFS permeability number
+Dry Sand;Compressive Strength;1.2;MPa;20;After baking
+Dry Sand;Moisture Content;0.1;%;20;Very low moisture
+Shell Mold;Density;1400;kg/m³;20;Resin-coated sand
+Shell Mold;Thermal Conductivity;0.6;W/mK;20;Lower due to resin
+Shell Mold;Permeability;120;-;20;AFS permeability number
+Shell Mold;Compressive Strength;3.5;MPa;20;High strength from resin
+Shell Mold;Resin Content;2.5;%;20;Phenolic resin content
+Investment Casting;Density;2000;kg/m³;20;Ceramic slurry density
+Investment Casting;Thermal Conductivity;1.2;W/mK;20;Ceramic properties
+Investment Casting;Permeability;5;-;20;Very low permeability
+Investment Casting;Compressive Strength;15;MPa;20;High ceramic strength
+Investment Casting;Sintering Temperature;1200;°C;-;Firing temperature
+Ceramic Mold;Density;2200;kg/m³;20;High-density ceramic
+Ceramic Mold;Thermal Conductivity;1.5;W/mK;20;Good thermal properties
+Ceramic Mold;Permeability;10;-;20;Low permeability
+Ceramic Mold;Compressive Strength;25;MPa;20;Very high strength
+Ceramic Mold;Max Temperature;1600;°C;-;Service temperature

@@ -1,0 +1,39 @@
+Process Stage;Sub-Process;Emission Source;CO2 Emission Factor (kg CO2e/kg product);Process Parameter;Parameter Value;Unit;Notes
+Pattern Making;Wood Pattern;Material Production;0.027;Pattern Weight Ratio;0.05;kg/kg;Reusable wooden patterns
+Pattern Making;Metal Pattern;Material Production;2.1;Pattern Weight Ratio;0.08;kg/kg;Aluminum patterns
+Pattern Making;3D Printed Pattern;Material Production;4.2;Pattern Weight Ratio;0.03;kg/kg;Polymer patterns
+Core Making;Sand Core;Binder Curing;0.15;Core Weight Ratio;0.12;kg/kg;Phenolic resin curing
+Core Making;Shell Core;Resin Decomposition;0.23;Core Weight Ratio;0.08;kg/kg;Shell process cores
+Core Making;Cold Box Core;Chemical Reaction;0.18;Core Weight Ratio;0.10;kg/kg;Amine catalyst system
+Molding;Green Sand;Moisture Evaporation;0.08;Moisture Content;3.5;%;Steam formation
+Molding;Dry Sand;Binder Burnout;0.31;Binder Content;2.0;%;Resin decomposition
+Molding;Shell Molding;Resin Curing;0.42;Resin Content;2.5;%;Phenolic resin curing
+Molding;Investment;Wax Burnout;1.85;Wax Content;15;%;Pattern elimination
+Melting;Cupola Operation;Coke Combustion;1.2;Coke Rate;120;kg/t metal;Direct coke burning
+Melting;Cupola Operation;Limestone Flux;0.44;Limestone Rate;25;kg/t metal;CaCO3 decomposition
+Melting;Electric Melting;Electrode Consumption;0.06;Electrode Rate;2.5;kg/t metal;Graphite electrodes
+Melting;Induction Melting;Refractory Wear;0.03;Lining Life;500;heats;Refractory replacement
+Pouring;Ladle Operations;Refractory Heating;0.12;Ladle Capacity;5;tons;Ladle preheating
+Pouring;Tundish Use;Flux Consumption;0.08;Flux Rate;1.2;kg/t metal;Covering flux
+Cooling;Natural Cooling;Oxidation;0.05;Cooling Time;8;hours;Surface oxidation
+Cooling;Accelerated Cooling;Quench Medium;0.15;Quench Rate;2;°C/min;Oil/water quenching
+Shakeout;Mechanical;Sand Reclamation;0.18;Reclaim Rate;85;%;Thermal reclamation
+Shakeout;Thermal;Sand Burning;0.32;Burn-off Rate;3;%;Organic burnout
+Cleaning;Shot Blast;Media Consumption;0.08;Media Rate;15;kg/t casting;Steel shot/grit
+Cleaning;Grinding;Wheel Consumption;0.12;Wheel Rate;0.8;kg/t casting;Abrasive wheels
+Cleaning;Chemical;Acid Pickling;0.25;Acid Rate;12;kg/t casting;HCl/H2SO4 production
+Heat Treatment;Annealing;Atmosphere Control;0.22;Gas Flow;50;m³/h;Protective atmosphere
+Heat Treatment;Normalizing;Furnace Operation;0.35;Treatment Time;4;hours;Controlled cooling
+Heat Treatment;Quenching;Quench Oil;0.18;Oil Consumption;5;L/t casting;Quench oil degradation
+Finishing;Machining;Coolant Use;0.15;Coolant Rate;8;L/t casting;Cutting fluid production
+Finishing;Welding;Electrode/Wire;0.28;Consumable Rate;12;kg/t casting;Welding consumables
+Finishing;Coating;Paint/Primer;2.4;Coating Thickness;80;µm;Organic coatings
+Quality Control;NDT Testing;Chemical Penetrant;0.05;Penetrant Use;0.3;L/t casting;Dye penetrant testing
+Quality Control;X-Ray Testing;Film Processing;0.08;Film Area;2.5;m²/t casting;Radiographic film
+Waste Treatment;Sand Disposal;Landfill Impact;0.12;Waste Sand Rate;150;kg/t casting;Spent sand disposal
+Waste Treatment;Metal Recovery;Scrap Processing;-0.85;Recovery Rate;95;%;Credit for recycling
+Waste Treatment;Water Treatment;Chemical Use;0.18;Wastewater Volume;2.5;m³/t casting;Treatment chemicals
+Transportation;Raw Material;Truck Transport;0.15;Transport Distance;250;km;Average supplier distance
+Transportation;Finished Product;Delivery;0.22;Delivery Distance;400;km;Customer delivery
+Maintenance;Equipment;Spare Parts;0.08;Maintenance Interval;2000;hours;Equipment maintenance
+Maintenance;Building;Facility Upkeep;0.05;Floor Area;15;m²/t annual;Building maintenance

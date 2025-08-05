@@ -1,0 +1,31 @@
+Energy Source;Process Stage;Energy Consumption (MJ/kg);CO2 Emission Factor (kg CO2e/MJ);Total CO2 Emission (kg CO2e/kg);Efficiency (%);Notes
+Natural Gas;Melting;15.2;0.0561;0.853;75;Cupola furnace with natural gas
+Natural Gas;Reheating;3.8;0.0561;0.213;80;Reheating for treatment
+Natural Gas;Core Drying;2.1;0.0561;0.118;70;Core drying ovens
+Natural Gas;Mold Drying;1.9;0.0561;0.107;72;Sand mold drying
+Natural Gas;Heat Treatment;8.5;0.0561;0.477;78;Annealing/normalizing
+Electricity;Melting;18.5;0.123;2.276;85;Induction furnace
+Electricity;Ladle Heating;2.3;0.123;0.283;90;Electric ladle heaters
+Electricity;Core Making;1.2;0.123;0.148;95;Core shooting machines
+Electricity;Sand Preparation;0.8;0.123;0.098;92;Mixers and equipment
+Electricity;Machining;4.2;0.123;0.517;88;CNC machining operations
+Electricity;Heat Treatment;12.3;0.123;1.513;82;Electric furnaces
+Electricity;Cleaning;1.5;0.123;0.185;90;Shot blasting, grinding
+Electricity;Material Handling;0.9;0.123;0.111;85;Cranes, conveyors
+Coal/Coke;Melting;16.8;0.0946;1.589;68;Traditional cupola
+Coal/Coke;Preheating;4.2;0.0946;0.397;65;Charge preheating
+Heavy Fuel Oil;Melting;14.6;0.0774;1.130;72;Oil-fired furnaces
+Heavy Fuel Oil;Heat Treatment;7.8;0.0774;0.604;75;Oil-fired heat treatment
+LPG;Melting;13.9;0.0631;0.877;76;LPG-fired melting
+LPG;Core Drying;2.5;0.0631;0.158;74;LPG core ovens
+LPG;Preheating;3.1;0.0631;0.196;73;Ladle/charge preheating
+Diesel;Mobile Equipment;2.1;0.0741;0.156;35;Forklifts, loaders
+Diesel;Backup Power;8.2;0.0741;0.608;40;Emergency generators
+Compressed Air;General Operations;1.8;0.123;0.221;75;Pneumatic systems (electric compressors)
+Steam;Process Heating;5.4;0.0561;0.302;85;Steam from natural gas boilers
+Steam;Cleaning;1.2;0.0561;0.067;80;Steam cleaning operations
+Renewable;Solar Heating;3.2;0.015;0.048;65;Solar thermal systems
+Renewable;Wind Power;2.1;0.012;0.025;92;Wind-generated electricity
+Renewable;Hydroelectric;1.9;0.008;0.015;95;Hydro-generated electricity
+Biomass;Process Heating;6.8;0.025;0.170;70;Wood chips/pellets
+Biomass;Steam Generation;8.1;0.025;0.203;72;Biomass boilers

@@ -22,8 +22,6 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 from . import resources_rc
 
-
-
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -328,7 +326,7 @@ class Ui_MainWindow(object):
 
         self.bottomMenu = QFrame(self.menuFrame)
         self.bottomMenu.setObjectName(u"bottomMenu")
-        self.bottomMenu.setMaximumSize(QSize(16777215, 250))
+        self.bottomMenu.setMaximumSize(QSize(16777215, 200))
         self.bottomMenu.setFrameShape(QFrame.NoFrame)
         self.bottomMenu.setFrameShadow(QFrame.Raised)
         self.verticalLayout_6 = QVBoxLayout(self.bottomMenu)
@@ -356,14 +354,6 @@ class Ui_MainWindow(object):
         self.castBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/casting.png);")
 
         self.verticalLayout_6.addWidget(self.castBtn)
-
-        self.fatigueBtn = QPushButton(self.bottomMenu)
-        self.fatigueBtn.setObjectName(u"fatigueBtn")
-        self.fatigueBtn.setMinimumSize(QSize(0, 50))
-        self.fatigueBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.fatigueBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/fatigue.png);")
-
-        self.verticalLayout_6.addWidget(self.fatigueBtn)
 
         self.overlaysBtn = QPushButton(self.bottomMenu)
         self.overlaysBtn.setObjectName(u"overlaysBtn")
@@ -484,8 +474,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_12.setContentsMargins(0, 0, 0, 0)
         self.castingSubBtnFrame = QFrame(self.castingSubMenuFrame2)
         self.castingSubBtnFrame.setObjectName(u"castingSubBtnFrame")
-        self.castingSubBtnFrame.setMinimumSize(QSize(200, 300))
-        self.castingSubBtnFrame.setMaximumSize(QSize(16777215, 300))
+        self.castingSubBtnFrame.setMinimumSize(QSize(200, 100))
+        self.castingSubBtnFrame.setMaximumSize(QSize(16777215, 100))
         self.castingSubBtnFrame.setStyleSheet(u"")
         self.castingSubBtnFrame.setFrameShape(QFrame.StyledPanel)
         self.castingSubBtnFrame.setFrameShadow(QFrame.Raised)
@@ -508,38 +498,6 @@ class Ui_MainWindow(object):
         self.castBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_13.addWidget(self.castBtn2)
-
-        self.castBtn3 = QPushButton(self.castingSubBtnFrame)
-        self.castBtn3.setObjectName(u"castBtn3")
-        self.castBtn3.setMinimumSize(QSize(0, 50))
-        self.castBtn3.setMaximumSize(QSize(16777215, 16777215))
-        self.castBtn3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_13.addWidget(self.castBtn3)
-
-        self.castBtn4 = QPushButton(self.castingSubBtnFrame)
-        self.castBtn4.setObjectName(u"castBtn4")
-        self.castBtn4.setMinimumSize(QSize(0, 50))
-        self.castBtn4.setMaximumSize(QSize(16777215, 16777215))
-        self.castBtn4.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_13.addWidget(self.castBtn4)
-
-        self.castBtn5 = QPushButton(self.castingSubBtnFrame)
-        self.castBtn5.setObjectName(u"castBtn5")
-        self.castBtn5.setMinimumSize(QSize(0, 50))
-        self.castBtn5.setMaximumSize(QSize(16777215, 16777215))
-        self.castBtn5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_13.addWidget(self.castBtn5)
-
-        self.castBtn6 = QPushButton(self.castingSubBtnFrame)
-        self.castBtn6.setObjectName(u"castBtn6")
-        self.castBtn6.setMinimumSize(QSize(0, 50))
-        self.castBtn6.setMaximumSize(QSize(16777215, 16777215))
-        self.castBtn6.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_13.addWidget(self.castBtn6)
 
 
         self.verticalLayout_12.addWidget(self.castingSubBtnFrame)
@@ -825,19 +783,19 @@ class Ui_MainWindow(object):
         self.verticalLayout_66.setSpacing(0)
         self.verticalLayout_66.setObjectName(u"verticalLayout_66")
         self.verticalLayout_66.setContentsMargins(0, 0, 0, 0)
-        self.simBtn1 = QPushButton(self.simOverBtnFrame)
-        self.simBtn1.setObjectName(u"simBtn1")
-        self.simBtn1.setMinimumSize(QSize(0, 50))
-        self.simBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_66.addWidget(self.simBtn1)
-
         self.simBtn2 = QPushButton(self.simOverBtnFrame)
         self.simBtn2.setObjectName(u"simBtn2")
         self.simBtn2.setMinimumSize(QSize(0, 50))
         self.simBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_66.addWidget(self.simBtn2)
+
+        self.simBtn1 = QPushButton(self.simOverBtnFrame)
+        self.simBtn1.setObjectName(u"simBtn1")
+        self.simBtn1.setMinimumSize(QSize(0, 50))
+        self.simBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_66.addWidget(self.simBtn1)
 
         self.simBtn3 = QPushButton(self.simOverBtnFrame)
         self.simBtn3.setObjectName(u"simBtn3")
@@ -2328,6 +2286,157 @@ class Ui_MainWindow(object):
         self.horizontalLayout_18.addWidget(self.simulatioOverlaysFrame2)
 
         self.stackedWidget_2.addWidget(self.simulationOverlaysPage)
+        self.materialPropertyLibPage = QWidget()
+        self.materialPropertyLibPage.setObjectName(u"materialPropertyLibPage")
+        self.horizontalLayout_23 = QHBoxLayout(self.materialPropertyLibPage)
+        self.horizontalLayout_23.setObjectName(u"horizontalLayout_23")
+        self.frame_23 = QFrame(self.materialPropertyLibPage)
+        self.frame_23.setObjectName(u"frame_23")
+        self.frame_23.setMaximumSize(QSize(300, 16777215))
+        self.frame_23.setFrameShape(QFrame.StyledPanel)
+        self.frame_23.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_24 = QHBoxLayout(self.frame_23)
+        self.horizontalLayout_24.setSpacing(0)
+        self.horizontalLayout_24.setObjectName(u"horizontalLayout_24")
+        self.horizontalLayout_24.setContentsMargins(0, 0, 0, 0)
+        self.materialManagementTreeWidget = QTreeWidget(self.frame_23)
+        __qtreewidgetitem4 = QTreeWidgetItem()
+        __qtreewidgetitem4.setText(0, u"1");
+        self.materialManagementTreeWidget.setHeaderItem(__qtreewidgetitem4)
+        self.materialManagementTreeWidget.setObjectName(u"materialManagementTreeWidget")
+
+        self.horizontalLayout_24.addWidget(self.materialManagementTreeWidget)
+
+
+        self.horizontalLayout_23.addWidget(self.frame_23)
+
+        self.frame_24 = QFrame(self.materialPropertyLibPage)
+        self.frame_24.setObjectName(u"frame_24")
+        self.frame_24.setFrameShape(QFrame.StyledPanel)
+        self.frame_24.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_39 = QVBoxLayout(self.frame_24)
+        self.verticalLayout_39.setSpacing(0)
+        self.verticalLayout_39.setObjectName(u"verticalLayout_39")
+        self.verticalLayout_39.setContentsMargins(0, 0, 0, 0)
+        self.frame_25 = QFrame(self.frame_24)
+        self.frame_25.setObjectName(u"frame_25")
+        self.frame_25.setFrameShape(QFrame.StyledPanel)
+        self.frame_25.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_25 = QHBoxLayout(self.frame_25)
+        self.horizontalLayout_25.setSpacing(0)
+        self.horizontalLayout_25.setObjectName(u"horizontalLayout_25")
+        self.horizontalLayout_25.setContentsMargins(0, 0, 0, 0)
+        self.materialPropertiesTableWidget = QTabWidget(self.frame_25)
+        self.materialPropertiesTableWidget.setObjectName(u"materialPropertiesTableWidget")
+
+        self.horizontalLayout_25.addWidget(self.materialPropertiesTableWidget)
+
+
+        self.verticalLayout_39.addWidget(self.frame_25)
+
+        self.frame_26 = QFrame(self.frame_24)
+        self.frame_26.setObjectName(u"frame_26")
+        self.frame_26.setMinimumSize(QSize(0, 50))
+        self.frame_26.setMaximumSize(QSize(16777215, 50))
+        self.frame_26.setFrameShape(QFrame.StyledPanel)
+        self.frame_26.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_26 = QHBoxLayout(self.frame_26)
+        self.horizontalLayout_26.setSpacing(0)
+        self.horizontalLayout_26.setObjectName(u"horizontalLayout_26")
+        self.horizontalLayout_26.setContentsMargins(0, 0, 0, 0)
+        self.frame_20 = QFrame(self.frame_26)
+        self.frame_20.setObjectName(u"frame_20")
+        self.frame_20.setMinimumSize(QSize(200, 0))
+        self.frame_20.setMaximumSize(QSize(200, 16777215))
+        self.frame_20.setFrameShape(QFrame.StyledPanel)
+        self.frame_20.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_21 = QHBoxLayout(self.frame_20)
+        self.horizontalLayout_21.setSpacing(0)
+        self.horizontalLayout_21.setObjectName(u"horizontalLayout_21")
+        self.horizontalLayout_21.setContentsMargins(0, 0, 0, 0)
+        self.newPropertyBtn = QPushButton(self.frame_20)
+        self.newPropertyBtn.setObjectName(u"newPropertyBtn")
+        self.newPropertyBtn.setMinimumSize(QSize(40, 40))
+        self.newPropertyBtn.setMaximumSize(QSize(40, 40))
+        self.newPropertyBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/newProject.png);")
+
+        self.horizontalLayout_21.addWidget(self.newPropertyBtn)
+
+        self.savePropertyBtn = QPushButton(self.frame_20)
+        self.savePropertyBtn.setObjectName(u"savePropertyBtn")
+        self.savePropertyBtn.setMinimumSize(QSize(40, 40))
+        self.savePropertyBtn.setMaximumSize(QSize(40, 40))
+        self.savePropertyBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
+
+        self.horizontalLayout_21.addWidget(self.savePropertyBtn)
+
+        self.importPropertyBtn = QPushButton(self.frame_20)
+        self.importPropertyBtn.setObjectName(u"importPropertyBtn")
+        self.importPropertyBtn.setMinimumSize(QSize(40, 40))
+        self.importPropertyBtn.setMaximumSize(QSize(40, 40))
+        self.importPropertyBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
+
+        self.horizontalLayout_21.addWidget(self.importPropertyBtn)
+
+        self.pushButton_5 = QPushButton(self.frame_20)
+        self.pushButton_5.setObjectName(u"pushButton_5")
+        self.pushButton_5.setMinimumSize(QSize(40, 40))
+        self.pushButton_5.setMaximumSize(QSize(40, 40))
+        self.pushButton_5.setStyleSheet(u"background-image: url(:/icon/images/logo/export.png);")
+
+        self.horizontalLayout_21.addWidget(self.pushButton_5)
+
+
+        self.horizontalLayout_26.addWidget(self.frame_20)
+
+        self.frame_21 = QFrame(self.frame_26)
+        self.frame_21.setObjectName(u"frame_21")
+        self.frame_21.setFrameShape(QFrame.StyledPanel)
+        self.frame_21.setFrameShadow(QFrame.Raised)
+
+        self.horizontalLayout_26.addWidget(self.frame_21)
+
+        self.frame_22 = QFrame(self.frame_26)
+        self.frame_22.setObjectName(u"frame_22")
+        self.frame_22.setMinimumSize(QSize(150, 0))
+        self.frame_22.setMaximumSize(QSize(150, 16777215))
+        self.frame_22.setFrameShape(QFrame.StyledPanel)
+        self.frame_22.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_22 = QHBoxLayout(self.frame_22)
+        self.horizontalLayout_22.setSpacing(0)
+        self.horizontalLayout_22.setObjectName(u"horizontalLayout_22")
+        self.horizontalLayout_22.setContentsMargins(0, 0, 0, 0)
+        self.addPropertyItemBtn = QPushButton(self.frame_22)
+        self.addPropertyItemBtn.setObjectName(u"addPropertyItemBtn")
+        self.addPropertyItemBtn.setMaximumSize(QSize(40, 40))
+        self.addPropertyItemBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/addparameters.png);")
+
+        self.horizontalLayout_22.addWidget(self.addPropertyItemBtn)
+
+        self.deletePropertyItemBtn = QPushButton(self.frame_22)
+        self.deletePropertyItemBtn.setObjectName(u"deletePropertyItemBtn")
+        self.deletePropertyItemBtn.setMaximumSize(QSize(40, 40))
+        self.deletePropertyItemBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/deleteParameter.png);")
+
+        self.horizontalLayout_22.addWidget(self.deletePropertyItemBtn)
+
+        self.infoPropertyBtn = QPushButton(self.frame_22)
+        self.infoPropertyBtn.setObjectName(u"infoPropertyBtn")
+        self.infoPropertyBtn.setMaximumSize(QSize(40, 40))
+        self.infoPropertyBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/questions.png);")
+
+        self.horizontalLayout_22.addWidget(self.infoPropertyBtn)
+
+
+        self.horizontalLayout_26.addWidget(self.frame_22)
+
+
+        self.verticalLayout_39.addWidget(self.frame_26)
+
+
+        self.horizontalLayout_23.addWidget(self.frame_24)
+
+        self.stackedWidget_2.addWidget(self.materialPropertyLibPage)
         self.loadToolsPage = QWidget()
         self.loadToolsPage.setObjectName(u"loadToolsPage")
         self.loadToolsPage.setStyleSheet(u"")
@@ -2549,7 +2658,7 @@ class Ui_MainWindow(object):
         self.retranslateUi(MainWindow)
 
         self.stackedWidget.setCurrentIndex(0)
-        self.stackedWidget_2.setCurrentIndex(3)
+        self.stackedWidget_2.setCurrentIndex(0)
         self.tabWidget_2.setCurrentIndex(0)
 
 
@@ -2562,40 +2671,41 @@ class Ui_MainWindow(object):
         self.topLabel.setText(QCoreApplication.translate("MainWindow", u"GJSlim Platform", None))
         self.lowLable.setText(QCoreApplication.translate("MainWindow", u"Modern Style", None))
         self.toggleBtn.setText(QCoreApplication.translate("MainWindow", u"To hide", None))
-        self.topoBtn.setText(QCoreApplication.translate("MainWindow", u"Topology Optimization", None))
+#if QT_CONFIG(tooltip)
+        self.topoBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Design Optimization", None))
+#endif // QT_CONFIG(tooltip)
+        self.topoBtn.setText(QCoreApplication.translate("MainWindow", u"Design Optimization and Simulation", None))
 #if QT_CONFIG(tooltip)
         self.castBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Casting", None))
 #endif // QT_CONFIG(tooltip)
-        self.castBtn.setText(QCoreApplication.translate("MainWindow", u"Casting Operation", None))
-        self.fatigueBtn.setText(QCoreApplication.translate("MainWindow", u"Fatigue Analysis", None))
+        self.castBtn.setText(QCoreApplication.translate("MainWindow", u"Casting Process", None))
 #if QT_CONFIG(tooltip)
         self.overlaysBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Simulation Overlayers", None))
 #endif // QT_CONFIG(tooltip)
-        self.overlaysBtn.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlays", None))
-        self.experimentBtn.setText(QCoreApplication.translate("MainWindow", u"Experiment Validation", None))
+        self.overlaysBtn.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers", None))
+#if QT_CONFIG(tooltip)
+        self.experimentBtn.setToolTip(QCoreApplication.translate("MainWindow", u"Experimental Validation", None))
+#endif // QT_CONFIG(tooltip)
+        self.experimentBtn.setText(QCoreApplication.translate("MainWindow", u"Experimental Validation", None))
         self.toolBtn.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
         self.label_4.setText(QCoreApplication.translate("MainWindow", u" Casting Operation", None))
-        self.castBtn1.setText(QCoreApplication.translate("MainWindow", u"CO2 Emission Casting Process", None))
-        self.castBtn2.setText(QCoreApplication.translate("MainWindow", u"Residual Stress Evaluation", None))
-        self.castBtn3.setText(QCoreApplication.translate("MainWindow", u"Casting Result Analysis", None))
-        self.castBtn4.setText(QCoreApplication.translate("MainWindow", u"Cast Test1", None))
-        self.castBtn5.setText(QCoreApplication.translate("MainWindow", u"Cast Test2", None))
-        self.castBtn6.setText(QCoreApplication.translate("MainWindow", u"Cast Test3", None))
+        self.castBtn1.setText(QCoreApplication.translate("MainWindow", u"CO2 Emission Assessment", None))
+        self.castBtn2.setText(QCoreApplication.translate("MainWindow", u"Casting Simulation", None))
         self.label_6.setText(QCoreApplication.translate("MainWindow", u"Design Optimization", None))
-        self.topoBtn1.setText(QCoreApplication.translate("MainWindow", u"Design Plotter", None))
+        self.topoBtn1.setText(QCoreApplication.translate("MainWindow", u"Plot", None))
         self.topoBtn2.setText(QCoreApplication.translate("MainWindow", u"Test2", None))
         self.topoBtn3.setText(QCoreApplication.translate("MainWindow", u"Test3", None))
-        self.label_5.setText(QCoreApplication.translate("MainWindow", u"Shape Optimization", None))
-        self.shaoeBtn1.setText(QCoreApplication.translate("MainWindow", u"Shape Test1", None))
-        self.shapeBtn2.setText(QCoreApplication.translate("MainWindow", u"Shape Test 2", None))
-        self.shapeBtn3.setText(QCoreApplication.translate("MainWindow", u"Shape Test 3", None))
+        self.label_5.setText(QCoreApplication.translate("MainWindow", u"Experimental Validation", None))
+        self.shaoeBtn1.setText(QCoreApplication.translate("MainWindow", u"Result Comparison", None))
+        self.shapeBtn2.setText(QCoreApplication.translate("MainWindow", u"Model Calibration", None))
+        self.shapeBtn3.setText(QCoreApplication.translate("MainWindow", u"Experimental Results", None))
         self.label_3.setText(QCoreApplication.translate("MainWindow", u"Fatigue Analysis", None))
         self.fatBtn1.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 1", None))
         self.fatBtn2.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 2", None))
         self.fatBtn3.setText(QCoreApplication.translate("MainWindow", u"Fatigue Test 3", None))
         self.label_14.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers", None))
+        self.simBtn2.setText(QCoreApplication.translate("MainWindow", u"Materials Management", None))
         self.simBtn1.setText(QCoreApplication.translate("MainWindow", u"File Transformer", None))
-        self.simBtn2.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers 1", None))
         self.simBtn3.setText(QCoreApplication.translate("MainWindow", u"Simulation Overlayers 2", None))
         self.label_8.setText(QCoreApplication.translate("MainWindow", u"Tools", None))
         self.toolBtn1.setText(QCoreApplication.translate("MainWindow", u"Load", None))
@@ -2679,6 +2789,13 @@ class Ui_MainWindow(object):
         self.outputFileTransBtn.setText(QCoreApplication.translate("MainWindow", u"Browse", None))
         self.fileTransformerBtn.setText(QCoreApplication.translate("MainWindow", u"Start", None))
         self.loadHDFFileBtn.setText(QCoreApplication.translate("MainWindow", u"Load HDF File", None))
+        self.newPropertyBtn.setText("")
+        self.savePropertyBtn.setText("")
+        self.importPropertyBtn.setText("")
+        self.pushButton_5.setText("")
+        self.addPropertyItemBtn.setText("")
+        self.deletePropertyItemBtn.setText("")
+        self.infoPropertyBtn.setText("")
         self.importToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.deleteToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.clearToolBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))

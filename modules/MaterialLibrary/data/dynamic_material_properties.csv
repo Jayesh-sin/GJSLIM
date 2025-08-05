@@ -1,0 +1,33 @@
+Material Grade;Wall Thickness (mm);E-Modulus (GPa);Fatigue Limit (MPa);Cycles;Test Frequency (Hz);Notes
+GJS-400;5;169;160;2000000;50;High cycle fatigue
+GJS-400;10;165;150;2000000;50;Thickness effect
+GJS-400;15;162;145;2000000;50;Reduced with thickness
+GJS-400;20;160;140;2000000;50;Further reduction
+GJS-400;25;158;135;2000000;50;Minimum values
+GJS-450;5;169;180;2000000;50;High cycle fatigue
+GJS-450;10;165;170;2000000;50;Thickness effect
+GJS-450;15;162;165;2000000;50;Reduced with thickness
+GJS-450;20;160;160;2000000;50;Further reduction
+GJS-450;25;158;155;2000000;50;Minimum values
+GJS-500;5;169;200;2000000;50;High cycle fatigue
+GJS-500;10;165;190;2000000;50;Thickness effect
+GJS-500;15;162;185;2000000;50;Reduced with thickness
+GJS-500;20;160;180;2000000;50;Further reduction
+GJS-500;25;158;175;2000000;50;Minimum values
+GJS-600;5;169;220;2000000;50;High cycle fatigue
+GJS-600;10;165;210;2000000;50;Thickness effect
+GJS-600;15;162;205;2000000;50;Reduced with thickness
+GJS-600;20;160;200;2000000;50;Further reduction
+GJS-600;25;158;195;2000000;50;Minimum values
+GJS-400;5;169;120;500000;50;Medium cycle fatigue
+GJS-400;10;165;115;500000;50;Thickness effect
+GJS-400;15;162;110;500000;50;Reduced with thickness
+GJS-450;5;169;140;500000;50;Medium cycle fatigue
+GJS-450;10;165;135;500000;50;Thickness effect
+GJS-450;15;162;130;500000;50;Reduced with thickness
+GJS-500;5;169;160;500000;50;Medium cycle fatigue
+GJS-500;10;165;155;500000;50;Thickness effect
+GJS-500;15;162;150;500000;50;Reduced with thickness
+GJS-600;5;169;180;500000;50;Medium cycle fatigue
+GJS-600;10;165;175;500000;50;Thickness effect
+GJS-600;15;162;170;500000;50;Reduced with thickness

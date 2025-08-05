@@ -49,7 +49,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         
         
         file_transformer = FileTransformer(parent=self)
-        
+        material_manager = MaterialsManagement(parent=self)
         
         
         # TopoLogy SubModule Plotting

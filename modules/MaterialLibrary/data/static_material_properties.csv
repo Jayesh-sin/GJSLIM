@@ -1,0 +1,36 @@
+Material Grade;Property;Value;Unit;Test Temperature (°C);Standard
+GJS-400;Tensile Strength;400;MPa;20;EN 1563
+GJS-400;Yield Strength;250;MPa;20;EN 1563
+GJS-400;Elongation;18;%;20;EN 1563
+GJS-400;Hardness;130-180;HB;20;Brinell hardness
+GJS-400;Elastic Modulus;169;GPa;20;Dynamic measurement
+GJS-400;Poisson Ratio;0.275;-;20;Typical value
+GJS-400;Impact Energy;12;J;20;Charpy V-notch
+GJS-450;Tensile Strength;450;MPa;20;EN 1563
+GJS-450;Yield Strength;310;MPa;20;EN 1563
+GJS-450;Elongation;10;%;20;EN 1563
+GJS-450;Hardness;150-200;HB;20;Brinell hardness
+GJS-450;Elastic Modulus;169;GPa;20;Dynamic measurement
+GJS-450;Poisson Ratio;0.275;-;20;Typical value
+GJS-450;Impact Energy;10;J;20;Charpy V-notch
+GJS-500;Tensile Strength;500;MPa;20;EN 1563
+GJS-500;Yield Strength;320;MPa;20;EN 1563
+GJS-500;Elongation;7;%;20;EN 1563
+GJS-500;Hardness;170-230;HB;20;Brinell hardness
+GJS-500;Elastic Modulus;169;GPa;20;Dynamic measurement
+GJS-500;Poisson Ratio;0.275;-;20;Typical value
+GJS-500;Impact Energy;8;J;20;Charpy V-notch
+GJS-600;Tensile Strength;600;MPa;20;EN 1563
+GJS-600;Yield Strength;370;MPa;20;EN 1563
+GJS-600;Elongation;3;%;20;EN 1563
+GJS-600;Hardness;200-270;HB;20;Brinell hardness
+GJS-600;Elastic Modulus;169;GPa;20;Dynamic measurement
+GJS-600;Poisson Ratio;0.275;-;20;Typical value
+GJS-600;Impact Energy;6;J;20;Charpy V-notch
+GJS-700;Tensile Strength;700;MPa;20;EN 1563
+GJS-700;Yield Strength;420;MPa;20;EN 1563
+GJS-700;Elongation;2;%;20;EN 1563
+GJS-700;Hardness;230-300;HB;20;Brinell hardness
+GJS-700;Elastic Modulus;169;GPa;20;Dynamic measurement
+GJS-700;Poisson Ratio;0.275;-;20;Typical value
+GJS-700;Impact Energy;4;J;20;Charpy V-notch

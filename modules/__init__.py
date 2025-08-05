@@ -8,5 +8,6 @@ from . dataCollector import DataCollector
 from . topologyPlotting import *
 from . CastingProcess import *
 from . SimulationOverlayer import *
-import importlib.util
+from . MaterialLibrary import *
+
 
