@@ -796,7 +796,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
           <item>
            <widget class="QStackedWidget" name="stackedWidget">
             <property name="currentIndex">
-             <number>0</number>
+             <number>4</number>
             </property>
             <widget class="QWidget" name="castingSubMenu">
              <property name="maximumSize">
@@ -1656,7 +1656,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                    <number>0</number>
                   </property>
                   <item>
-                   <widget class="QPushButton" name="simBtn2">
+                   <widget class="QPushButton" name="materialManagementMenuBtn">
                     <property name="minimumSize">
                      <size>
                       <width>0</width>
@@ -1672,7 +1672,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
                    </widget>
                   </item>
                   <item>
-                   <widget class="QPushButton" name="simBtn1">
+                   <widget class="QPushButton" name="fileTransformMenuBtn">
                     <property name="minimumSize">
                      <size>
                       <width>0</width>
@@ -2433,7 +2433,7 @@ background-color: rgb(80, 85, 90); /* Hover state color */
              <item>
               <widget class="QStackedWidget" name="stackedWidget_2">
                <property name="currentIndex">
-                <number>0</number>
+                <number>4</number>
                </property>
                <widget class="QWidget" name="homePage">
                 <layout class="QHBoxLayout" name="horizontalLayout_9">
@@ -3996,7 +3996,7 @@ font: 700 9pt &quot;Segoe UI&quot;;</string>
                  </item>
                 </layout>
                </widget>
-               <widget class="QWidget" name="simulationOverlaysPage">
+               <widget class="QWidget" name="fileTransformationPage">
                 <layout class="QHBoxLayout" name="horizontalLayout_18">
                  <property name="spacing">
                   <number>9</number>
@@ -4545,7 +4545,7 @@ QFrame#simTrasnformerFrame {
                   <widget class="QFrame" name="frame_23">
                    <property name="maximumSize">
                     <size>
-                     <width>300</width>
+                     <width>250</width>
                      <height>16777215</height>
                     </size>
                    </property>
@@ -4776,7 +4776,7 @@ QFrame#simTrasnformerFrame {
                            </widget>
                           </item>
                           <item>
-                           <widget class="QPushButton" name="pushButton_5">
+                           <widget class="QPushButton" name="exportPropertyBtn">
                             <property name="minimumSize">
                              <size>
                               <width>40</width>

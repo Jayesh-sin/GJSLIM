@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QMenu, QInputDialog, QMessageBox,
     QApplication, QTabWidget, QTableWidget, QTableWidgetItem,
-    QHeaderView, QPushButton
+    QHeaderView, QPushButton, QFileDialog
 )
 from PySide6.QtCore import QObject, Qt, Signal, QPoint
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -134,7 +134,10 @@ class MaterialsManagement(QObject):
         self.setup_add_property_button()
         self.setup_delete_property_button()
         self.setup_new_property_button()
-
+        self.setup_save_property_button()
+        self.setup_export_property_button()
+        self.setup_import_property_button()
+        self.setup_info_property_button()
 
     def setup_tree_widget(self):
         tw = self.parent.materialManagementTreeWidget
@@ -249,7 +252,582 @@ class MaterialsManagement(QObject):
             button_pos = delete_btn.mapToGlobal(QPoint(0, delete_btn.height()))
             menu.exec(button_pos)
 
+    def setup_save_property_button(self):
+        """Setup the savePropertyBtn to save only the current visible tab"""
+        save_btn = getattr(self.parent, 'savePropertyBtn', None)
+        if save_btn:
+            save_btn.clicked.connect(self.save_current_property)
 
+    def save_current_property(self):
+        """Save only the currently visible table back to its CSV file"""
+        tab_widget = getattr(self.parent, 'materialPropertiesTableWidget', None)
+        if not tab_widget or tab_widget.count() == 0:
+            QMessageBox.information(
+                self.parent,
+                'No Table Open',
+                'No table is currently open to save.'
+            )
+            return
+
+        # Get current tab
+        current_table = tab_widget.currentWidget()
+        current_tab_name = tab_widget.tabText(tab_widget.currentIndex())
+        
+        try:
+            # Determine the item type and raw name from the tab
+            item_info = self.get_item_info_from_tab_name(current_tab_name)
+            if item_info:
+                item_type, raw_name = item_info
+                self.save_table_to_csv(current_table, item_type, raw_name, current_tab_name)
+                QMessageBox.information(
+                    self.parent,
+                    'Save Successful',
+                    f'Successfully saved "{current_tab_name}" to CSV file.'
+                )
+            else:
+                QMessageBox.warning(
+                    self.parent,
+                    'Save Failed',
+                    f'Could not determine type for tab: {current_tab_name}'
+                )
+        except Exception as e:
+            QMessageBox.critical(
+                self.parent,
+                'Save Failed',
+                f'Error saving {current_tab_name}: {str(e)}'
+            )
+
+    def setup_export_property_button(self):
+        """Setup the exportPropertyBtn to show menu with Export options"""
+        export_btn = getattr(self.parent, 'exportPropertyBtn', None)
+        if export_btn:
+            export_btn.clicked.connect(self.show_export_property_menu)
+
+    def show_export_property_menu(self):
+        """Show a menu letting the user pick CSV / Excel / DAT"""
+        tab_widget = getattr(self.parent, 'materialPropertiesTableWidget', None)
+        if not tab_widget or tab_widget.count() == 0:
+            QMessageBox.information(
+                self.parent,
+                'No Table Open',
+                'No table is currently open to export.'
+            )
+            return
+
+        menu = QMenu(self.parent)
+        actions = [
+            ('Export as CSV', 'CSV'),
+            ('Export as Excel (.xlsx)', 'Excel'),
+            ('Export as DAT File', 'DAT')
+        ]
+        for text, fmt in actions:
+            act = menu.addAction(text)
+            act.triggered.connect(lambda _, f=fmt: self._export_format(f))
+        btn = self.parent.exportPropertyBtn
+        pos = btn.mapToGlobal(QPoint(0, btn.height()))
+        menu.exec(pos)
+    
+    def _export_format(self, format_choice):
+        """Called by the menu to do the actual export in the chosen format."""
+        tab_widget = getattr(self.parent, 'materialPropertiesTableWidget', None)
+        current_table = tab_widget.currentWidget()
+        current_tab_name = tab_widget.tabText(tab_widget.currentIndex())
+
+        # determine file dialog filters
+        if format_choice == 'CSV':
+            filter_, default_ext = 'CSV files (*.csv)', '.csv'
+        elif format_choice == 'Excel':
+            filter_, default_ext = 'Excel files (*.xlsx)', '.xlsx'
+        else:  # DAT
+            filter_, default_ext = 'DAT files (*.dat)', '.dat'
+
+        file_path, _ = QFileDialog.getSaveFileName(
+            self.parent,
+            f'Export {current_tab_name} as {format_choice}',
+            f'{current_tab_name}{default_ext}',
+            filter_
+        )
+        if not file_path:
+            return
+
+        if format_choice == 'CSV':
+            self.export_to_csv(current_table, file_path)
+        elif format_choice == 'Excel':
+            self.export_to_excel(current_table, file_path)
+        else:
+            self.export_to_dat(current_table, current_tab_name, file_path)
+
+    def export_current_property(self):
+        """Export the currently visible table to various formats"""
+        tab_widget = getattr(self.parent, 'materialPropertiesTableWidget', None)
+        if not tab_widget or tab_widget.count() == 0:
+            QMessageBox.information(
+                self.parent,
+                'No Table Open',
+                'No table is currently open to export.'
+            )
+            return
+
+        # Get current tab
+        current_table = tab_widget.currentWidget()
+        current_tab_name = tab_widget.tabText(tab_widget.currentIndex())
+        
+        # Ask for export format
+        format_choice, ok = QInputDialog.getItem(
+            self.parent,
+            'Export Format',
+            'Choose export format:',
+            ['CSV', 'Excel (.xlsx)', 'DAT File'],
+            0,
+            False
+        )
+        
+        if not ok:
+            return
+            
+        # Get file path based on format
+        if format_choice == 'CSV':
+            file_path, _ = QFileDialog.getSaveFileName(
+                self.parent,
+                f'Export {current_tab_name} as CSV',
+                f'{current_tab_name}.csv',
+                'CSV files (*.csv)'
+            )
+            if file_path:
+                self.export_to_csv(current_table, file_path)
+                
+        elif format_choice == 'Excel (.xlsx)':
+            file_path, _ = QFileDialog.getSaveFileName(
+                self.parent,
+                f'Export {current_tab_name} as Excel',
+                f'{current_tab_name}.xlsx',
+                'Excel files (*.xlsx)'
+            )
+            if file_path:
+                self.export_to_excel(current_table, file_path)
+                
+        elif format_choice == 'DAT File':
+            file_path, _ = QFileDialog.getSaveFileName(
+                self.parent,
+                f'Export {current_tab_name} as DAT',
+                f'{current_tab_name}.dat',
+                'DAT files (*.dat)'
+            )
+            if file_path:
+                self.export_to_dat(current_table, current_tab_name, file_path)
+
+    def export_to_csv(self, table, file_path):
+        """Export table to CSV format"""
+        try:
+            # Get table data
+            data = []
+            headers = [table.horizontalHeaderItem(i).text() if table.horizontalHeaderItem(i) else f"Column {i+1}" 
+                      for i in range(table.columnCount())]
+            data.append(headers)
+            
+            for row in range(table.rowCount()):
+                row_data = []
+                for col in range(table.columnCount()):
+                    item = table.item(row, col)
+                    row_data.append(item.text() if item else "")
+                data.append(row_data)
+            
+            # Save to CSV
+            df = pd.DataFrame(data[1:], columns=data[0])
+            df.to_csv(file_path, index=False)
+            
+            QMessageBox.information(
+                self.parent,
+                'Export Successful',
+                f'Table exported successfully to {file_path}'
+            )
+        except Exception as e:
+            QMessageBox.critical(
+                self.parent,
+                'Export Failed',
+                f'Failed to export to CSV: {str(e)}'
+            )
+
+    def export_to_excel(self, table, file_path):
+        """Export table to Excel format"""
+        try:
+            # Get table data
+            data = []
+            headers = [table.horizontalHeaderItem(i).text() if table.horizontalHeaderItem(i) else f"Column {i+1}" 
+                      for i in range(table.columnCount())]
+            data.append(headers)
+            
+            for row in range(table.rowCount()):
+                row_data = []
+                for col in range(table.columnCount()):
+                    item = table.item(row, col)
+                    row_data.append(item.text() if item else "")
+                data.append(row_data)
+            
+            # Save to Excel
+            df = pd.DataFrame(data[1:], columns=data[0])
+            df.to_excel(file_path, index=False)
+            
+            QMessageBox.information(
+                self.parent,
+                'Export Successful',
+                f'Table exported successfully to {file_path}'
+            )
+        except Exception as e:
+            QMessageBox.critical(
+                self.parent,
+                'Export Failed',
+                f'Failed to export to Excel: {str(e)}'
+            )
+
+    def export_to_dat(self, table, material_name, file_path):
+        """Export table to DAT format following the specified template"""
+        try:
+            # Create the DAT content
+            dat_content = []
+            dat_content.append("$ENTER MATERIAL")
+            dat_content.append("!—————————————————————————")
+            dat_content.append(f"$MATERIAL NAME = {material_name}")
+            dat_content.append("TYPE = ISO")  # Default type, can be modified
+            dat_content.append("!")
+            
+            # Process table data to create appropriate DAT entries
+            for row in range(table.rowCount()):
+                for col in range(table.columnCount()):
+                    header_item = table.horizontalHeaderItem(col)
+                    header = header_item.text() if header_item else f"Column {col+1}"
+                    
+                    item = table.item(row, col)
+                    value = item.text() if item else ""
+                    
+                    if value.strip():  # Only add non-empty values
+                        # Map common property names to DAT format
+                        dat_entry = self.map_property_to_dat_format(header, value)
+                        if dat_entry:
+                            dat_content.extend(dat_entry)
+            
+            dat_content.append("!")
+            dat_content.append("$END MATERIAL")
+            dat_content.append("!—————————————————————————")
+            dat_content.append("$EXIT MATERIAL")
+            
+            # Write to file
+            with open(file_path, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(dat_content))
+            
+            QMessageBox.information(
+                self.parent,
+                'Export Successful',
+                f'Table exported successfully to DAT format: {file_path}'
+            )
+        except Exception as e:
+            QMessageBox.critical(
+                self.parent,
+                'Export Failed',
+                f'Failed to export to DAT: {str(e)}'
+            )
+
+    def map_property_to_dat_format(self, property_name, value):
+        """Map property names to DAT format entries"""
+        # Clean the property name and value
+        prop_lower = property_name.lower().strip()
+        val_clean = value.strip()
+        
+        # Property mapping dictionary
+        property_mappings = {
+            'density': ['$DENSITY GENERAL INPUT = DATA', f'{val_clean} ! material density'],
+            'conductivity': ['$CONDUCTIVITY GENERAL INPUT = DATA', f'{val_clean} ! thermal conductivity'],
+            'thermal conductivity': ['$CONDUCTIVITY GENERAL INPUT = DATA', f'{val_clean} ! thermal conductivity'],
+            'young modulus': ['$ELASTIC GENERAL INPUT = DATA', f'{val_clean} 0.3 ! Young\'s modulus and Poisson\'s ratio'],
+            'youngs modulus': ['$ELASTIC GENERAL INPUT = DATA', f'{val_clean} 0.3 ! Young\'s modulus and Poisson\'s ratio'],
+            'elastic modulus': ['$ELASTIC GENERAL INPUT = DATA', f'{val_clean} 0.3 ! Young\'s modulus and Poisson\'s ratio'],
+            'poisson ratio': ['$ELASTIC GENERAL INPUT = DATA', f'200000 {val_clean} ! Young\'s modulus and Poisson\'s ratio'],
+            'poissons ratio': ['$ELASTIC GENERAL INPUT = DATA', f'200000 {val_clean} ! Young\'s modulus and Poisson\'s ratio'],
+            'heat capacity': ['$HEATCAP GENERAL INPUT = DATA', f'{val_clean} ! specific heat'],
+            'specific heat': ['$HEATCAP GENERAL INPUT = DATA', f'{val_clean} ! specific heat'],
+            'thermal expansion': ['$THERMEXP GENERAL INPUT = DATA', f'{val_clean} ! thermal expansion coefficient'],
+            'expansion coefficient': ['$THERMEXP GENERAL INPUT = DATA', f'{val_clean} ! thermal expansion coefficient'],
+            'damping': ['$DAMPING GENERAL INPUT = DATA', f'{val_clean} ! structural damping factor'],
+            'viscosity': ['$VISCOSITY GENERAL INPUT = DATA', f'{val_clean} ! viscoplastic parameters'],
+        }
+        
+        # Try to find a matching property
+        for key, dat_format in property_mappings.items():
+            if key in prop_lower:
+                return dat_format
+        
+        # If no specific mapping found, create a generic comment
+        return [f'! {property_name} = {val_clean}']
+
+    def save_all_properties(self):
+        """Save all open tables back to their respective CSV files"""
+        tab_widget = getattr(self.parent, 'materialPropertiesTableWidget', None)
+        if not tab_widget or tab_widget.count() == 0:
+            QMessageBox.information(
+                self.parent,
+                'No Tables Open',
+                'No tables are currently open to save.'
+            )
+            return
+
+        success_count = 0
+        error_count = 0
+        errors = []
+
+        # Iterate through all open tabs
+        for i in range(tab_widget.count()):
+            table = tab_widget.widget(i)
+            tab_name = tab_widget.tabText(i)
+            
+            try:
+                # Determine the item type and raw name from the tab
+                item_info = self.get_item_info_from_tab_name(tab_name)
+                if item_info:
+                    item_type, raw_name = item_info
+                    self.save_table_to_csv(table, item_type, raw_name, tab_name)
+                    success_count += 1
+                else:
+                    errors.append(f"Could not determine type for tab: {tab_name}")
+                    error_count += 1
+            except Exception as e:
+                errors.append(f"Error saving {tab_name}: {str(e)}")
+                error_count += 1
+
+        # Show results
+        if success_count > 0 and error_count == 0:
+            QMessageBox.information(
+                self.parent,
+                'Save Successful',
+                f'Successfully saved {success_count} table(s) to CSV files.'
+            )
+        elif success_count > 0 and error_count > 0:
+            QMessageBox.warning(
+                self.parent,
+                'Partial Save',
+                f'Saved {success_count} table(s) successfully.\n'
+                f'{error_count} table(s) had errors:\n' + '\n'.join(errors)
+            )
+        else:
+            QMessageBox.critical(
+                self.parent,
+                'Save Failed',
+                f'Failed to save tables:\n' + '\n'.join(errors)
+            )
+
+    def get_item_info_from_tab_name(self, tab_name):
+        """Get item type and raw name from tab name by searching the tree"""
+        tree = self.parent.materialManagementTreeWidget
+        
+        # First, try direct mapping for CO2 emission items that don't have tree subitems
+        co2_emission_mapping = {
+            'Material Carbon Emission (Mold)': ('co2_mold_item', None),
+            'Material Carbon Emission (Batch)': ('co2_batch_item', None),
+            'Process Carbon Emission': ('co2_process_item', None),
+            'Energy Carbon Emission': ('co2_energy_item', None)
+        }
+        
+        if tab_name in co2_emission_mapping:
+            return co2_emission_mapping[tab_name]
+        
+        # Search through all items in the tree for material items
+        for i in range(tree.topLevelItemCount()):
+            category = tree.topLevelItem(i)
+            for j in range(category.childCount()):
+                subcategory = category.child(j)
+                
+                # Check direct subcategory items (like CO2 emission items)
+                if subcategory.text(0) == tab_name:
+                    item_type = subcategory.data(0, Qt.UserRole)
+                    raw_name = subcategory.data(0, Qt.UserRole + 1)
+                    if item_type:
+                        return item_type, raw_name
+                
+                # Check sub-items under subcategories
+                for k in range(subcategory.childCount()):
+                    item = subcategory.child(k)
+                    if item.text(0) == tab_name:
+                        item_type = item.data(0, Qt.UserRole)
+                        raw_name = item.data(0, Qt.UserRole + 1)
+                        return item_type, raw_name
+        
+        return None
+
+    def save_table_to_csv(self, table, item_type, raw_name, tab_name):
+        """Save a specific table to its corresponding CSV file"""
+        if item_type in ['co2_mold_item', 'co2_batch_item']:
+            self.save_emission_table(table, item_type)
+        elif item_type in ['mold_item', 'batch_item', 'static_item']:
+            self.save_property_table(table, item_type, raw_name)
+        elif item_type == 'dynamic_item':
+            self.save_dynamic_table(table, raw_name)
+        elif item_type in ['co2_process_item', 'co2_energy_item']:
+            self.save_direct_csv_table(table, item_type)
+        else:
+            raise ValueError(f"Unknown item type: {item_type}")
+
+    def save_emission_table(self, table, item_type):
+        """Save emission table back to CO2 emission CSV"""
+        if item_type in ['co2_mold_item', 'co2_batch_item']:
+            # These are filtered views of the main CO2 emission CSV
+            path = os.path.join(self.base_dir, self.csv_paths['co2_emission'])
+            
+            # Read the original CSV to get the structure
+            df_original = pd.read_csv(path, sep=';', engine='python')
+            
+            # Get current table data
+            table_data = self.get_table_data(table)
+            
+            # Determine which categories this table represents
+            if item_type == 'co2_mold_item':
+                categories = ['Sand', 'Binder', 'Mold Additive']
+            else:  # co2_batch_item
+                categories = ['Batch', 'Melt Additive']  # Note: includes the typo if it exists
+            
+            # Remove old data for these categories
+            mask = ~df_original['Category'].astype(str).str.strip().str.lower().isin([cat.lower() for cat in categories])
+            # Also handle "Melt Addtive" typo for batch items
+            if item_type == 'co2_batch_item':
+                mask = mask & ~df_original['Category'].astype(str).str.contains('melt', case=False, na=False)
+            
+            df_filtered = df_original[mask]
+            
+            # Add new data from table
+            df_new = pd.DataFrame.from_records(table_data[1:], columns=table_data[0])
+            
+            # Combine and save
+            df_combined = pd.concat([df_filtered, df_new], ignore_index=True)
+            df_combined.to_csv(path, sep=';', index=False)
+        else:
+            # For process and energy emissions, save directly to their own CSV files
+            self.save_direct_csv_table(table, item_type)
+
+    def save_property_table(self, table, item_type, raw_name):
+        """Save property table back to the respective properties CSV"""
+        csv_key_map = {
+            'mold_item': 'mold_properties',
+            'batch_item': 'batch_properties',
+            'static_item': 'static_properties'
+        }
+        
+        csv_key = csv_key_map[item_type]
+        path = os.path.join(self.base_dir, self.csv_paths[csv_key])
+        name_col = self.name_cols[csv_key]
+        
+        # Read original CSV
+        df_original = pd.read_csv(path, sep=';')
+        
+        # Remove existing data for this material
+        df_filtered = df_original[df_original[name_col] != raw_name]
+        
+        # Get table data and convert to proper format
+        headers = [table.horizontalHeaderItem(i).text() if table.horizontalHeaderItem(i) else f"Column {i+1}" 
+                  for i in range(table.columnCount())]
+        
+        new_rows = []
+        for row in range(table.rowCount()):
+            for col in range(table.columnCount()):
+                item = table.item(row, col)
+                cell_value = item.text() if item else ""
+                
+                # Split value and unit (assuming format "value unit")
+                parts = cell_value.strip().split()
+                if len(parts) >= 2:
+                    value = ' '.join(parts[:-1])  # Everything except last part
+                    unit = parts[-1]  # Last part
+                elif len(parts) == 1:
+                    value = parts[0]
+                    unit = ""
+                else:
+                    value = ""
+                    unit = ""
+                
+                new_row = {
+                    name_col: raw_name,
+                    'Property': headers[col],
+                    'Value': value,
+                    'Unit': unit
+                }
+                new_rows.append(new_row)
+        
+        # Create DataFrame from new rows
+        df_new = pd.DataFrame(new_rows)
+        
+        # Combine and save
+        df_combined = pd.concat([df_filtered, df_new], ignore_index=True)
+        df_combined.to_csv(path, sep=';', index=False)
+
+    def save_dynamic_table(self, table, raw_name):
+        """Save dynamic properties table"""
+        path = os.path.join(self.base_dir, self.csv_paths['dynamic_properties'])
+        
+        # Read original CSV
+        df_original = pd.read_csv(path, sep=';')
+        
+        # Remove existing data for this material
+        df_filtered = df_original[df_original['Material Grade'] != raw_name]
+        
+        # Get table data
+        table_data = self.get_table_data(table)
+        headers = table_data[0]
+        
+        # Create new rows
+        new_rows = []
+        for row_data in table_data[1:]:
+            row_dict = {'Material Grade': raw_name}
+            for i, header in enumerate(headers):
+                if i < len(row_data):
+                    row_dict[header] = row_data[i]
+                else:
+                    row_dict[header] = ""
+            new_rows.append(row_dict)
+        
+        # Create DataFrame from new rows
+        df_new = pd.DataFrame(new_rows)
+        
+        # Combine and save
+        df_combined = pd.concat([df_filtered, df_new], ignore_index=True)
+        df_combined.to_csv(path, sep=';', index=False)
+
+    def save_direct_csv_table(self, table, item_type):
+        """Save tables that correspond directly to a CSV file"""
+        csv_key_map = {
+            'co2_process_item': 'process_emission',
+            'co2_energy_item': 'energy_emission'
+        }
+        
+        csv_key = csv_key_map.get(item_type)
+        if not csv_key:
+            raise ValueError(f"No CSV mapping for item type: {item_type}")
+        
+        path = os.path.join(self.base_dir, self.csv_paths[csv_key])
+        
+        # Get table data
+        table_data = self.get_table_data(table)
+        
+        # Create DataFrame and save
+        df = pd.DataFrame.from_records(table_data[1:], columns=table_data[0])
+        df.to_csv(path, sep=';', index=False)
+
+    def get_table_data(self, table):
+        """Extract all data from a table as list of lists"""
+        data = []
+        
+        # Get headers
+        headers = []
+        for col in range(table.columnCount()):
+            header_item = table.horizontalHeaderItem(col)
+            headers.append(header_item.text() if header_item else f"Column {col+1}")
+        data.append(headers)
+        
+        # Get row data
+        for row in range(table.rowCount()):
+            row_data = []
+            for col in range(table.columnCount()):
+                item = table.item(row, col)
+                row_data.append(item.text() if item else "")
+            data.append(row_data)
+        
+        return data
 
     def populate_initial_structure(self):
         tw = self.parent.materialManagementTreeWidget
@@ -364,7 +942,6 @@ class MaterialsManagement(QObject):
         if typ.endswith('_item'):
             self.open_material_table(name, typ, name)
 
-
     def rename_item(self, item):
         old = item.text(0)
         new, ok = QInputDialog.getText(self.parent.materialManagementTreeWidget, 'Rename', 'New:', text=old)
@@ -444,7 +1021,6 @@ class MaterialsManagement(QObject):
         # Add tab
         tab.addTab(tbl, label)
         tab.setCurrentWidget(tbl)
-
 
     def load_property_table(self, table, typ, raw_name):
         key_map = {
@@ -740,26 +1316,154 @@ class MaterialsManagement(QObject):
         self.materialAdded.emit(self.get_category_name(parent_node), name)
         # Open its table
         self.open_material_table(name, typ, name)
+        
+    def setup_import_property_button(self):
+        """Setup the importPropertyBtn to show menu with Import options"""
+        import_btn = getattr(self.parent, 'importPropertyBtn', None)
+        if import_btn:
+            import_btn.clicked.connect(self.show_import_property_menu)
 
-    def add_item(self, parent):
-        text, ok = QInputDialog.getText(
-            self.parent.materialManagementTreeWidget, 'Add Item', 'Name:'
+    def show_import_property_menu(self):
+        """Show menu with Import options for each property type"""
+        menu = QMenu(self.parent)
+        specs = [
+            ('Mold Property',    'mold_item',    'Mold'),
+            ('Batch Property',   'batch_item',   'Batch'),
+            ('Static Property',  'static_item',  'Static Properties'),
+            ('Dynamic Property', 'dynamic_item', 'Dynamic Properties'),
+        ]
+        for label, typ, subtext in specs:
+            act = menu.addAction(label)
+            act.triggered.connect(lambda _=False, t=typ, s=subtext: self.import_property(t, s))
+        btn = self.parent.importPropertyBtn
+        pos = btn.mapToGlobal(QPoint(0, btn.height()))
+        menu.exec(pos)
+
+    def import_property(self, typ, subtext):
+        """
+        Ask user for a CSV/Excel file, read it into a DataFrame,
+        add it to the tree under `subtext`, and open it in a table.
+        """
+        # 1. Ask for file
+        path, _ = QFileDialog.getOpenFileName(
+            self.parent,
+            f"Import {subtext} Data",
+            "",
+            "CSV files (*.csv);;Excel files (*.xls *.xlsx)"
         )
-        if not (ok and text.strip()):
+        if not path:
             return
-        name = text.strip()
-        role_map = {
-            'Mold': 'mold_item',
-            'Batch': 'batch_item',
-            'Static Properties': 'static_item',
-            'Dynamic Properties': 'dynamic_item'
-        }
-        typ = role_map.get(parent.text(0), 'item')
-        ni = QTreeWidgetItem(parent)
-        ni.setText(0, name)
-        ni.setData(0, Qt.UserRole, typ)
-        ni.setData(0, Qt.UserRole + 1, name)
-        parent.setExpanded(True)
-        self.materialAdded.emit(self.get_category_name(parent), name)
-        if typ.endswith('_item'):
-            self.open_material_table(name, typ, name)
+
+        # 2. Read into pandas
+        try:
+            if path.lower().endswith(('.xls', '.xlsx')):
+                df = pd.read_excel(path)
+            else:
+                df = pd.read_csv(path, sep=None, engine='python')
+        except Exception as e:
+            QMessageBox.critical(self.parent, "Import Failed", f"Could not read file:\n{e}")
+            return
+
+        # 3. Prompt for a display name
+        name, ok = QInputDialog.getText(
+            self.parent, "Property Name", "Display name for this imported data:", text=os.path.basename(path)
+        )
+        if not ok or not name.strip():
+            return
+        name = name.strip()
+
+        # 4. Find the correct subcategory node in the tree
+        tree = self.parent.materialManagementTreeWidget
+        parent_node = None
+        for i in range(tree.topLevelItemCount()):
+            cat = tree.topLevelItem(i)
+            for j in range(cat.childCount()):
+                sub = cat.child(j)
+                if sub.text(0) == subtext:
+                    parent_node = sub
+                    break
+            if parent_node:
+                break
+        if not parent_node:
+            QMessageBox.warning(self.parent, "Import Error", f"Could not find '{subtext}' section in the tree.")
+            return
+
+        # 5. Add tree item
+        it = QTreeWidgetItem(parent_node)
+        it.setText(0, name)
+        it.setData(0, Qt.UserRole, typ)
+        # we store the DataFrame in the item so we can retrieve it later
+        it.setData(0, Qt.UserRole + 1, df)
+        parent_node.setExpanded(True)
+        self.materialAdded.emit(self.get_category_name(parent_node), name)
+
+        # 6. Open it immediately
+        self.open_imported_table(name, typ, df)
+        
+        
+    def open_imported_table(self, label, typ, df):
+        tab = self.parent.materialPropertiesTableWidget
+        # avoid duplicate tabs
+        for i in range(tab.count()):
+            if tab.tabText(i) == label:
+                tab.setCurrentIndex(i)
+                return
+
+        tbl = QTableWidget()
+        # populate from DataFrame
+        tbl.setColumnCount(len(df.columns))
+        tbl.setRowCount(len(df))
+        tbl.setHorizontalHeaderLabels(df.columns.tolist())
+        for r, row in df.iterrows():
+            for c, col in enumerate(df.columns):
+                tbl.setItem(r, c, QTableWidgetItem(str(row[col])))
+
+        # setup undo/redo & context menus exactly like open_material_table does
+        tbl.undo_manager = TableUndoRedoManager(tbl)
+        tbl.itemChanged.connect(lambda: self.on_table_item_changed(tbl))
+        QShortcut(QKeySequence.Undo, tbl).activated.connect(lambda: self.undo_table_action(tbl))
+        QShortcut(QKeySequence.Redo, tbl).activated.connect(lambda: self.redo_table_action(tbl))
+        tbl.customContextMenuRequested.connect(lambda pos: self.show_table_context_menu(tbl, pos))
+        tbl.setContextMenuPolicy(Qt.CustomContextMenu)
+
+        # nice resizing
+        hdr = tbl.horizontalHeader()
+        hdr.setStretchLastSection(True)
+        hdr.setSectionResizeMode(QHeaderView.ResizeToContents)
+
+        # save initial state
+        tbl.undo_manager.save_state("Imported table")
+
+        tab.addTab(tbl, label)
+        tab.setCurrentWidget(tbl)
+        
+        
+    def setup_info_property_button(self):
+        """Show a window describing all the page buttons"""
+        info_btn = getattr(self.parent, 'infoPropertyBtn', None)
+        if info_btn:
+            info_btn.clicked.connect(self.show_info_property_window)
+
+    def show_info_property_window(self):
+        html = """
+        <html>
+        <body>
+            <h3>Properties Page Buttons</h3>
+            <table cellspacing="4" cellpadding="4">
+            <tr><td><b>New Property</b></td><td>Create a blank property under Mold, Batch, Static, or Dynamic</td></tr>
+            <tr><td><b>Import Property</b></td><td>Load a CSV or Excel file as a new property</td></tr>
+            <tr><td><b>Add Item</b></td><td>Add a Row or Column to the current table</td></tr>
+            <tr><td><b>Delete Item</b></td><td>Delete the selected Row or Column from the table</td></tr>
+            <tr><td><b>Save Properties</b></td><td>Write all open tables back to their CSV files</td></tr>
+            <tr><td><b>Info Property</b></td><td>Show this information window</td></tr>
+            </table>
+            <p>You can also right-click on any table or library item for more actions.</p>
+        </body>
+        </html>
+        """
+
+        msg = QMessageBox(self.parent)
+        msg.setWindowTitle("Properties Page Info")
+        msg.setTextFormat(Qt.RichText)
+        msg.setText(html)
+        msg.exec()

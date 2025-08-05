@@ -1,39 +1,38 @@
 Category;Material Name;Carbon Emission Factor (kg CO2e/kg);Ecoinvent Dataset Reference / Source;Notes/Assumptions
-Sand;Silica Sand (dried);0.00478;`silica sand, dried {GLO}`;silica sand production, dried
-Sand;Chromite Sand;0.0743;`chromite ore concentrate {GLOBAL}`;market for chromite ore concentrate
-Sand;Zircon Sand;0.66;"Zircon Industry Association (2019) LCA study, using Ecoinvent v3.8. Dataset: ""Zircon Sand (Mining and Wet & Dry Separation)"". E.g., `zircon {RoW}`";market for zircon
-Sand;Olivine Sand;N/A;N/A;NDEI: No Direct Ecoinvent GWP for olivine production identified in reviewed sources. discusses olivine for carbon sequestration, not production GWP.
-Sand;Chamotte Sand;0.007651;https://doi.org/10.1016/j.conbuildmat.2023.133101;"NDEI: Ecoinvent dataset for calcined fireclay or chamotte production not specifically identified. Would require search for ""fireclay, calcined""."
-Binder;Bentonite;0.154;`bentonite {GLO}`;market for bentonite
-Binder;Kaolin (Dry Milled) / Kaolinite;0.21;`kaolin, dry milled {RoW}`;kaolin production, dry milled
-Binder;Phenol Formaldehyde (PF) Resin;3.01;`phenolic resin {RoW}`;phenolic resin production
-Binder;Furan Resin;4.7;Tumolva, Terence & Kubouchi, Masatoshi & Aoki, S. & SAKAI, Tetsuya. (2011). Evaluating the carbon storage potential of furan resin-based green composites. ICCM International Conferences on Composite Materials. ;NDEI: Direct Ecoinvent GWP for furan resin or furfuryl alcohol production not identified. A literature-based calculation (not direct Ecoinvent GWP100) suggests 4.698 kg CO2e/kg.
-Binder;Polyurethane (PU) Resin (generic);5.8;Proxy: `polyurethane, rigid foam {RER}`;polyurethane rigid foam production
-Binder;Sodium Silicate;1.06;`sodium silicate, without water, in 37% solution state {RoW}`;market for
-Binder;Phenolic Urethane;N/A;;
-Binder;Shell Process Resins;N/A;;
-Binder;Portland Cement (CEM I);0.907;`cement, Portland {RoW}`;cement production, Portland
-Mold Additive;Coal Dust (as Hard Coal, production);2.42;https://www.360energy.net/resources/post/how-using-energy-creates-carbon-emissions#:~:text=Since%2066%25%20of%201%20kg,2.42%20kg%20of%20carbon%20dioxide.;"NDEI: Specific Ecoinvent GWP for ""hard coal, at mine"" or ""coal dust production"" not identified. Production GWP is expected to be low combustion GWP is much higher. For illustrative Green Sand calculation, a GWP of 0.03 was assumed for production."
-Mold Additive;Corn Flour (Maize Starch);1.1;http://dx.doi.org/10.1016/j.jclepro.2012.12.035;market for starch, maize
-Mold Additive;Wood Flour (as wood chips, dried);0.027;Proxy: `wood chips, softwood, dried, from forest {RER}`;market for
-Mold Additive;Silica Flour (Pulverized Silica);0.0227;https://doi.org/10.1016/j.resconrec.2022.106171;NDEI: Direct Ecoinvent GWP for silica flour production not identified. Calculated as (GWP Silica Sand) + (GWP Grinding Energy).
-Mold Additive;Iron Oxide (synthetic red);1.78;`iron oxide, synthetic, red {GLO}`;iron oxide production, synthetic, red
-Mold Additive;Pitch (Coal Tar Pitch);1.02;`pitch {GLO}`;market for pitch
-Mold Additive;Graphite (natural);0.611;`graphite production {RoW}`;market for graphite
-Batch;Pig Iron;2;;
+Batch;Pig Iron;2.0;;
 Batch;Steel Scrap;0.12;;
 Batch;Direct Reduced Iron (DRI);1.35;;
-Batch;Foundry Returns;N/A;;
+Batch;Foundry Returns;;;
 Melt Addtive;Metallurgical Coke;0.835;;
-Melt Addtive;Graphitized Petroleum Coke (GPC);9;;
-Melt Addtive;Calcined Petroleum Coke (CPC);N/A;;
-Melt Addtive;Calcined Anthracite Coal (CAC);N/A;;
-Melt Addtive;Graphite Electrode Scrap;N/A;;
+Melt Addtive;Graphitized Petroleum Coke (GPC);9.0;;
+Melt Addtive;Calcined Petroleum Coke (CPC);;;
+Melt Addtive;Calcined Anthracite Coal (CAC);;;
+Melt Addtive;Graphite Electrode Scrap;;;
 Melt Addtive;Ferrosilicon ;3.4;;
-Melt Addtive;High Carbon Ferromanganese;6;;
-Melt Addtive;Ferrochromium ;3;;
+Melt Addtive;High Carbon Ferromanganese;6.0;;
+Melt Addtive;Ferrochromium ;3.0;;
 Melt Addtive;Nickel ;10.3;;
 Melt Addtive;Copper ;4.1;;
 Melt Addtive;Ferromolybdenum;14.8;;
 Melt Addtive;Tin (Pure);0.006632;;
-
+Sand;Silica Sand (dried);0.00478;;
+Sand;Chromite Sand;0.0743;;
+Sand;Zircon Sand;0.66;;
+Sand;Olivine Sand;;;
+Sand;Chamotte Sand;0.007651;;
+Binder;Bentonite;0.154;;
+Binder;Kaolin (Dry Milled) / Kaolinite;0.21;;
+Binder;Phenol Formaldehyde (PF) Resin;3.01;;
+Binder;Furan Resin;4.7;;
+Binder;Polyurethane (PU) Resin (generic);5.8;;
+Binder;Sodium Silicate;1.06;;
+Binder;Phenolic Urethane;;;
+Binder;Shell Process Resins;;;
+Binder;Portland Cement (CEM I);0.907;;
+Mold Additive;Coal Dust (as Hard Coal, production);2.42;;
+Mold Additive;Corn Flour (Maize Starch);1.1;;
+Mold Additive;Wood Flour (as wood chips, dried);0.027;;
+Mold Additive;Silica Flour (Pulverized Silica);0.0227;;
+Mold Additive;Iron Oxide (synthetic red);1.78;;
+Mold Additive;Pitch (Coal Tar Pitch);1.02;;
+Mold Additive;Graphite (natural);0.611;;

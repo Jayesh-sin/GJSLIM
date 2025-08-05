@@ -23,7 +23,7 @@ class Functions(Ui_MainWindow):
         # Maximize/Restore button action
         self.maximBtn.clicked.connect(lambda: Functions.toggleMaximizeRestore(self))
         #Set the home page
-        self.stackedWidget_2.setCurrentWidget(self.materialPropertyLibPage)
+        self.stackedWidget_2.setCurrentWidget(self.homePage)
         # Drop shadow effect for visual enhancement
         self.shadow = QGraphicsDropShadowEffect(self)
         self.shadow.setBlurRadius(15)
@@ -113,6 +113,8 @@ class Functions(Ui_MainWindow):
         self.pushButton_2.clicked.connect(lambda: TopologyPlotting.plot_selected_data(self))
         # Add this new line for HDF to CSV export
         self.topoPlotExport.clicked.connect(lambda: TopologyPlotting.export_hdf_to_csv(self))
+        self.materialManagementMenuBtn.clicked.connect(lambda: Functions.subBtnClidked(self, self.materialPropertyLibPage))
+        self.fileTransformMenuBtn.clicked.connect(lambda: Functions.subBtnClidked(self, self.fileTransformationPage))
         
         
     def subBtnClidked(self, page):
