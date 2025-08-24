@@ -23,7 +23,7 @@ class Functions(Ui_MainWindow):
         # Maximize/Restore button action
         self.maximBtn.clicked.connect(lambda: Functions.toggleMaximizeRestore(self))
         #Set the home page
-        self.stackedWidget_2.setCurrentWidget(self.homePage)
+        self.stackedWidget_2.setCurrentWidget(self.visualizationTab)
         # Drop shadow effect for visual enhancement
         self.shadow = QGraphicsDropShadowEffect(self)
         self.shadow.setBlurRadius(15)

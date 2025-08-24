@@ -16,12 +16,12 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QMainWindow, QPushButton, QSizePolicy, QStackedWidget,
-    QTabWidget, QTableWidget, QTableWidgetItem, QTreeView,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+    QGroupBox, QHBoxLayout, QHeaderView, QLabel,
+    QLineEdit, QMainWindow, QPushButton, QSizePolicy,
+    QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
+    QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+    QWidget)
 from . import resources_rc
-
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -36,7 +36,7 @@ class Ui_MainWindow(object):
         self.centeralSheet.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
         self.centeralSheet.setStyleSheet(u"/* General QWidget styling */\n"
 "QWidget {\n"
-"    color: rgb(221, 221, 221);\n"
+"    color: rgb(0,0,0);\n"
 "    font: 10pt \"Segoe UI\";\n"
 "}\n"
 "\n"
@@ -81,8 +81,8 @@ class Ui_MainWindow(object):
 "/* Logo frame with image */\n"
 "#logoFrame {\n"
 "    background-color: rgb(160, 160, 160);\n"
-"    background-image: u"
-                        "rl(:/images/images/PERMAS_Logo.ico);\n"
+"    background-image: url(:/ima"
+                        "ges/images/PERMAS_Logo.ico);\n"
 "    background-position: center;\n"
 "    background-repeat: no-repeat;\n"
 "}\n"
@@ -116,8 +116,8 @@ class Ui_MainWindow(object):
 "    background-repeat: no-repeat;\n"
 "    border: none;\n"
 "    border-left: 20px solid transparent;\n"
-"    background-color: rgb(100,"
-                        " 104, 110); /* Default button color */\n"
+"    background-color: rgb(100, 104, 11"
+                        "0); /* Default button color */\n"
 "    text-align: left;\n"
 "    padding-left: 44px;\n"
 "}\n"
@@ -150,8 +150,8 @@ class Ui_MainWindow(object):
 "/* Pressed State for Buttons */\n"
 "#toolMenu .QPushButton:pressed {\n"
 "    background-color: rgb(140, 144, 150);\n"
-"    color: rgb"
-                        "(255, 255, 255); /* Text color for pressed state */\n"
+"    color: rgb(255, 25"
+                        "5, 255); /* Text color for pressed state */\n"
 "}\n"
 "\n"
 "/* Active/Selected Button Style */\n"
@@ -178,8 +178,8 @@ class Ui_MainWindow(object):
 "\n"
 "#exitFrame .QPushButton:pressed {\n"
 "    background-color: rgb(80, 85, 90); /* Pressed state color */\n"
-"    color: rgb(255, 255, 255); /* Text color for pr"
-                        "essed state */\n"
+"    color: rgb(255, 255, 255); /* Text color for pressed st"
+                        "ate */\n"
 "}\n"
 "\n"
 "/* Extra Left Box Frame Buttons */\n"
@@ -208,8 +208,8 @@ class Ui_MainWindow(object):
 "\n"
 "/* Left Menu Frame */\n"
 "#leftMenuFrame {\n"
-"    border"
-                        "-top: 3px solid rgb(44, 49, 58);\n"
+"    border-top: 3p"
+                        "x solid rgb(44, 49, 58);\n"
 "}\n"
 "\n"
 "/* Top Logo Info */\n"
@@ -222,10 +222,12 @@ class Ui_MainWindow(object):
 "\n"
 "\n"
 "\n"
+"\n"
+"\n"
 "")
-        self.horizontalLayout_17 = QHBoxLayout(self.centeralSheet)
-        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
-        self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_15 = QHBoxLayout(self.centeralSheet)
+        self.horizontalLayout_15.setObjectName(u"horizontalLayout_15")
+        self.horizontalLayout_15.setContentsMargins(0, 0, 0, 0)
         self.bgApp = QFrame(self.centeralSheet)
         self.bgApp.setObjectName(u"bgApp")
         self.bgApp.setMinimumSize(QSize(0, 0))
@@ -237,7 +239,19 @@ class Ui_MainWindow(object):
 "    padding: 6px;                     /* Internal spacing */\n"
 "    font: 10pt \"Segoe UI\";            /* Font style */\n"
 "    border-radius: 4px;               /* Rounded corners */\n"
-"}")
+"}\n"
+"\n"
+"\n"
+"QGroupBox {\n"
+"    border: 1px solid #dcdcdc !important;\n"
+"}\n"
+"\n"
+"QGroupBox::title {\n"
+"    left: 5px;    \n"
+"    bottom:4px;                 /* move horizontally */\n"
+"}\n"
+"\n"
+"")
         self.bgApp.setFrameShape(QFrame.NoFrame)
         self.bgApp.setFrameShadow(QFrame.Raised)
         self.horizontalLayout = QHBoxLayout(self.bgApp)
@@ -927,6 +941,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_11.setContentsMargins(0, 0, 0, 0)
         self.label_13 = QLabel(self.titleFrame)
         self.label_13.setObjectName(u"label_13")
+        self.label_13.setStyleSheet(u"    color: #dcdcdc; /* ultra-light grey text */")
         self.label_13.setMargin(10)
 
         self.horizontalLayout_11.addWidget(self.label_13)
@@ -1285,6 +1300,150 @@ class Ui_MainWindow(object):
         self.horizontalLayout_9.addWidget(self.label_7)
 
         self.stackedWidget_2.addWidget(self.homePage)
+        self.visualizationTab = QWidget()
+        self.visualizationTab.setObjectName(u"visualizationTab")
+        self.verticalLayout_36 = QVBoxLayout(self.visualizationTab)
+        self.verticalLayout_36.setObjectName(u"verticalLayout_36")
+        self.verticalLayout_36.setContentsMargins(9, 9, 9, 9)
+        self.visTabMainFrame = QFrame(self.visualizationTab)
+        self.visTabMainFrame.setObjectName(u"visTabMainFrame")
+        self.visTabMainFrame.setFrameShape(QFrame.StyledPanel)
+        self.visTabMainFrame.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_17 = QHBoxLayout(self.visTabMainFrame)
+        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.mainDataExplorerFrame = QFrame(self.visTabMainFrame)
+        self.mainDataExplorerFrame.setObjectName(u"mainDataExplorerFrame")
+        self.mainDataExplorerFrame.setMaximumSize(QSize(250, 16777215))
+        self.mainDataExplorerFrame.setFrameShape(QFrame.StyledPanel)
+        self.mainDataExplorerFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_37 = QVBoxLayout(self.mainDataExplorerFrame)
+        self.verticalLayout_37.setObjectName(u"verticalLayout_37")
+        self.verticalLayout_37.setContentsMargins(0, 0, 0, 0)
+        self.dataExplrorerFrame = QFrame(self.mainDataExplorerFrame)
+        self.dataExplrorerFrame.setObjectName(u"dataExplrorerFrame")
+        self.dataExplrorerFrame.setMaximumSize(QSize(16777215, 300))
+        self.dataExplrorerFrame.setFrameShape(QFrame.StyledPanel)
+        self.dataExplrorerFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_38 = QVBoxLayout(self.dataExplrorerFrame)
+        self.verticalLayout_38.setObjectName(u"verticalLayout_38")
+        self.verticalLayout_38.setContentsMargins(0, 0, 0, 0)
+        self.frame_16 = QFrame(self.dataExplrorerFrame)
+        self.frame_16.setObjectName(u"frame_16")
+        self.frame_16.setMaximumSize(QSize(16777215, 250))
+        self.frame_16.setFrameShape(QFrame.StyledPanel)
+        self.frame_16.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_19 = QHBoxLayout(self.frame_16)
+        self.horizontalLayout_19.setObjectName(u"horizontalLayout_19")
+        self.horizontalLayout_19.setContentsMargins(0, 0, 0, 0)
+        self.treeWidget = QTreeWidget(self.frame_16)
+        __qtreewidgetitem = QTreeWidgetItem()
+        __qtreewidgetitem.setText(0, u"1");
+        self.treeWidget.setHeaderItem(__qtreewidgetitem)
+        self.treeWidget.setObjectName(u"treeWidget")
+
+        self.horizontalLayout_19.addWidget(self.treeWidget)
+
+
+        self.verticalLayout_38.addWidget(self.frame_16)
+
+        self.btnVisFrame = QFrame(self.dataExplrorerFrame)
+        self.btnVisFrame.setObjectName(u"btnVisFrame")
+        self.btnVisFrame.setMaximumSize(QSize(16777215, 50))
+        self.btnVisFrame.setFrameShape(QFrame.StyledPanel)
+        self.btnVisFrame.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_20 = QHBoxLayout(self.btnVisFrame)
+        self.horizontalLayout_20.setObjectName(u"horizontalLayout_20")
+        self.horizontalLayout_20.setContentsMargins(0, 0, 0, 0)
+        self.addModel = QPushButton(self.btnVisFrame)
+        self.addModel.setObjectName(u"addModel")
+        self.addModel.setMaximumSize(QSize(40, 40))
+        self.addModel.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.addModel.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
+
+        self.horizontalLayout_20.addWidget(self.addModel)
+
+        self.addResults = QPushButton(self.btnVisFrame)
+        self.addResults.setObjectName(u"addResults")
+        self.addResults.setMaximumSize(QSize(40, 40))
+        self.addResults.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.horizontalLayout_20.addWidget(self.addResults)
+
+        self.showResult = QPushButton(self.btnVisFrame)
+        self.showResult.setObjectName(u"showResult")
+        self.showResult.setMaximumSize(QSize(40, 40))
+        self.showResult.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.horizontalLayout_20.addWidget(self.showResult)
+
+        self.pushButton_5 = QPushButton(self.btnVisFrame)
+        self.pushButton_5.setObjectName(u"pushButton_5")
+        self.pushButton_5.setMaximumSize(QSize(40, 40))
+        self.pushButton_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.horizontalLayout_20.addWidget(self.pushButton_5)
+
+        self.pushButton_6 = QPushButton(self.btnVisFrame)
+        self.pushButton_6.setObjectName(u"pushButton_6")
+        self.pushButton_6.setMaximumSize(QSize(40, 40))
+        self.pushButton_6.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.horizontalLayout_20.addWidget(self.pushButton_6)
+
+
+        self.verticalLayout_38.addWidget(self.btnVisFrame)
+
+
+        self.verticalLayout_37.addWidget(self.dataExplrorerFrame)
+
+        self.controlPanelFrame = QFrame(self.mainDataExplorerFrame)
+        self.controlPanelFrame.setObjectName(u"controlPanelFrame")
+        self.controlPanelFrame.setMinimumSize(QSize(0, 100))
+        self.controlPanelFrame.setMaximumSize(QSize(16777215, 16777215))
+        self.controlPanelFrame.setStyleSheet(u"")
+        self.controlPanelFrame.setFrameShape(QFrame.StyledPanel)
+        self.controlPanelFrame.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_40 = QVBoxLayout(self.controlPanelFrame)
+        self.verticalLayout_40.setObjectName(u"verticalLayout_40")
+        self.verticalLayout_40.setContentsMargins(0, 9, 0, 0)
+        self.displayOptionGB = QGroupBox(self.controlPanelFrame)
+        self.displayOptionGB.setObjectName(u"displayOptionGB")
+        self.verticalLayout_44 = QVBoxLayout(self.displayOptionGB)
+        self.verticalLayout_44.setObjectName(u"verticalLayout_44")
+
+        self.verticalLayout_40.addWidget(self.displayOptionGB)
+
+        self.resultVisulaizationGB = QGroupBox(self.controlPanelFrame)
+        self.resultVisulaizationGB.setObjectName(u"resultVisulaizationGB")
+        self.resultVisulaizationGB.setStyleSheet(u"")
+        self.verticalLayout_41 = QVBoxLayout(self.resultVisulaizationGB)
+        self.verticalLayout_41.setObjectName(u"verticalLayout_41")
+
+        self.verticalLayout_40.addWidget(self.resultVisulaizationGB)
+
+        self.informationGB = QGroupBox(self.controlPanelFrame)
+        self.informationGB.setObjectName(u"informationGB")
+
+        self.verticalLayout_40.addWidget(self.informationGB)
+
+
+        self.verticalLayout_37.addWidget(self.controlPanelFrame)
+
+
+        self.horizontalLayout_17.addWidget(self.mainDataExplorerFrame)
+        
+        self.splittedViewFrame = QFrame(self.visTabMainFrame)
+        self.splittedViewFrame.setObjectName(u"splittedViewFrame")
+        self.splittedViewFrame.setFrameShape(QFrame.StyledPanel)
+        self.splittedViewFrame.setFrameShadow(QFrame.Raised)
+
+        self.horizontalLayout_17.addWidget(self.splittedViewFrame, 1)
+
+
+        self.verticalLayout_36.addWidget(self.visTabMainFrame)
+
+        self.stackedWidget_2.addWidget(self.visualizationTab)
         self.topologyPlot = QWidget()
         self.topologyPlot.setObjectName(u"topologyPlot")
         self.topologyPlot.setStyleSheet(u"")
@@ -1341,9 +1500,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_33.setObjectName(u"verticalLayout_33")
         self.verticalLayout_33.setContentsMargins(0, 0, 0, 0)
         self.TopoPlotTreeView = QTreeWidget(self.topoPlotToolView2_2)
-        __qtreewidgetitem = QTreeWidgetItem()
-        __qtreewidgetitem.setText(0, u"File Management");
-        self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem)
+        __qtreewidgetitem1 = QTreeWidgetItem()
+        __qtreewidgetitem1.setText(0, u"File Management");
+        self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem1)
         self.TopoPlotTreeView.setObjectName(u"TopoPlotTreeView")
         self.TopoPlotTreeView.setStyleSheet(u"")
         self.TopoPlotTreeView.setFrameShape(QFrame.StyledPanel)
@@ -1409,8 +1568,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_59.setObjectName(u"verticalLayout_59")
         self.label_12 = QLabel(self.frame_15)
         self.label_12.setObjectName(u"label_12")
-        self.label_12.setStyleSheet(u"color: rgb(0, 0, 0);\n"
-"font: 700 9pt \"Segoe UI\";")
+        self.label_12.setStyleSheet(u"")
 
         self.verticalLayout_59.addWidget(self.label_12)
 
@@ -1430,8 +1588,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_60.setObjectName(u"verticalLayout_60")
         self.label_9 = QLabel(self.frame_11)
         self.label_9.setObjectName(u"label_9")
-        self.label_9.setStyleSheet(u"color: rgb(0, 0, 0);\n"
-"font: 700 9pt \"Segoe UI\";")
+        self.label_9.setStyleSheet(u"")
 
         self.verticalLayout_60.addWidget(self.label_9)
 
@@ -1452,8 +1609,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_61.setObjectName(u"verticalLayout_61")
         self.label_10 = QLabel(self.frame_12)
         self.label_10.setObjectName(u"label_10")
-        self.label_10.setStyleSheet(u"color: rgb(0, 0, 0);\n"
-"font: 700 9pt \"Segoe UI\";")
+        self.label_10.setStyleSheet(u"")
 
         self.verticalLayout_61.addWidget(self.label_10)
 
@@ -1473,8 +1629,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_62.setObjectName(u"verticalLayout_62")
         self.label_11 = QLabel(self.frame_13)
         self.label_11.setObjectName(u"label_11")
-        self.label_11.setStyleSheet(u"color: rgb(0, 0, 0);\n"
-"font: 700 9pt \"Segoe UI\";")
+        self.label_11.setStyleSheet(u"")
 
         self.verticalLayout_62.addWidget(self.label_11)
 
@@ -1656,9 +1811,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_49.setObjectName(u"verticalLayout_49")
         self.verticalLayout_49.setContentsMargins(2, 2, 2, 2)
         self.CO2emissionCastingOperationTreeWidget = QTreeWidget(self.frame_38)
-        __qtreewidgetitem1 = QTreeWidgetItem()
-        __qtreewidgetitem1.setText(0, u"1");
-        self.CO2emissionCastingOperationTreeWidget.setHeaderItem(__qtreewidgetitem1)
+        __qtreewidgetitem2 = QTreeWidgetItem()
+        __qtreewidgetitem2.setText(0, u"1");
+        self.CO2emissionCastingOperationTreeWidget.setHeaderItem(__qtreewidgetitem2)
         self.CO2emissionCastingOperationTreeWidget.setObjectName(u"CO2emissionCastingOperationTreeWidget")
         self.CO2emissionCastingOperationTreeWidget.setStyleSheet(u"")
         self.CO2emissionCastingOperationTreeWidget.setAlternatingRowColors(True)
@@ -1893,9 +2048,9 @@ class Ui_MainWindow(object):
         self.verticalLayout_52.setObjectName(u"verticalLayout_52")
         self.verticalLayout_52.setContentsMargins(5, 0, 5, 0)
         self.castingProcessTreeLibrary = QTreeWidget(self.frame_35)
-        __qtreewidgetitem2 = QTreeWidgetItem()
-        __qtreewidgetitem2.setText(0, u"1");
-        self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem2)
+        __qtreewidgetitem3 = QTreeWidgetItem()
+        __qtreewidgetitem3.setText(0, u"1");
+        self.castingProcessTreeLibrary.setHeaderItem(__qtreewidgetitem3)
         self.castingProcessTreeLibrary.setObjectName(u"castingProcessTreeLibrary")
         self.castingProcessTreeLibrary.setStyleSheet(u"")
         self.castingProcessTreeLibrary.setAlternatingRowColors(True)
@@ -2257,9 +2412,9 @@ class Ui_MainWindow(object):
         self.horizontalLayout_59.setObjectName(u"horizontalLayout_59")
         self.horizontalLayout_59.setContentsMargins(0, 0, 0, 0)
         self.hdfStructureTableWidget = QTreeWidget(self.simDataMangFrame)
-        __qtreewidgetitem3 = QTreeWidgetItem()
-        __qtreewidgetitem3.setText(0, u"1");
-        self.hdfStructureTableWidget.setHeaderItem(__qtreewidgetitem3)
+        __qtreewidgetitem4 = QTreeWidgetItem()
+        __qtreewidgetitem4.setText(0, u"1");
+        self.hdfStructureTableWidget.setHeaderItem(__qtreewidgetitem4)
         self.hdfStructureTableWidget.setObjectName(u"hdfStructureTableWidget")
 
         self.horizontalLayout_59.addWidget(self.hdfStructureTableWidget)
@@ -2301,9 +2456,9 @@ class Ui_MainWindow(object):
         self.horizontalLayout_24.setObjectName(u"horizontalLayout_24")
         self.horizontalLayout_24.setContentsMargins(0, 0, 0, 0)
         self.materialManagementTreeWidget = QTreeWidget(self.frame_23)
-        __qtreewidgetitem4 = QTreeWidgetItem()
-        __qtreewidgetitem4.setText(0, u"1");
-        self.materialManagementTreeWidget.setHeaderItem(__qtreewidgetitem4)
+        __qtreewidgetitem5 = QTreeWidgetItem()
+        __qtreewidgetitem5.setText(0, u"1");
+        self.materialManagementTreeWidget.setHeaderItem(__qtreewidgetitem5)
         self.materialManagementTreeWidget.setObjectName(u"materialManagementTreeWidget")
 
         self.horizontalLayout_24.addWidget(self.materialManagementTreeWidget)
@@ -2652,14 +2807,14 @@ class Ui_MainWindow(object):
         self.horizontalLayout.addWidget(self.contentBox)
 
 
-        self.horizontalLayout_17.addWidget(self.bgApp)
+        self.horizontalLayout_15.addWidget(self.bgApp)
 
         MainWindow.setCentralWidget(self.centeralSheet)
 
         self.retranslateUi(MainWindow)
 
         self.stackedWidget.setCurrentIndex(4)
-        self.stackedWidget_2.setCurrentIndex(4)
+        self.stackedWidget_2.setCurrentIndex(1)
         self.tabWidget_2.setCurrentIndex(0)
 
 
@@ -2718,6 +2873,14 @@ class Ui_MainWindow(object):
         self.maximBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
+        self.addModel.setText(QCoreApplication.translate("MainWindow", u"1", None))
+        self.addResults.setText(QCoreApplication.translate("MainWindow", u"2", None))
+        self.showResult.setText(QCoreApplication.translate("MainWindow", u"3", None))
+        self.pushButton_5.setText(QCoreApplication.translate("MainWindow", u"4", None))
+        self.pushButton_6.setText(QCoreApplication.translate("MainWindow", u"5", None))
+        self.displayOptionGB.setTitle(QCoreApplication.translate("MainWindow", u"Display Option", None))
+        self.resultVisulaizationGB.setTitle(QCoreApplication.translate("MainWindow", u"Result Visualization", None))
+        self.informationGB.setTitle(QCoreApplication.translate("MainWindow", u"Information", None))
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))
         self.topoPlotselectnone.setText(QCoreApplication.translate("MainWindow", u"Select None", None))
         self.topoPlotRemoveEntry.setText(QCoreApplication.translate("MainWindow", u"Remove", None))

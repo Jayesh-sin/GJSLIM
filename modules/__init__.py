@@ -9,5 +9,5 @@ from . topologyPlotting import *
 from . CastingProcess import *
 from . SimulationOverlayer import *
 from . MaterialLibrary import *
-
+from . ModelVis import *
 

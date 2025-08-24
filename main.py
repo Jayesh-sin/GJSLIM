@@ -1,6 +1,9 @@
 import os
 import sys
 import csv      
+
+
+
 from PySide6.QtWidgets import *
 from PySide6.QtCore import Qt, QRect, QPoint, QModelIndex, QDir, QObject, Signal, QEvent
 from PySide6.QtGui import QMouseEvent, QCursor, QColor, QFont
@@ -45,11 +48,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # Tools Module
         data_collector = DataCollector.main(self)
         
+        
+        #visualizer
+        self.model_visualizer = ModelVisualizer(parent=self)
+
         CO2_Emission_Process = CO2EmissionProcess(parent=self)
         
         
         file_transformer = FileTransformer(parent=self)
         material_manager = MaterialsManagement(parent=self)
+        
         
         
         # TopoLogy SubModule Plotting
