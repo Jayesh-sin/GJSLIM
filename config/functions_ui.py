@@ -11,7 +11,7 @@ class Functions(Ui_MainWindow):
         
         # Set the window to be frameless
         self.setWindowFlags(Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        
         
 
         # Close button action
@@ -24,14 +24,7 @@ class Functions(Ui_MainWindow):
         self.maximBtn.clicked.connect(lambda: Functions.toggleMaximizeRestore(self))
         #Set the home page
         self.stackedWidget_2.setCurrentWidget(self.visualizationTab)
-        # Drop shadow effect for visual enhancement
-        self.shadow = QGraphicsDropShadowEffect(self)
-        self.shadow.setBlurRadius(15)
-        self.shadow.setXOffset(0)
-        self.shadow.setYOffset(0)
-        self.shadow.setColor(QColor(0, 0, 0, 100))
-        self.bgApp.setGraphicsEffect(self.shadow)
-        
+
         # RESIZE WINDOW
         self.sizegrip = QSizeGrip(self.frame_size_grip)
         self.sizegrip.setStyleSheet("width: 20px; height: 20px; margin 0px; padding: 0px;")
