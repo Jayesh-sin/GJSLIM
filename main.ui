@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1160</width>
+    <width>1163</width>
     <height>887</height>
    </rect>
   </property>
@@ -783,7 +783,9 @@ QGroupBox::title {
           </size>
          </property>
          <property name="styleSheet">
-          <string notr="true"/>
+          <string notr="true">#extraleftBox * {
+    color: white;
+}</string>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -810,7 +812,7 @@ QGroupBox::title {
           <item>
            <widget class="QStackedWidget" name="stackedWidget">
             <property name="currentIndex">
-             <number>4</number>
+             <number>1</number>
             </property>
             <widget class="QWidget" name="castingSubMenu">
              <property name="maximumSize">
@@ -1110,6 +1112,9 @@ QGroupBox::title {
                      <height>150</height>
                     </size>
                    </property>
+                   <property name="styleSheet">
+                    <string notr="true"/>
+                   </property>
                    <property name="frameShape">
                     <enum>QFrame::StyledPanel</enum>
                    </property>
@@ -1133,6 +1138,22 @@ QGroupBox::title {
                      <number>0</number>
                     </property>
                     <item>
+                     <widget class="QPushButton" name="topoBtn2">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>50</height>
+                       </size>
+                      </property>
+                      <property name="cursor">
+                       <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
+                      <property name="text">
+                       <string>3D Visualization</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
                      <widget class="QPushButton" name="topoBtn1">
                       <property name="minimumSize">
                        <size>
@@ -1145,22 +1166,6 @@ QGroupBox::title {
                       </property>
                       <property name="text">
                        <string>Plot</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QPushButton" name="topoBtn2">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>50</height>
-                       </size>
-                      </property>
-                      <property name="cursor">
-                       <cursorShape>PointingHandCursor</cursorShape>
-                      </property>
-                      <property name="text">
-                       <string>Test2</string>
                       </property>
                      </widget>
                     </item>
@@ -2538,7 +2543,7 @@ background-position: center center;</string>
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
-                           <height>300</height>
+                           <height>250</height>
                           </size>
                          </property>
                          <property name="frameShape">
@@ -2548,6 +2553,9 @@ background-position: center center;</string>
                           <enum>QFrame::Raised</enum>
                          </property>
                          <layout class="QVBoxLayout" name="verticalLayout_38">
+                          <property name="spacing">
+                           <number>5</number>
+                          </property>
                           <property name="leftMargin">
                            <number>0</number>
                           </property>
@@ -2565,7 +2573,7 @@ background-position: center center;</string>
                             <property name="maximumSize">
                              <size>
                               <width>16777215</width>
-                              <height>250</height>
+                              <height>16777215</height>
                              </size>
                             </property>
                             <property name="frameShape">
@@ -2601,6 +2609,12 @@ background-position: center center;</string>
                           </item>
                           <item>
                            <widget class="QFrame" name="btnVisFrame">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>50</height>
+                             </size>
+                            </property>
                             <property name="maximumSize">
                              <size>
                               <width>16777215</width>
@@ -2638,10 +2652,10 @@ background-position: center center;</string>
                                 <cursorShape>PointingHandCursor</cursorShape>
                                </property>
                                <property name="styleSheet">
-                                <string notr="true">background-image: url(:/icon/images/logo/load.png);</string>
+                                <string notr="true">background-image: url(:/icon/images/logo/ChatGPT Image 29. Aug. 2025, 12_06_17.png);</string>
                                </property>
                                <property name="text">
-                                <string>1</string>
+                                <string/>
                                </property>
                               </widget>
                              </item>
@@ -2656,8 +2670,11 @@ background-position: center center;</string>
                                <property name="cursor">
                                 <cursorShape>PointingHandCursor</cursorShape>
                                </property>
+                               <property name="styleSheet">
+                                <string notr="true">background-image: url(:/icon/images/logo/Symbolische Dateiverwaltung-Icons.png);</string>
+                               </property>
                                <property name="text">
-                                <string>2</string>
+                                <string/>
                                </property>
                               </widget>
                              </item>
@@ -2672,13 +2689,16 @@ background-position: center center;</string>
                                <property name="cursor">
                                 <cursorShape>PointingHandCursor</cursorShape>
                                </property>
+                               <property name="styleSheet">
+                                <string notr="true">background-image: url(:/icon/images/logo/Minimalist Schwarzes Auge Symbol.png);</string>
+                               </property>
                                <property name="text">
-                                <string>3</string>
+                                <string/>
                                </property>
                               </widget>
                              </item>
                              <item>
-                              <widget class="QPushButton" name="pushButton_5">
+                              <widget class="QPushButton" name="deleteItems">
                                <property name="maximumSize">
                                 <size>
                                  <width>40</width>
@@ -2688,24 +2708,11 @@ background-position: center center;</string>
                                <property name="cursor">
                                 <cursorShape>PointingHandCursor</cursorShape>
                                </property>
-                               <property name="text">
-                                <string>4</string>
-                               </property>
-                              </widget>
-                             </item>
-                             <item>
-                              <widget class="QPushButton" name="pushButton_6">
-                               <property name="maximumSize">
-                                <size>
-                                 <width>40</width>
-                                 <height>40</height>
-                                </size>
-                               </property>
-                               <property name="cursor">
-                                <cursorShape>PointingHandCursor</cursorShape>
+                               <property name="styleSheet">
+                                <string notr="true">background-image: url(:/icon/images/logo/ChatGPT Image 29. Aug. 2025, 13_35_07.png);</string>
                                </property>
                                <property name="text">
-                                <string>5</string>
+                                <string/>
                                </property>
                               </widget>
                              </item>
@@ -2743,7 +2750,7 @@ background-position: center center;</string>
                            <number>0</number>
                           </property>
                           <property name="topMargin">
-                           <number>9</number>
+                           <number>0</number>
                           </property>
                           <property name="rightMargin">
                            <number>0</number>
@@ -2753,14 +2760,384 @@ background-position: center center;</string>
                           </property>
                           <item>
                            <widget class="QGroupBox" name="displayOptionGB">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
+                            <property name="maximumSize">
+                             <size>
+                              <width>16777215</width>
+                              <height>16777215</height>
+                             </size>
+                            </property>
                             <property name="title">
                              <string>Display Option</string>
                             </property>
-                            <layout class="QVBoxLayout" name="verticalLayout_44"/>
+                            <layout class="QVBoxLayout" name="verticalLayout_44">
+                             <property name="spacing">
+                              <number>0</number>
+                             </property>
+                             <property name="leftMargin">
+                              <number>0</number>
+                             </property>
+                             <property name="topMargin">
+                              <number>3</number>
+                             </property>
+                             <property name="rightMargin">
+                              <number>0</number>
+                             </property>
+                             <property name="bottomMargin">
+                              <number>0</number>
+                             </property>
+                             <item>
+                              <widget class="QFrame" name="frame_18">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_27">
+                                <property name="spacing">
+                                 <number>0</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QRadioButton" name="wireFrameRBtn">
+                                  <property name="text">
+                                   <string>Wireframe</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QRadioButton" name="solidRadioBtn">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>70</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>70</width>
+                                    <height>16777215</height>
+                                   </size>
+                                  </property>
+                                  <property name="text">
+                                   <string>Solid</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QCheckBox" name="showMeshCheckBox">
+                                  <property name="text">
+                                   <string>Show Mesh</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="frame_19">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_30">
+                                <property name="spacing">
+                                 <number>0</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>1</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QPushButton" name="xyView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/XY.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="yxView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/YX.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="xzView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/XZ.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="zxView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/ZX.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="yzView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/YZ.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="zyView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/ZY.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QPushButton" name="xyzView">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="cursor">
+                                   <cursorShape>PointingHandCursor</cursorShape>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/XYZ.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="frame_27">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_28">
+                                <property name="spacing">
+                                 <number>4</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QRadioButton" name="xAxisCrossRbtn">
+                                  <property name="text">
+                                   <string>X-Axis</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QRadioButton" name="yAxisCrossRbtn">
+                                  <property name="text">
+                                   <string>Y-Axis</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QRadioButton" name="radioButton_2">
+                                  <property name="text">
+                                   <string>Z-Axis</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QRadioButton" name="noneAxisCrossRbtn">
+                                  <property name="text">
+                                   <string>None</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="crossScrollFrame">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_31">
+                                <item>
+                                 <widget class="QScrollBar" name="horizontalScrollBar">
+                                  <property name="orientation">
+                                   <enum>Qt::Horizontal</enum>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                            </layout>
                            </widget>
                           </item>
                           <item>
                            <widget class="QGroupBox" name="resultVisulaizationGB">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>0</height>
+                             </size>
+                            </property>
                             <property name="styleSheet">
                              <string notr="true"/>
                             </property>
@@ -2772,6 +3149,18 @@ background-position: center center;</string>
                           </item>
                           <item>
                            <widget class="QGroupBox" name="informationGB">
+                            <property name="minimumSize">
+                             <size>
+                              <width>0</width>
+                              <height>120</height>
+                             </size>
+                            </property>
+                            <property name="maximumSize">
+                             <size>
+                              <width>16777215</width>
+                              <height>120</height>
+                             </size>
+                            </property>
                             <property name="title">
                              <string>Information</string>
                             </property>
@@ -2831,16 +3220,16 @@ background-position: center center;</string>
                      <number>0</number>
                     </property>
                     <property name="leftMargin">
-                     <number>0</number>
+                     <number>5</number>
                     </property>
                     <property name="topMargin">
-                     <number>0</number>
+                     <number>5</number>
                     </property>
                     <property name="rightMargin">
-                     <number>0</number>
+                     <number>5</number>
                     </property>
                     <property name="bottomMargin">
-                     <number>0</number>
+                     <number>5</number>
                     </property>
                     <item>
                      <widget class="QFrame" name="topoPlotToolView">
@@ -2864,16 +3253,16 @@ background-position: center center;</string>
                         <number>5</number>
                        </property>
                        <property name="leftMargin">
-                        <number>9</number>
+                        <number>0</number>
                        </property>
                        <property name="topMargin">
-                        <number>9</number>
+                        <number>0</number>
                        </property>
                        <property name="rightMargin">
-                        <number>9</number>
+                        <number>0</number>
                        </property>
                        <property name="bottomMargin">
-                        <number>9</number>
+                        <number>0</number>
                        </property>
                        <item>
                         <widget class="QFrame" name="topoPlotToolView1_2">

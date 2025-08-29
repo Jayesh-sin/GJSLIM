@@ -205,6 +205,63 @@ class MeshViewer:
         self.plotter = plotter
         self.mesh: Optional[MeshData] = None
         self.results: Optional[ResultData] = None
+        self.render_mode = "solid"   # 'solid' or 'wireframe'
+        self.show_edges = True
+        self.current_result_name: Optional[str] = None
+        self.current_comp_index: int = 0
+
+        # --- NEW: style helper used on all add_mesh() calls
+    def _style_kwargs(self):
+        style = 'wireframe' if str(self.render_mode).lower().startswith('wire') else 'surface'
+        if style == 'surface':
+            return dict(style='surface',
+                        show_edges=bool(self.show_edges),
+                        edge_color='black' if self.show_edges else None)
+        else:
+            # wireframe ignores edge toggles
+            return dict(style='wireframe')
+
+    # --- NEW: central redraw hook (used by toggles)
+    def redraw_current(self):
+        if self.current_result_name is None:
+            self.draw_mesh_only()
+        else:
+            self.draw_with_result(self.current_result_name, self.current_comp_index)
+
+    # --- NEW: compatibility shim to fix your AttributeError
+    def apply_cross_sections(self):
+        # Just re-render using the current style settings
+        self.redraw_current()
+
+        # NEW: style helper
+    def _style_kwargs(self):
+        style = 'wireframe' if self.render_mode.lower() == 'wireframe' else 'surface'
+        if style == 'surface':
+            # only pass edge settings when showing a surface
+            return dict(style=style, show_edges=bool(self.show_edges),
+                        edge_color='black' if self.show_edges else None)
+        else:
+            # wireframe ignores show_edges
+            return dict(style=style)
+
+    # NEW: public setters that redraw
+    def set_render_mode(self, mode: str):
+        self.render_mode = 'wireframe' if str(mode).lower().startswith('wire') else 'solid'
+        self.redraw_current()
+
+    def set_render_mode(self, mode):
+        self.render_mode = mode
+        self.apply_cross_sections()
+
+    def set_show_edges(self, show: bool):
+        self.show_edges = bool(show)
+        self.redraw_current()
+
+    def redraw_current(self):
+        if self.current_result_name is None:
+            self.draw_mesh_only()
+        else:
+            self.draw_with_result(self.current_result_name, self.current_comp_index)
 
     @staticmethod
     def _vtk_type(etype: str, n: int):
@@ -268,6 +325,7 @@ class MeshViewer:
         for mid_id, (a,b) in zip(mids, edge_pairs):
             if mid_id not in loc and c[a] in loc and c[b] in loc:
                 ax,ay,az = loc[c[a]]; bx,by,bz = loc[c[b]]
+                # FIXED: ay+by (was ay+ay)
                 loc[mid_id] = ((ax+bx)/2.0, (ay+by)/2.0, (az+bz)/2.0)
         return loc
 
@@ -354,11 +412,17 @@ class MeshViewer:
 
     def draw_mesh_only(self):
         if not self.mesh: return
+        self.current_result_name = None  # track mode
         self.plotter.clear()
         for et, es in self.mesh.elements.items():
             ug = self._build_grid_for_type(et, es, self.mesh.nodes)
             if ug is None: continue
-            self.plotter.add_mesh(ug, color='lightblue', show_edges=True, edge_color='black', opacity=1.0)
+            self.plotter.add_mesh(
+                ug,
+                color='lightblue',
+                opacity=1.0,
+                **self._style_kwargs(),
+            )
         self.plotter.add_axes(); self.plotter.reset_camera(); self.plotter.render()
 
     def map_and_add(self, ug: pv.UnstructuredGrid, ids: np.ndarray, vals: np.ndarray, label: str):
@@ -378,8 +442,15 @@ class MeshViewer:
             for i, nid in enumerate(order):
                 if nid in rm: scal[i] = rm[nid]
             ug.point_data['results'] = scal
-            self.plotter.add_mesh(ug, scalars='results', preference='point', show_scalar_bar=True,
-                                  show_edges=True, edge_color='black', opacity=1.0, label=label)
+            self.plotter.add_mesh(
+                ug,
+                scalars='results',
+                preference='point',
+                show_scalar_bar=True,
+                opacity=1.0,
+                label=label,
+                **self._style_kwargs(),
+            )
         else:
             order = elem_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
@@ -387,20 +458,30 @@ class MeshViewer:
             for i, eid in enumerate(order):
                 if eid in rm: scal[i] = rm[eid]
             ug.cell_data['results'] = scal
-            self.plotter.add_mesh(ug, scalars='results', preference='cell', show_scalar_bar=True,
-                                  show_edges=True, edge_color='black', opacity=1.0, label=label)
+            self.plotter.add_mesh(
+                ug,
+                scalars='results',
+                preference='cell',
+                show_scalar_bar=True,
+                opacity=1.0,
+                label=label,
+                **self._style_kwargs(),
+            )
 
     def draw_with_result(self, name: str, comp_index: int = 0):
         if not (self.mesh and self.results): return
         ids, vals = self.results.data(name, comp_index)
         if ids is None: return
+        # track current selection so toggles can redraw it
+        self.current_result_name = name
+        self.current_comp_index = comp_index
+
         self.plotter.clear()
         for et, es in self.mesh.elements.items():
             ug = self._build_grid_for_type(et, es, self.mesh.nodes)
             if ug is None: continue
             self.map_and_add(ug, ids, vals, f"{et} - {name}")
         self.plotter.add_axes(); self.plotter.reset_camera(); self.plotter.render()
-
 
 # =======================
 # Repository for models/results
@@ -470,11 +551,12 @@ class ModelVisualizer:
       - addModel (QPushButton)    -> open DAT and add a model
       - addResults (QPushButton)  -> open HDF5 and attach results to selected/only model
       - showResult (QPushButton)  -> show selected model/result in viewer
+      - deleteItems (QPushButton) -> delete all selected items from the tree (NEW)
       - splittedViewFrame (QFrame/QWidget/QSplitter) -> container where viewers are placed
 
     This follows your style: `self.model_visualizer = ModelVisualizer(parent=self)`
     """
-    ROLE_KIND = Qt.UserRole + 1   # 'model' | 'result'
+    ROLE_KIND = Qt.UserRole + 1   # 'model' | 'result' | 'result-file'
     ROLE_KEY  = Qt.UserRole + 2   # model name or result composite key
     ROLE_INFO = Qt.UserRole + 3
 
@@ -487,16 +569,17 @@ class ModelVisualizer:
         self.btn_add_model: QPushButton = getattr(parent, 'addModel', None)
         self.btn_add_results: QPushButton = getattr(parent, 'addResults', None)
         self.btn_show: QPushButton = getattr(parent, 'showResult', None)
+        self.btn_delete: QPushButton = getattr(parent, 'deleteItems', None)
         self.split_host: QWidget = getattr(parent, 'splittedViewFrame', None)
 
         if self.tree is None or self.split_host is None:
             raise RuntimeError("ModelVisualizer: parent must expose treeWidget and splittedViewFrame")
 
-        # Tree setup
+        # Tree setup (TWO COLUMNS ONLY: Name, Type)
         try:
-            if self.tree.columnCount() < 3:
-                self.tree.setColumnCount(3)
-            self.tree.setHeaderLabels(["Name", "Type", "Info"])
+            self.tree.setColumnCount(2)
+            self.tree.setHeaderLabels(["Name", "Type"])
+            self.tree.setSelectionMode(QTreeWidget.ExtendedSelection)  # allow multi-select deletes
         except Exception:
             pass
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -507,6 +590,19 @@ class ModelVisualizer:
         if self.btn_add_model: self.btn_add_model.clicked.connect(self._on_add_model)
         if self.btn_add_results: self.btn_add_results.clicked.connect(self._on_add_results)
         if self.btn_show: self.btn_show.clicked.connect(self._on_show_clicked)
+        if self.btn_delete: self.btn_delete.clicked.connect(self._on_delete_selected_items)
+
+        self.rbtn_wire = getattr(parent, 'wireFrameRBtn', None)
+        self.rbtn_solid = getattr(parent, 'solidRadioBtn', None)
+        self.chk_edges  = getattr(parent, 'showMeshCheckBox', None)
+
+        # Safe connections (only if widgets exist)
+        if self.rbtn_wire:
+            self.rbtn_wire.toggled.connect(lambda checked: checked and self._set_render_mode('wireframe'))
+        if self.rbtn_solid:
+            self.rbtn_solid.toggled.connect(lambda checked: checked and self._set_render_mode('solid'))
+        if self.chk_edges:
+            self.chk_edges.toggled.connect(self._set_show_edges)
 
         # Viewers (support split mode) — delay until after the window is shown to avoid WGL context issues
         QTimer.singleShot(0, self._init_viewers)
@@ -592,6 +688,21 @@ class ModelVisualizer:
         # Nudge a render after the UI settles
         QTimer.singleShot(0, self.left_plotter.render)
 
+                # Apply initial UI states to viewers
+        try:
+            if getattr(self, 'rbtn_wire', None) and self.rbtn_wire.isChecked():
+                self._set_render_mode('wireframe')
+            elif getattr(self, 'rbtn_solid', None) and self.rbtn_solid.isChecked():
+                self._set_render_mode('solid')
+            # Default to solid if neither is set
+            else:
+                self._set_render_mode('solid')
+
+            if getattr(self, 'chk_edges', None) is not None:
+                self._set_show_edges(self.chk_edges.isChecked())
+        except Exception:
+            pass
+
     def _activate_split(self, enabled: bool):
         self.right_container.setVisible(enabled)
         if enabled:
@@ -601,7 +712,7 @@ class ModelVisualizer:
 
     # ----------------- Tree helpers -----------------
     def _add_model_item(self, model: ModelEntry) -> QTreeWidgetItem:
-        it = QTreeWidgetItem([model.name, 'Model', Path(model.path).name])
+        it = QTreeWidgetItem([model.name, 'Model'])
         it.setData(0, self.ROLE_KIND, 'model')
         it.setData(0, self.ROLE_KEY, model.name)
         it.setData(0, self.ROLE_INFO, model.path)
@@ -611,13 +722,13 @@ class ModelVisualizer:
 
     def _add_result_items(self, parent_item: QTreeWidgetItem, model: ModelEntry, file_name: str, rd: ResultData):
         # Create a group item for the HDF5 file
-        group = QTreeWidgetItem([Path(file_name).name, 'ResultFile', ''])
+        group = QTreeWidgetItem([Path(file_name).name, 'ResultFile'])
         group.setData(0, self.ROLE_KIND, 'result-file')
         group.setData(0, self.ROLE_KEY, f"{model.name}|{file_name}")
         parent_item.addChild(group)
 
         for set_name in rd.names():
-            child = QTreeWidgetItem([set_name, 'Result', ', '.join(rd.components(set_name)[:6])])
+            child = QTreeWidgetItem([set_name, 'Result'])
             child.setData(0, self.ROLE_KIND, 'result')
             child.setData(0, self.ROLE_KEY, f"{model.name}|{file_name}|{set_name}")
             group.addChild(child)
@@ -648,9 +759,6 @@ class ModelVisualizer:
             QTimer.singleShot(0, self.left_plotter.render)
             self._status(f"Loaded model: {display}")
             self.tree.setCurrentItem(item)
-        except Exception as e:
-            traceback.print_exc()
-            QMessageBox.critical(self.parent, "DAT error", str(e))
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self.parent, "DAT error", str(e))
@@ -839,7 +947,7 @@ class ModelVisualizer:
             if entry and file_path in entry.results:
                 del entry.results[file_path]
             parent = it.parent()
-            parent.removeChild(it)
+            if parent: parent.removeChild(it)
         elif kind == 'result':
             key = it.data(0, self.ROLE_KEY)  # model|file|set
             model_name, file_path, set_name = key.split('|', 2)
@@ -849,7 +957,33 @@ class ModelVisualizer:
                 if set_name in rd.result_sets:
                     del rd.result_sets[set_name]
             parent = it.parent()
-            parent.removeChild(it)
+            if parent: parent.removeChild(it)
+
+    # NEW: Delete all currently selected items (depth-first)
+    def _delete_selected_items(self):
+        items = self.tree.selectedItems()
+        if not items:
+            QMessageBox.information(self.parent, "No selection", "Select one or more items to delete.")
+            return
+        # Sort by depth (deepest first) to avoid dangling parent references
+        def depth(it: QTreeWidgetItem):
+            d = 0
+            p = it.parent()
+            while p is not None:
+                d += 1
+                p = p.parent()
+            return d
+        items_sorted = sorted(items, key=depth, reverse=True)
+        for it in items_sorted:
+            # Skip if this item (or its ancestor) is already removed
+            if it.treeWidget() is None:
+                continue
+            self._delete_item(it)
+        self._status("Deleted selected item(s)")
+
+    def _on_delete_selected_items(self):
+        # Public slot for the button
+        self._delete_selected_items()
 
     def _rename_item(self, it: QTreeWidgetItem):
         if not it: return
@@ -874,6 +1008,13 @@ class ModelVisualizer:
                 self.parent.statusBar().showMessage(msg, 5000)
             except Exception:
                 pass
+    def _set_render_mode(self, mode: str):
+        if hasattr(self, 'left_view') and self.left_view:  self.left_view.set_render_mode(mode)
+        if hasattr(self, 'right_view') and self.right_view: self.right_view.set_render_mode(mode)
+
+    def _set_show_edges(self, show: bool):
+        if hasattr(self, 'left_view') and self.left_view:  self.left_view.set_show_edges(show)
+        if hasattr(self, 'right_view') and self.right_view: self.right_view.set_show_edges(show)
 
 
 # =======================

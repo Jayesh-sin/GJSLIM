@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'main.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.8.1
+## Created by: Qt User Interface Compiler version 6.9.2
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,19 +15,20 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QComboBox, QFrame, QGridLayout,
-    QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-    QLineEdit, QMainWindow, QPushButton, QSizePolicy,
-    QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
-    QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame,
+    QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QMainWindow, QPushButton,
+    QRadioButton, QScrollBar, QSizePolicy, QStackedWidget,
+    QTabWidget, QTableWidget, QTableWidgetItem, QTreeView,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 from . import resources_rc
+
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(1160, 887)
+        MainWindow.resize(1163, 887)
         MainWindow.setMinimumSize(QSize(800, 600))
         MainWindow.setStyleSheet(u"")
         self.centeralSheet = QWidget(MainWindow)
@@ -443,7 +444,9 @@ class Ui_MainWindow(object):
         self.extraleftBox.setObjectName(u"extraleftBox")
         self.extraleftBox.setMinimumSize(QSize(0, 0))
         self.extraleftBox.setMaximumSize(QSize(0, 16777215))
-        self.extraleftBox.setStyleSheet(u"")
+        self.extraleftBox.setStyleSheet(u"#extraleftBox * {\n"
+"    color: white;\n"
+"}")
         self.extraleftBox.setFrameShape(QFrame.NoFrame)
         self.extraleftBox.setFrameShadow(QFrame.Raised)
         self.verticalLayout_5 = QVBoxLayout(self.extraleftBox)
@@ -565,25 +568,26 @@ class Ui_MainWindow(object):
         self.topoSubBtnFrame.setObjectName(u"topoSubBtnFrame")
         self.topoSubBtnFrame.setMinimumSize(QSize(0, 150))
         self.topoSubBtnFrame.setMaximumSize(QSize(16777215, 150))
+        self.topoSubBtnFrame.setStyleSheet(u"")
         self.topoSubBtnFrame.setFrameShape(QFrame.StyledPanel)
         self.topoSubBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_14 = QVBoxLayout(self.topoSubBtnFrame)
         self.verticalLayout_14.setSpacing(0)
         self.verticalLayout_14.setObjectName(u"verticalLayout_14")
         self.verticalLayout_14.setContentsMargins(0, 0, 0, 0)
-        self.topoBtn1 = QPushButton(self.topoSubBtnFrame)
-        self.topoBtn1.setObjectName(u"topoBtn1")
-        self.topoBtn1.setMinimumSize(QSize(0, 50))
-        self.topoBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.verticalLayout_14.addWidget(self.topoBtn1)
-
         self.topoBtn2 = QPushButton(self.topoSubBtnFrame)
         self.topoBtn2.setObjectName(u"topoBtn2")
         self.topoBtn2.setMinimumSize(QSize(0, 50))
         self.topoBtn2.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.verticalLayout_14.addWidget(self.topoBtn2)
+
+        self.topoBtn1 = QPushButton(self.topoSubBtnFrame)
+        self.topoBtn1.setObjectName(u"topoBtn1")
+        self.topoBtn1.setMinimumSize(QSize(0, 50))
+        self.topoBtn1.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.verticalLayout_14.addWidget(self.topoBtn1)
 
         self.topoBtn3 = QPushButton(self.topoSubBtnFrame)
         self.topoBtn3.setObjectName(u"topoBtn3")
@@ -1322,15 +1326,16 @@ class Ui_MainWindow(object):
         self.verticalLayout_37.setContentsMargins(0, 0, 0, 0)
         self.dataExplrorerFrame = QFrame(self.mainDataExplorerFrame)
         self.dataExplrorerFrame.setObjectName(u"dataExplrorerFrame")
-        self.dataExplrorerFrame.setMaximumSize(QSize(16777215, 300))
+        self.dataExplrorerFrame.setMaximumSize(QSize(16777215, 250))
         self.dataExplrorerFrame.setFrameShape(QFrame.StyledPanel)
         self.dataExplrorerFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_38 = QVBoxLayout(self.dataExplrorerFrame)
+        self.verticalLayout_38.setSpacing(5)
         self.verticalLayout_38.setObjectName(u"verticalLayout_38")
         self.verticalLayout_38.setContentsMargins(0, 0, 0, 0)
         self.frame_16 = QFrame(self.dataExplrorerFrame)
         self.frame_16.setObjectName(u"frame_16")
-        self.frame_16.setMaximumSize(QSize(16777215, 250))
+        self.frame_16.setMaximumSize(QSize(16777215, 16777215))
         self.frame_16.setFrameShape(QFrame.StyledPanel)
         self.frame_16.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_19 = QHBoxLayout(self.frame_16)
@@ -1349,6 +1354,7 @@ class Ui_MainWindow(object):
 
         self.btnVisFrame = QFrame(self.dataExplrorerFrame)
         self.btnVisFrame.setObjectName(u"btnVisFrame")
+        self.btnVisFrame.setMinimumSize(QSize(0, 50))
         self.btnVisFrame.setMaximumSize(QSize(16777215, 50))
         self.btnVisFrame.setFrameShape(QFrame.StyledPanel)
         self.btnVisFrame.setFrameShadow(QFrame.Raised)
@@ -1359,7 +1365,7 @@ class Ui_MainWindow(object):
         self.addModel.setObjectName(u"addModel")
         self.addModel.setMaximumSize(QSize(40, 40))
         self.addModel.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.addModel.setStyleSheet(u"background-image: url(:/icon/images/logo/load.png);")
+        self.addModel.setStyleSheet(u"background-image: url(:/icon/images/logo/ChatGPT Image 29. Aug. 2025, 12_06_17.png);")
 
         self.horizontalLayout_20.addWidget(self.addModel)
 
@@ -1367,6 +1373,7 @@ class Ui_MainWindow(object):
         self.addResults.setObjectName(u"addResults")
         self.addResults.setMaximumSize(QSize(40, 40))
         self.addResults.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.addResults.setStyleSheet(u"background-image: url(:/icon/images/logo/Symbolische Dateiverwaltung-Icons.png);")
 
         self.horizontalLayout_20.addWidget(self.addResults)
 
@@ -1374,22 +1381,17 @@ class Ui_MainWindow(object):
         self.showResult.setObjectName(u"showResult")
         self.showResult.setMaximumSize(QSize(40, 40))
         self.showResult.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.showResult.setStyleSheet(u"background-image: url(:/icon/images/logo/Minimalist Schwarzes Auge Symbol.png);")
 
         self.horizontalLayout_20.addWidget(self.showResult)
 
-        self.pushButton_5 = QPushButton(self.btnVisFrame)
-        self.pushButton_5.setObjectName(u"pushButton_5")
-        self.pushButton_5.setMaximumSize(QSize(40, 40))
-        self.pushButton_5.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.deleteItems = QPushButton(self.btnVisFrame)
+        self.deleteItems.setObjectName(u"deleteItems")
+        self.deleteItems.setMaximumSize(QSize(40, 40))
+        self.deleteItems.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.deleteItems.setStyleSheet(u"background-image: url(:/icon/images/logo/ChatGPT Image 29. Aug. 2025, 13_35_07.png);")
 
-        self.horizontalLayout_20.addWidget(self.pushButton_5)
-
-        self.pushButton_6 = QPushButton(self.btnVisFrame)
-        self.pushButton_6.setObjectName(u"pushButton_6")
-        self.pushButton_6.setMaximumSize(QSize(40, 40))
-        self.pushButton_6.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.horizontalLayout_20.addWidget(self.pushButton_6)
+        self.horizontalLayout_20.addWidget(self.deleteItems)
 
 
         self.verticalLayout_38.addWidget(self.btnVisFrame)
@@ -1406,16 +1408,163 @@ class Ui_MainWindow(object):
         self.controlPanelFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_40 = QVBoxLayout(self.controlPanelFrame)
         self.verticalLayout_40.setObjectName(u"verticalLayout_40")
-        self.verticalLayout_40.setContentsMargins(0, 9, 0, 0)
+        self.verticalLayout_40.setContentsMargins(0, 0, 0, 0)
         self.displayOptionGB = QGroupBox(self.controlPanelFrame)
         self.displayOptionGB.setObjectName(u"displayOptionGB")
+        self.displayOptionGB.setMinimumSize(QSize(0, 0))
+        self.displayOptionGB.setMaximumSize(QSize(16777215, 16777215))
         self.verticalLayout_44 = QVBoxLayout(self.displayOptionGB)
+        self.verticalLayout_44.setSpacing(0)
         self.verticalLayout_44.setObjectName(u"verticalLayout_44")
+        self.verticalLayout_44.setContentsMargins(0, 3, 0, 0)
+        self.frame_18 = QFrame(self.displayOptionGB)
+        self.frame_18.setObjectName(u"frame_18")
+        self.frame_18.setFrameShape(QFrame.StyledPanel)
+        self.frame_18.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_27 = QHBoxLayout(self.frame_18)
+        self.horizontalLayout_27.setObjectName(u"horizontalLayout_27")
+        self.wireFrameRBtn = QRadioButton(self.frame_18)
+        self.wireFrameRBtn.setObjectName(u"wireFrameRBtn")
+
+        self.horizontalLayout_27.addWidget(self.wireFrameRBtn)
+
+        self.solidRadioBtn = QRadioButton(self.frame_18)
+        self.solidRadioBtn.setObjectName(u"solidRadioBtn")
+
+        self.horizontalLayout_27.addWidget(self.solidRadioBtn)
+
+        self.showMeshCheckBox = QCheckBox(self.frame_18)
+        self.showMeshCheckBox.setObjectName(u"showMeshCheckBox")
+
+        self.horizontalLayout_27.addWidget(self.showMeshCheckBox)
+
+
+        self.verticalLayout_44.addWidget(self.frame_18)
+
+        self.frame_19 = QFrame(self.displayOptionGB)
+        self.frame_19.setObjectName(u"frame_19")
+        self.frame_19.setFrameShape(QFrame.StyledPanel)
+        self.frame_19.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_30 = QHBoxLayout(self.frame_19)
+        self.horizontalLayout_30.setSpacing(0)
+        self.horizontalLayout_30.setObjectName(u"horizontalLayout_30")
+        self.horizontalLayout_30.setContentsMargins(1, 0, 0, 0)
+        self.xyView = QPushButton(self.frame_19)
+        self.xyView.setObjectName(u"xyView")
+        self.xyView.setMinimumSize(QSize(33, 33))
+        self.xyView.setMaximumSize(QSize(33, 33))
+        self.xyView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.xyView.setStyleSheet(u"background-image: url(:/icon/images/logo/XY.png);")
+
+        self.horizontalLayout_30.addWidget(self.xyView)
+
+        self.yxView = QPushButton(self.frame_19)
+        self.yxView.setObjectName(u"yxView")
+        self.yxView.setMinimumSize(QSize(33, 33))
+        self.yxView.setMaximumSize(QSize(33, 33))
+        self.yxView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.yxView.setStyleSheet(u"background-image: url(:/icon/images/logo/YX.png);")
+
+        self.horizontalLayout_30.addWidget(self.yxView)
+
+        self.xzView = QPushButton(self.frame_19)
+        self.xzView.setObjectName(u"xzView")
+        self.xzView.setMinimumSize(QSize(33, 33))
+        self.xzView.setMaximumSize(QSize(33, 33))
+        self.xzView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.xzView.setStyleSheet(u"background-image: url(:/icon/images/logo/XZ.png);")
+
+        self.horizontalLayout_30.addWidget(self.xzView)
+
+        self.zxView = QPushButton(self.frame_19)
+        self.zxView.setObjectName(u"zxView")
+        self.zxView.setMinimumSize(QSize(33, 33))
+        self.zxView.setMaximumSize(QSize(33, 33))
+        self.zxView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.zxView.setStyleSheet(u"background-image: url(:/icon/images/logo/ZX.png);")
+
+        self.horizontalLayout_30.addWidget(self.zxView)
+
+        self.yzView = QPushButton(self.frame_19)
+        self.yzView.setObjectName(u"yzView")
+        self.yzView.setMinimumSize(QSize(33, 33))
+        self.yzView.setMaximumSize(QSize(33, 33))
+        self.yzView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.yzView.setStyleSheet(u"background-image: url(:/icon/images/logo/YZ.png);")
+
+        self.horizontalLayout_30.addWidget(self.yzView)
+
+        self.zyView = QPushButton(self.frame_19)
+        self.zyView.setObjectName(u"zyView")
+        self.zyView.setMinimumSize(QSize(33, 33))
+        self.zyView.setMaximumSize(QSize(33, 33))
+        self.zyView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.zyView.setStyleSheet(u"background-image: url(:/icon/images/logo/ZY.png);")
+
+        self.horizontalLayout_30.addWidget(self.zyView)
+
+        self.xyzView = QPushButton(self.frame_19)
+        self.xyzView.setObjectName(u"xyzView")
+        self.xyzView.setMinimumSize(QSize(33, 33))
+        self.xyzView.setMaximumSize(QSize(33, 33))
+        self.xyzView.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.xyzView.setStyleSheet(u"background-image: url(:/icon/images/logo/XYZ.png);")
+
+        self.horizontalLayout_30.addWidget(self.xyzView)
+
+
+        self.verticalLayout_44.addWidget(self.frame_19)
+
+        self.frame_27 = QFrame(self.displayOptionGB)
+        self.frame_27.setObjectName(u"frame_27")
+        self.frame_27.setFrameShape(QFrame.StyledPanel)
+        self.frame_27.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_28 = QHBoxLayout(self.frame_27)
+        self.horizontalLayout_28.setObjectName(u"horizontalLayout_28")
+        self.xAxisCrossRbtn = QRadioButton(self.frame_27)
+        self.xAxisCrossRbtn.setObjectName(u"xAxisCrossRbtn")
+
+        self.horizontalLayout_28.addWidget(self.xAxisCrossRbtn)
+
+        self.yAxisCrossRbtn = QRadioButton(self.frame_27)
+        self.yAxisCrossRbtn.setObjectName(u"yAxisCrossRbtn")
+
+        self.horizontalLayout_28.addWidget(self.yAxisCrossRbtn)
+
+        self.radioButton_2 = QRadioButton(self.frame_27)
+        self.radioButton_2.setObjectName(u"radioButton_2")
+
+        self.horizontalLayout_28.addWidget(self.radioButton_2)
+
+        self.noneAxisCrossRbtn = QRadioButton(self.frame_27)
+        self.noneAxisCrossRbtn.setObjectName(u"noneAxisCrossRbtn")
+
+        self.horizontalLayout_28.addWidget(self.noneAxisCrossRbtn)
+
+
+        self.verticalLayout_44.addWidget(self.frame_27)
+
+        self.crossScrollFrame = QFrame(self.displayOptionGB)
+        self.crossScrollFrame.setObjectName(u"crossScrollFrame")
+        self.crossScrollFrame.setFrameShape(QFrame.StyledPanel)
+        self.crossScrollFrame.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_31 = QHBoxLayout(self.crossScrollFrame)
+        self.horizontalLayout_31.setObjectName(u"horizontalLayout_31")
+        self.horizontalScrollBar = QScrollBar(self.crossScrollFrame)
+        self.horizontalScrollBar.setObjectName(u"horizontalScrollBar")
+        self.horizontalScrollBar.setOrientation(Qt.Horizontal)
+
+        self.horizontalLayout_31.addWidget(self.horizontalScrollBar)
+
+
+        self.verticalLayout_44.addWidget(self.crossScrollFrame)
+
 
         self.verticalLayout_40.addWidget(self.displayOptionGB)
 
         self.resultVisulaizationGB = QGroupBox(self.controlPanelFrame)
         self.resultVisulaizationGB.setObjectName(u"resultVisulaizationGB")
+        self.resultVisulaizationGB.setMinimumSize(QSize(0, 0))
         self.resultVisulaizationGB.setStyleSheet(u"")
         self.verticalLayout_41 = QVBoxLayout(self.resultVisulaizationGB)
         self.verticalLayout_41.setObjectName(u"verticalLayout_41")
@@ -1424,6 +1573,8 @@ class Ui_MainWindow(object):
 
         self.informationGB = QGroupBox(self.controlPanelFrame)
         self.informationGB.setObjectName(u"informationGB")
+        self.informationGB.setMinimumSize(QSize(0, 120))
+        self.informationGB.setMaximumSize(QSize(16777215, 120))
 
         self.verticalLayout_40.addWidget(self.informationGB)
 
@@ -1432,13 +1583,13 @@ class Ui_MainWindow(object):
 
 
         self.horizontalLayout_17.addWidget(self.mainDataExplorerFrame)
-        
+
         self.splittedViewFrame = QFrame(self.visTabMainFrame)
         self.splittedViewFrame.setObjectName(u"splittedViewFrame")
         self.splittedViewFrame.setFrameShape(QFrame.StyledPanel)
         self.splittedViewFrame.setFrameShadow(QFrame.Raised)
 
-        self.horizontalLayout_17.addWidget(self.splittedViewFrame, 1)
+        self.horizontalLayout_17.addWidget(self.splittedViewFrame)
 
 
         self.verticalLayout_36.addWidget(self.visTabMainFrame)
@@ -1458,7 +1609,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_14 = QHBoxLayout(self.topologyView)
         self.horizontalLayout_14.setSpacing(0)
         self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
-        self.horizontalLayout_14.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_14.setContentsMargins(5, 5, 5, 5)
         self.topoPlotToolView = QFrame(self.topologyView)
         self.topoPlotToolView.setObjectName(u"topoPlotToolView")
         self.topoPlotToolView.setMinimumSize(QSize(250, 0))
@@ -1467,7 +1618,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_31 = QVBoxLayout(self.topoPlotToolView)
         self.verticalLayout_31.setSpacing(5)
         self.verticalLayout_31.setObjectName(u"verticalLayout_31")
-        self.verticalLayout_31.setContentsMargins(9, 9, 9, 9)
+        self.verticalLayout_31.setContentsMargins(0, 0, 0, 0)
         self.topoPlotToolView1_2 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView1_2.setObjectName(u"topoPlotToolView1_2")
         self.topoPlotToolView1_2.setMaximumSize(QSize(16777215, 50))
@@ -2813,7 +2964,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
 
-        self.stackedWidget.setCurrentIndex(4)
+        self.stackedWidget.setCurrentIndex(1)
         self.stackedWidget_2.setCurrentIndex(1)
         self.tabWidget_2.setCurrentIndex(0)
 
@@ -2848,8 +2999,8 @@ class Ui_MainWindow(object):
         self.castBtn1.setText(QCoreApplication.translate("MainWindow", u"CO2 Emission Assessment", None))
         self.castBtn2.setText(QCoreApplication.translate("MainWindow", u"Casting Simulation", None))
         self.label_6.setText(QCoreApplication.translate("MainWindow", u"Design Optimization", None))
+        self.topoBtn2.setText(QCoreApplication.translate("MainWindow", u"3D Visualization", None))
         self.topoBtn1.setText(QCoreApplication.translate("MainWindow", u"Plot", None))
-        self.topoBtn2.setText(QCoreApplication.translate("MainWindow", u"Test2", None))
         self.topoBtn3.setText(QCoreApplication.translate("MainWindow", u"Test3", None))
         self.label_5.setText(QCoreApplication.translate("MainWindow", u"Experimental Validation", None))
         self.shaoeBtn1.setText(QCoreApplication.translate("MainWindow", u"Result Comparison", None))
@@ -2873,12 +3024,25 @@ class Ui_MainWindow(object):
         self.maximBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.exitBtn.setText(QCoreApplication.translate("MainWindow", u"PushButton", None))
         self.label_7.setText("")
-        self.addModel.setText(QCoreApplication.translate("MainWindow", u"1", None))
-        self.addResults.setText(QCoreApplication.translate("MainWindow", u"2", None))
-        self.showResult.setText(QCoreApplication.translate("MainWindow", u"3", None))
-        self.pushButton_5.setText(QCoreApplication.translate("MainWindow", u"4", None))
-        self.pushButton_6.setText(QCoreApplication.translate("MainWindow", u"5", None))
+        self.addModel.setText("")
+        self.addResults.setText("")
+        self.showResult.setText("")
+        self.deleteItems.setText("")
         self.displayOptionGB.setTitle(QCoreApplication.translate("MainWindow", u"Display Option", None))
+        self.wireFrameRBtn.setText(QCoreApplication.translate("MainWindow", u"Wireframe", None))
+        self.solidRadioBtn.setText(QCoreApplication.translate("MainWindow", u"Solid", None))
+        self.showMeshCheckBox.setText(QCoreApplication.translate("MainWindow", u"Show Mesh", None))
+        self.xyView.setText("")
+        self.yxView.setText("")
+        self.xzView.setText("")
+        self.zxView.setText("")
+        self.yzView.setText("")
+        self.zyView.setText("")
+        self.xyzView.setText("")
+        self.xAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"X-Axis", None))
+        self.yAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"Y-Axis", None))
+        self.radioButton_2.setText(QCoreApplication.translate("MainWindow", u"Z-Axis", None))
+        self.noneAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"None", None))
         self.resultVisulaizationGB.setTitle(QCoreApplication.translate("MainWindow", u"Result Visualization", None))
         self.informationGB.setTitle(QCoreApplication.translate("MainWindow", u"Information", None))
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))

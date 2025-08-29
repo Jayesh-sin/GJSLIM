@@ -10,6 +10,17 @@
     <file>images/images/PERMAS_Logo.ico</file>
   </qresource>
   <qresource prefix="icon">
+    <file>images/logo/XY.png</file>
+    <file>images/logo/XYZ.png</file>
+    <file>images/logo/XZ.png</file>
+    <file>images/logo/YX.png</file>
+    <file>images/logo/YZ.png</file>
+    <file>images/logo/ZX.png</file>
+    <file>images/logo/ZY.png</file>
+    <file>images/logo/ChatGPT Image 29. Aug. 2025, 13_35_07.png</file>
+    <file>images/logo/Symbolische Dateiverwaltung-Icons.png</file>
+    <file>images/logo/ChatGPT Image 29. Aug. 2025, 12_06_17.png</file>
+    <file>images/logo/Minimalist Schwarzes Auge Symbol.png</file>
     <file>images/logo/formula.png</file>
     <file>images/logo/search.png</file>
     <file>images/logo/export.png</file>
