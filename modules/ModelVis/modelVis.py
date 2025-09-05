@@ -209,8 +209,44 @@ class MeshViewer:
         self.show_edges = True
         self.current_result_name: Optional[str] = None
         self.current_comp_index: int = 0
+        self.bounds = None
+        self.clipping_axis = None  # 'x', 'y', 'z' or None
+        self.clipping_fraction = 0.5  # 0.0 to 1.0
 
-        # --- NEW: style helper used on all add_mesh() calls
+
+    def set_mesh(self, mesh: MeshData):
+        self.mesh = mesh
+        self.bounds = self._compute_bounds()
+
+    def _compute_bounds(self):
+        if not self.mesh or not self.mesh.nodes:
+            return [0, 0, 0, 0, 0, 0]
+        pts = np.array([p for p in self.mesh.nodes.values()])
+        mins = pts.min(axis=0)
+        maxs = pts.max(axis=0)
+        return [mins[0], maxs[0], mins[1], maxs[1], mins[2], maxs[2]]
+
+    def set_clipping(self, axis):
+        self.clipping_axis = axis.lower() if axis else None
+        self.clipping_fraction = 0.5  # reset to middle
+
+    def update_clipping_position(self, frac):
+        self.clipping_fraction = max(0.0, min(1.0, frac))
+
+    def _apply_clipping(self, ug):
+        if not self.clipping_axis or self.bounds is None:
+            return ug
+        i = {'x': 0, 'y': 1, 'z': 2}[self.clipping_axis]
+        minv, maxv = self.bounds[2 * i], self.bounds[2 * i + 1]
+        position = minv + (maxv - minv) * self.clipping_fraction
+        normal = [0, 0, 0]
+        normal[i] = 1.0
+        center = [(self.bounds[2 * j] + self.bounds[2 * j + 1]) / 2 for j in range(3)]
+        origin = center.copy()
+        origin[i] = position
+        return ug.clip(normal=normal, origin=origin, invert=True)
+
+    # --- NEW: style helper used on all add_mesh() calls
     def _style_kwargs(self):
         style = 'wireframe' if str(self.render_mode).lower().startswith('wire') else 'surface'
         if style == 'surface':
@@ -228,7 +264,6 @@ class MeshViewer:
         else:
             self.draw_with_result(self.current_result_name, self.current_comp_index)
 
-    # --- NEW: compatibility shim to fix your AttributeError
     def apply_cross_sections(self):
         # Just re-render using the current style settings
         self.redraw_current()
@@ -291,7 +326,6 @@ class MeshViewer:
             2: pv.CellType.LINE,
         }.get(n, None)
 
-    def set_mesh(self, mesh: MeshData): self.mesh = mesh
     def set_results(self, rd: ResultData): self.results = rd
 
     # ---- High-order handling helpers ----
@@ -417,8 +451,9 @@ class MeshViewer:
         for et, es in self.mesh.elements.items():
             ug = self._build_grid_for_type(et, es, self.mesh.nodes)
             if ug is None: continue
+            clipped = self._apply_clipping(ug)
             self.plotter.add_mesh(
-                ug,
+                clipped,
                 color='lightblue',
                 opacity=1.0,
                 **self._style_kwargs(),
@@ -442,15 +477,6 @@ class MeshViewer:
             for i, nid in enumerate(order):
                 if nid in rm: scal[i] = rm[nid]
             ug.point_data['results'] = scal
-            self.plotter.add_mesh(
-                ug,
-                scalars='results',
-                preference='point',
-                show_scalar_bar=True,
-                opacity=1.0,
-                label=label,
-                **self._style_kwargs(),
-            )
         else:
             order = elem_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
@@ -458,15 +484,17 @@ class MeshViewer:
             for i, eid in enumerate(order):
                 if eid in rm: scal[i] = rm[eid]
             ug.cell_data['results'] = scal
-            self.plotter.add_mesh(
-                ug,
-                scalars='results',
-                preference='cell',
-                show_scalar_bar=True,
-                opacity=1.0,
-                label=label,
-                **self._style_kwargs(),
-            )
+
+        clipped = self._apply_clipping(ug)
+        self.plotter.add_mesh(
+            clipped,
+            scalars='results',
+            preference=target,
+            show_scalar_bar=True,
+            opacity=1.0,
+            label=label,
+            **self._style_kwargs(),
+        )
 
     def draw_with_result(self, name: str, comp_index: int = 0):
         if not (self.mesh and self.results): return
@@ -604,8 +632,128 @@ class ModelVisualizer:
         if self.chk_edges:
             self.chk_edges.toggled.connect(self._set_show_edges)
 
+
+        # NEW: Resolve and connect view buttons 
+        self.btn_xy_view = getattr(parent, 'xyView', None)
+        self.btn_yx_view = getattr(parent, 'yxView', None)
+        self.btn_xz_view = getattr(parent, 'xzView', None)
+        self.btn_zx_view = getattr(parent, 'zxView', None)
+        self.btn_yz_view = getattr(parent, 'yzView', None)
+        self.btn_zy_view = getattr(parent, 'zyView', None)
+        self.btn_xyz_view = getattr(parent, 'xyzView', None)
+
+        if self.btn_xy_view: self.btn_xy_view.clicked.connect(self._on_xy_view)
+        if self.btn_yx_view: self.btn_yx_view.clicked.connect(self._on_yx_view)
+        if self.btn_xz_view: self.btn_xz_view.clicked.connect(self._on_xz_view)
+        if self.btn_zx_view: self.btn_zx_view.clicked.connect(self._on_zx_view)
+        if self.btn_yz_view: self.btn_yz_view.clicked.connect(self._on_yz_view)
+        if self.btn_zy_view: self.btn_zy_view.clicked.connect(self._on_zy_view)
+        if self.btn_xyz_view: self.btn_xyz_view.clicked.connect(self._on_xyz_view)
+
+        # NEW: Resolve cross-section radio buttons and scrollbar
+        self.rbtn_x_cross = getattr(parent, 'xAxisCrossRbtn', None)
+        self.rbtn_y_cross = getattr(parent, 'yAxisCrossRbtn', None)
+        self.rbtn_z_cross = getattr(parent, 'radioButton_2', None)  # Assuming this is Z-axis
+        self.rbtn_none_cross = getattr(parent, 'noneAxisCrossRbtn', None)
+        self.scroll_bar = getattr(parent, 'horizontalScrollBar', None)
+
+        if self.rbtn_x_cross:
+            self.rbtn_x_cross.toggled.connect(lambda checked: checked and self._set_clipping('x'))
+        if self.rbtn_y_cross:
+            self.rbtn_y_cross.toggled.connect(lambda checked: checked and self._set_clipping('y'))
+        if self.rbtn_z_cross:
+            self.rbtn_z_cross.toggled.connect(lambda checked: checked and self._set_clipping('z'))
+        if self.rbtn_none_cross:
+            self.rbtn_none_cross.toggled.connect(lambda checked: checked and self._set_clipping(None))
+        if self.scroll_bar:
+            self.scroll_bar.valueChanged.connect(self._on_scroll_changed)
+
         # Viewers (support split mode) — delay until after the window is shown to avoid WGL context issues
         QTimer.singleShot(0, self._init_viewers)
+
+    # NEW: View button handlers (apply to active plotters)
+    def _on_xy_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_xy(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_xy(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_yx_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_xy(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_xy(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_xz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_xz(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_xz(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_zx_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_xz(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_xz(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_yz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_yz(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_yz(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_zy_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_yz(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_yz(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _on_xyz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh: return
+        self.left_plotter.view_isometric()
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_plotter.render()
+        if self.right_container.isVisible():
+            self.right_plotter.view_isometric()
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_plotter.render()
+
+    def _set_clipping(self, axis):
+        for view in [self.left_view, self.right_view]:
+            if view:
+                view.set_clipping(axis)
+                view.redraw_current()
+
+    def _on_scroll_changed(self, value):
+        frac = value / 100.0  # Assume scrollbar range 0-100
+        for view in [self.left_view, self.right_view]:
+            if view and view.clipping_axis:
+                view.update_clipping_position(frac)
+                view.redraw_current()
 
     # ----------------- Viewers -----------------
     def _prepare_host_container(self, host: QWidget):
@@ -1017,44 +1165,4 @@ class ModelVisualizer:
         if hasattr(self, 'right_view') and self.right_view: self.right_view.set_show_edges(show)
 
 
-# =======================
-# Optional standalone test window
-# =======================
 
-class _TestWindow(QMainWindow):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("Model Visualizer (Test Harness)")
-        self.resize(1400, 900)
-
-        # Minimal UI matching the expected object names
-        central = QWidget(); self.setCentralWidget(central)
-        v = QVBoxLayout(central)
-
-        # Top bar
-        hb = QHBoxLayout(); v.addLayout(hb)
-        self.addModel = QPushButton("Add Model (.dat)"); hb.addWidget(self.addModel)
-        self.addResults = QPushButton("Add Results (.hdf5)"); hb.addWidget(self.addResults)
-        self.showResult = QPushButton("Show Selected"); hb.addWidget(self.showResult)
-
-        # Tree
-        self.treeWidget = QTreeWidget(); self.treeWidget.setHeaderLabels(["Name","Type","Info"]); v.addWidget(self.treeWidget)
-
-        # Split frame
-        self.splittedViewFrame = QFrame(); self.splittedViewFrame.setFrameShape(QFrame.StyledPanel)
-        self.splittedViewFrame.setMinimumHeight(500)
-        v.addWidget(self.splittedViewFrame, 1)
-
-        # Hook the visualizer
-        self.model_visualizer = ModelVisualizer(parent=self)
-
-
-def _main():
-    app = QApplication(sys.argv)
-    w = _TestWindow()
-    w.show()
-    sys.exit(app.exec())
-
-
-if __name__ == "__main__":
-    _main()

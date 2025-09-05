@@ -213,9 +213,53 @@ background-color: rgb(80, 85, 90); /* Hover state color */
     margin: -2px;            /* Reduce outer space to bring it visually closer */
     background-color: rgb(100, 104, 110); /* Optional: Add a background color */
 }
+/* -------------------------------------------------------------------------- */
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   SPINBOX (clean, normal size)
+   ─────────────────────────────────────────────────────────────────────────── */
+QSpinBox, QDoubleSpinBox {
+    padding: 1px 18px 1px 6px;
+    border: 1px solid #d0d5dd;
+    border-radius: 4px;
+    background: #fff;
+    font-family: &quot;Consolas&quot;, &quot;Courier New&quot;, monospace; /* stable digits */
+    font-size: 12px;
+}
+QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid #2563eb; }
 
 
 
+
+/* ───────────────────────────────────────────────────────────────────────────
+   SCROLLBARS (visible, modern)
+   ─────────────────────────────────────────────────────────────────────────── */
+QScrollBar:vertical {
+    background: transparent;
+    width: 14px;
+    margin: 2px;
+}
+QScrollBar:horizontal {
+    background: transparent;
+    height: 14px;
+    margin: 2px;
+}
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {
+    background: rgba(60,60,60,0.6);
+    border-radius: 7px;
+    min-height: 30px; min-width: 30px;
+}
+QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {
+    background: #2563eb;
+}
+QScrollBar::handle:vertical:pressed, QScrollBar::handle:horizontal:pressed {
+    background: #1e40af;
+}
+QScrollBar::add-line, QScrollBar::sub-line,
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none; border: none;
+}
 
 
 </string>
@@ -2227,7 +2271,7 @@ QGroupBox::title {
     border: 1px solid rgb(200, 200, 205);
     border-radius: 6px;
     padding: 4px 8px;
-    min-height: 24px;
+    
     color: rgb(50, 50, 55);       /* &lt;— ensure display text is dark */
 }
 
@@ -2431,6 +2475,7 @@ QGroupBox::title {
 #contentMainFrame QTableWidget QScrollBar::sub-page:vertical {
     background: none;
 }
+
 </string>
             </property>
             <property name="frameShape">
@@ -2515,9 +2560,12 @@ background-position: center center;</string>
                      <widget class="QFrame" name="mainDataExplorerFrame">
                       <property name="maximumSize">
                        <size>
-                        <width>250</width>
+                        <width>260</width>
                         <height>16777215</height>
                        </size>
+                      </property>
+                      <property name="styleSheet">
+                       <string notr="true"/>
                       </property>
                       <property name="frameShape">
                        <enum>QFrame::StyledPanel</enum>
@@ -2543,7 +2591,7 @@ background-position: center center;</string>
                          <property name="maximumSize">
                           <size>
                            <width>16777215</width>
-                           <height>250</height>
+                           <height>230</height>
                           </size>
                          </property>
                          <property name="frameShape">
@@ -2716,6 +2764,19 @@ background-position: center center;</string>
                                </property>
                               </widget>
                              </item>
+                             <item>
+                              <widget class="QPushButton" name="Export">
+                               <property name="maximumSize">
+                                <size>
+                                 <width>40</width>
+                                 <height>40</height>
+                                </size>
+                               </property>
+                               <property name="text">
+                                <string/>
+                               </property>
+                              </widget>
+                             </item>
                             </layout>
                            </widget>
                           </item>
@@ -2804,7 +2865,7 @@ background-position: center center;</string>
                                  <number>0</number>
                                 </property>
                                 <property name="leftMargin">
-                                 <number>0</number>
+                                 <number>3</number>
                                 </property>
                                 <property name="topMargin">
                                  <number>0</number>
@@ -2817,6 +2878,12 @@ background-position: center center;</string>
                                 </property>
                                 <item>
                                  <widget class="QRadioButton" name="wireFrameRBtn">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>90</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>Wireframe</string>
                                   </property>
@@ -2826,7 +2893,7 @@ background-position: center center;</string>
                                  <widget class="QRadioButton" name="solidRadioBtn">
                                   <property name="minimumSize">
                                    <size>
-                                    <width>70</width>
+                                    <width>50</width>
                                     <height>0</height>
                                    </size>
                                   </property>
@@ -2843,6 +2910,12 @@ background-position: center center;</string>
                                 </item>
                                 <item>
                                  <widget class="QCheckBox" name="showMeshCheckBox">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>100</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>Show Mesh</string>
                                   </property>
@@ -3054,6 +3127,81 @@ background-position: center center;</string>
                               </widget>
                              </item>
                              <item>
+                              <widget class="QFrame" name="frame_31">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_41">
+                                <property name="spacing">
+                                 <number>0</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>3</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QLabel" name="label_19">
+                                  <property name="text">
+                                   <string> Selection:</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QComboBox" name="selectionComboBox">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>150</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>16777215</width>
+                                    <height>25</height>
+                                   </size>
+                                  </property>
+                                  <item>
+                                   <property name="text">
+                                    <string>No Selection</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Single Node</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Multiple Nodes</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Single Element</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Multiple Elements</string>
+                                   </property>
+                                  </item>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
                               <widget class="QFrame" name="frame_27">
                                <property name="frameShape">
                                 <enum>QFrame::StyledPanel</enum>
@@ -3066,7 +3214,7 @@ background-position: center center;</string>
                                  <number>4</number>
                                 </property>
                                 <property name="leftMargin">
-                                 <number>0</number>
+                                 <number>3</number>
                                 </property>
                                 <property name="topMargin">
                                  <number>0</number>
@@ -3079,6 +3227,12 @@ background-position: center center;</string>
                                 </property>
                                 <item>
                                  <widget class="QRadioButton" name="xAxisCrossRbtn">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>50</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>X-Axis</string>
                                   </property>
@@ -3086,6 +3240,12 @@ background-position: center center;</string>
                                 </item>
                                 <item>
                                  <widget class="QRadioButton" name="yAxisCrossRbtn">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>50</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>Y-Axis</string>
                                   </property>
@@ -3093,6 +3253,12 @@ background-position: center center;</string>
                                 </item>
                                 <item>
                                  <widget class="QRadioButton" name="radioButton_2">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>50</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>Z-Axis</string>
                                   </property>
@@ -3100,6 +3266,12 @@ background-position: center center;</string>
                                 </item>
                                 <item>
                                  <widget class="QRadioButton" name="noneAxisCrossRbtn">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>50</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string>None</string>
                                   </property>
@@ -3135,7 +3307,7 @@ background-position: center center;</string>
                             <property name="minimumSize">
                              <size>
                               <width>0</width>
-                              <height>0</height>
+                              <height>250</height>
                              </size>
                             </property>
                             <property name="styleSheet">
@@ -3144,7 +3316,247 @@ background-position: center center;</string>
                             <property name="title">
                              <string>Result Visualization</string>
                             </property>
-                            <layout class="QVBoxLayout" name="verticalLayout_41"/>
+                            <layout class="QVBoxLayout" name="verticalLayout_41">
+                             <property name="spacing">
+                              <number>0</number>
+                             </property>
+                             <property name="leftMargin">
+                              <number>0</number>
+                             </property>
+                             <property name="topMargin">
+                              <number>3</number>
+                             </property>
+                             <property name="rightMargin">
+                              <number>0</number>
+                             </property>
+                             <property name="bottomMargin">
+                              <number>0</number>
+                             </property>
+                             <item>
+                              <widget class="QFrame" name="frame_17">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_52">
+                                <property name="spacing">
+                                 <number>0</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>3</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QLabel" name="label_17">
+                                  <property name="text">
+                                   <string>Color Maps:</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QComboBox" name="comboBox">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>150</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>16777215</width>
+                                    <height>25</height>
+                                   </size>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="frame_28">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QHBoxLayout" name="horizontalLayout_53">
+                                <property name="spacing">
+                                 <number>3</number>
+                                </property>
+                                <property name="leftMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="topMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="rightMargin">
+                                 <number>0</number>
+                                </property>
+                                <property name="bottomMargin">
+                                 <number>0</number>
+                                </property>
+                                <item>
+                                 <widget class="QPushButton" name="pushButton">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>33</width>
+                                    <height>33</height>
+                                   </size>
+                                  </property>
+                                  <property name="styleSheet">
+                                   <string notr="true">background-image: url(:/icon/images/logo/Auto.png);</string>
+                                  </property>
+                                  <property name="text">
+                                   <string/>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QLabel" name="label_20">
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>40</width>
+                                    <height>16777215</height>
+                                   </size>
+                                  </property>
+                                  <property name="text">
+                                   <string>Min:</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QDoubleSpinBox" name="doubleSpinBox">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>0</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>80</width>
+                                    <height>25</height>
+                                   </size>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QLabel" name="label_21">
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>40</width>
+                                    <height>16777215</height>
+                                   </size>
+                                  </property>
+                                  <property name="text">
+                                   <string>Max:</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item>
+                                 <widget class="QDoubleSpinBox" name="doubleSpinBox_2">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>10</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>80</width>
+                                    <height>25</height>
+                                   </size>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="frame_32">
+                               <property name="minimumSize">
+                                <size>
+                                 <width>0</width>
+                                 <height>100</height>
+                                </size>
+                               </property>
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                              </widget>
+                             </item>
+                             <item>
+                              <widget class="QFrame" name="frame_29">
+                               <property name="frameShape">
+                                <enum>QFrame::StyledPanel</enum>
+                               </property>
+                               <property name="frameShadow">
+                                <enum>QFrame::Raised</enum>
+                               </property>
+                               <layout class="QGridLayout" name="gridLayout_2">
+                                <item row="0" column="1">
+                                 <widget class="QCheckBox" name="checkBox">
+                                  <property name="text">
+                                   <string>Show Color Bar</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item row="3" column="1">
+                                 <widget class="QCheckBox" name="checkBox_2">
+                                  <property name="font">
+                                   <font>
+                                    <family>Segoe UI</family>
+                                    <pointsize>10</pointsize>
+                                    <weight>50</weight>
+                                    <italic>false</italic>
+                                    <bold>false</bold>
+                                   </font>
+                                  </property>
+                                  <property name="text">
+                                   <string>Hover</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item row="0" column="2">
+                                 <widget class="QCheckBox" name="checkBox_3">
+                                  <property name="font">
+                                   <font>
+                                    <family>Segoe UI</family>
+                                    <pointsize>10</pointsize>
+                                    <weight>50</weight>
+                                    <italic>false</italic>
+                                    <bold>false</bold>
+                                   </font>
+                                  </property>
+                                  <property name="text">
+                                   <string>Show Threshold</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                               </layout>
+                              </widget>
+                             </item>
+                            </layout>
                            </widget>
                           </item>
                           <item>
@@ -3152,18 +3564,38 @@ background-position: center center;</string>
                             <property name="minimumSize">
                              <size>
                               <width>0</width>
-                              <height>120</height>
+                              <height>100</height>
                              </size>
                             </property>
                             <property name="maximumSize">
                              <size>
                               <width>16777215</width>
-                              <height>120</height>
+                              <height>100</height>
                              </size>
                             </property>
                             <property name="title">
                              <string>Information</string>
                             </property>
+                            <layout class="QVBoxLayout" name="verticalLayout_45">
+                             <property name="spacing">
+                              <number>0</number>
+                             </property>
+                             <property name="leftMargin">
+                              <number>3</number>
+                             </property>
+                             <property name="topMargin">
+                              <number>9</number>
+                             </property>
+                             <property name="rightMargin">
+                              <number>0</number>
+                             </property>
+                             <property name="bottomMargin">
+                              <number>0</number>
+                             </property>
+                             <item>
+                              <widget class="QTextEdit" name="materialInfo"/>
+                             </item>
+                            </layout>
                            </widget>
                           </item>
                          </layout>
@@ -3235,7 +3667,7 @@ background-position: center center;</string>
                      <widget class="QFrame" name="topoPlotToolView">
                       <property name="minimumSize">
                        <size>
-                        <width>250</width>
+                        <width>260</width>
                         <height>0</height>
                        </size>
                       </property>
@@ -5274,7 +5706,7 @@ QFrame#simTrasnformerFrame {
                   <widget class="QFrame" name="frame_23">
                    <property name="maximumSize">
                     <size>
-                     <width>250</width>
+                     <width>260</width>
                      <height>16777215</height>
                     </size>
                    </property>
