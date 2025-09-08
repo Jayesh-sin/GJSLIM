@@ -4,8 +4,9 @@ import pyvista as pv
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QHBoxLayout,
     QVBoxLayout, QCheckBox, QSlider, QLabel, QPushButton,
-    QRadioButton, QButtonGroup
+    QRadioButton, QButtonGroup, QTableView, QHeaderView
 )
+from PySide6.QtGui import QStandardItemModel, QStandardItem
 from PySide6.QtCore import Qt
 from pyvistaqt import BackgroundPlotter
 
@@ -14,6 +15,9 @@ class ControlPanel(QWidget):
     def __init__(self, mesh_viewer):
         super().__init__()
         self.mesh_viewer = mesh_viewer
+        self.table_model = None
+        self.table_view = None
+        self.visible_count_label = None
         self.setup_ui()
 
     def setup_ui(self):
@@ -72,7 +76,7 @@ class ControlPanel(QWidget):
         self.z_slider.valueChanged.connect(lambda v: self.update_position('z', v))
         layout.addWidget(self.z_slider)
 
-        # -------- Rendering controls (NEW) --------
+        # -------- Rendering controls --------
         layout.addWidget(QLabel("\nRendering Mode:"))
 
         # Radio buttons (as requested names)
@@ -97,7 +101,7 @@ class ControlPanel(QWidget):
         layout.addWidget(self.wireFrameRBtn)
         layout.addWidget(self.solidRadioBtn)
         layout.addWidget(self.showMeshCheckBox)
-        # -----------------------------------------
+        # -----------------------------------
 
         # Reset button
         reset_button = QPushButton("Reset View")
@@ -118,6 +122,22 @@ class ControlPanel(QWidget):
         instructions.setStyleSheet("font-size: 10px; color: #666;")
         instructions.setWordWrap(True)
         layout.addWidget(instructions)
+
+        # ---- NEW: Visible elements table ----
+        self.visible_count_label = QLabel("Visible elements: 0")
+        self.visible_count_label.setStyleSheet("font-weight: bold; margin-top: 6px;")
+        layout.addWidget(self.visible_count_label)
+
+        self.table_view = QTableView()
+        self.table_model = QStandardItemModel(0, 4, self)
+        self.table_model.setHorizontalHeaderLabels(["Row", "Cell ID", "Cell Type", "#Points"])
+        self.table_view.setModel(self.table_model)
+        self.table_view.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.table_view.setSelectionBehavior(QTableView.SelectRows)
+        self.table_view.setEditTriggers(QTableView.NoEditTriggers)
+        self.table_view.setMinimumHeight(200)
+        layout.addWidget(self.table_view)
+        # -------------------------------------
 
         layout.addStretch()  # Push everything to the top
         self.setLayout(layout)
@@ -199,9 +219,8 @@ class ControlPanel(QWidget):
     def reset_view(self):
         self.mesh_viewer.reset_camera()
 
-    # --- NEW: UI handlers for rendering controls ---
+    # --- UI handlers for rendering controls ---
     def set_render_mode_from_ui(self, checked):
-        # Only act when a button transitions to checked=True
         if not checked:
             return
         if self.wireFrameRBtn.isChecked():
@@ -211,12 +230,69 @@ class ControlPanel(QWidget):
 
     def toggle_edges(self, state):
         self.mesh_viewer.set_show_edges(state == Qt.Checked)
-    # ------------------------------------------------
+    # ------------------------------------------
+
+    # ---- NEW: populate/refresh the table with currently visible elements ----
+    def populate_table(self, mesh: pv.DataSet | None):
+        # Clear model
+        self.table_model.removeRows(0, self.table_model.rowCount())
+
+        if mesh is None or mesh.n_cells == 0:
+            self.visible_count_label.setText("Visible elements: 0")
+            return
+
+        n_cells = mesh.n_cells
+
+        # Try to fetch original IDs if present; otherwise fallback to sequential
+        if 'cell_id' in mesh.cell_data:
+            ids = np.asarray(mesh.cell_data['cell_id']).ravel()
+            if ids.shape[0] != n_cells:
+                ids = np.arange(n_cells)
+        else:
+            ids = np.arange(n_cells)
+
+        # Cell types (fallback to numeric if name lookup fails)
+        try:
+            # pv.CellType is available in recent PyVista
+            type_names = []
+            for t in np.asarray(mesh.celltypes):
+                try:
+                    type_names.append(pv.CellType(t).name)
+                except Exception:
+                    type_names.append(str(int(t)))
+        except Exception:
+            type_names = ["" for _ in range(n_cells)]
+
+        # Number of points per cell
+        try:
+            # Works for polydata/unstructured grids in PyVista >= 0.43
+            # If not available, we’ll leave it blank.
+            npts_per_cell = mesh.n_points_per_cell
+            if npts_per_cell is None or len(npts_per_cell) != n_cells:
+                npts_per_cell = ["" for _ in range(n_cells)]
+        except Exception:
+            npts_per_cell = ["" for _ in range(n_cells)]
+
+        # Fill model
+        for row in range(n_cells):
+            items = [
+                QStandardItem(str(row)),
+                QStandardItem(str(int(ids[row]))),
+                QStandardItem(str(type_names[row])),
+                QStandardItem(str(npts_per_cell[row])),
+            ]
+            for it in items:
+                it.setEditable(False)
+            self.table_model.appendRow(items)
+
+        self.visible_count_label.setText(f"Visible elements: {n_cells}")
 
 
 class MeshViewer:
-    def __init__(self, plotter):
+    def __init__(self, plotter, on_updated=None):
         self.plotter = plotter
+        self.on_updated = on_updated  # callback(mesh) to notify UI
+
         self.original_mesh = None
         self.current_mesh = None
 
@@ -228,13 +304,16 @@ class MeshViewer:
         self.y_position = 0.0
         self.z_position = 0.0
 
-        # Rendering states (NEW)
+        # Rendering states
         self.render_mode = "surface"  # 'surface' or 'wireframe'
         self.show_edges = True
 
         # Create sample mesh
         self.create_sample_mesh()
         self.setup_scene()
+
+        # Initial UI push
+        self._notify_updated()
 
     def create_sample_mesh(self):
         # Try example meshes; fall back to composed primitives
@@ -250,6 +329,10 @@ class MeshViewer:
                 cylinder = pv.Cylinder(radius=0.3, height=1.5, resolution=24).translate([0.5, 0.5, 0])
                 cone = pv.Cone(radius=0.4, height=0.8, resolution=24).translate([-0.5, -0.5, 0])
                 mesh = sphere + torus + cylinder + cone
+
+        # Ensure we have cell IDs that survive filters
+        if mesh.n_cells > 0:
+            mesh.cell_data['cell_id'] = np.arange(mesh.n_cells, dtype=np.int64)
 
         self.original_mesh = mesh
         self.current_mesh = self.original_mesh.copy()
@@ -298,9 +381,8 @@ class MeshViewer:
             self.z_position = position
         self.apply_cross_sections()
 
-    # ---- NEW: rendering toggles ----
+    # ---- rendering toggles ----
     def set_render_mode(self, mode: str):
-        # map 'solid' to 'surface' just in case
         mode = "surface" if mode.lower() in ("solid", "surface") else "wireframe"
         self.render_mode = mode
         self.apply_cross_sections()
@@ -308,13 +390,14 @@ class MeshViewer:
     def set_show_edges(self, show: bool):
         self.show_edges = bool(show)
         self.apply_cross_sections()
-    # --------------------------------
+    # ---------------------------
 
     def apply_cross_sections(self):
         # Start with the original mesh
         result_mesh = self.original_mesh.copy()
 
         # Apply cross-sections (invert=False: keep side toward normal)
+        # Note: cell_data (including 'cell_id') is preserved by VTK filters.
         if self.x_enabled:
             normal = [1, 0, 0]
             origin = [self.x_position, 0, 0]
@@ -350,6 +433,9 @@ class MeshViewer:
         self.add_cutting_planes()
         self.plotter.add_axes(interactive=True, line_width=5)
 
+        # Notify UI (e.g., to refresh the table)
+        self._notify_updated()
+
     def add_cutting_planes(self):
         plane_size = 3.0
 
@@ -380,6 +466,15 @@ class MeshViewer:
     def reset_camera(self):
         self.plotter.camera_position = 'iso'
         self.plotter.reset_camera()
+        self._notify_updated()
+
+    # ---- helper to notify the UI when mesh changes ----
+    def _notify_updated(self):
+        if callable(self.on_updated):
+            try:
+                self.on_updated(self.current_mesh)
+            except Exception:
+                pass
 
 
 class MainWindow(QMainWindow):
@@ -396,13 +491,13 @@ class MainWindow(QMainWindow):
         # PyVista BackgroundPlotter embedded (hidden window, we use its Qt window)
         self.plotter = BackgroundPlotter(show=False)
 
-        # Mesh viewer logic
-        self.mesh_viewer = MeshViewer(self.plotter)
+        # Mesh viewer logic (pass callback to refresh table)
+        self.mesh_viewer = MeshViewer(self.plotter, on_updated=self.on_mesh_updated)
 
         # Control panel (left)
         self.control_panel = ControlPanel(self.mesh_viewer)
-        self.control_panel.setMaximumWidth(280)
-        self.control_panel.setMinimumWidth(250)
+        self.control_panel.setMaximumWidth(320)
+        self.control_panel.setMinimumWidth(280)
 
         # Add widgets to main layout
         main_layout.addWidget(self.control_panel)
@@ -411,6 +506,10 @@ class MainWindow(QMainWindow):
         # Stretch: control panel fixed, 3D view expands
         main_layout.setStretch(0, 0)
         main_layout.setStretch(1, 1)
+
+    # Called whenever the mesh changes; updates the table
+    def on_mesh_updated(self, mesh: pv.DataSet | None):
+        self.control_panel.populate_table(mesh)
 
 
 def main():

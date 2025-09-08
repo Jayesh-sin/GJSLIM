@@ -19,8 +19,8 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
     QFrame, QGridLayout, QGroupBox, QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QMainWindow,
     QPushButton, QRadioButton, QScrollBar, QSizePolicy,
-    QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
-    QTextEdit, QTreeView, QTreeWidget, QTreeWidgetItem,
+    QStackedWidget, QTabWidget, QTableView, QTableWidget,
+    QTableWidgetItem, QTreeView, QTreeWidget, QTreeWidgetItem,
     QVBoxLayout, QWidget)
 from . import resources_rc
 
@@ -1676,12 +1676,12 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_52.addWidget(self.label_17)
 
-        self.comboBox = QComboBox(self.frame_17)
-        self.comboBox.setObjectName(u"comboBox")
-        self.comboBox.setMinimumSize(QSize(150, 0))
-        self.comboBox.setMaximumSize(QSize(16777215, 25))
+        self.colorMapsCombo = QComboBox(self.frame_17)
+        self.colorMapsCombo.setObjectName(u"colorMapsCombo")
+        self.colorMapsCombo.setMinimumSize(QSize(150, 0))
+        self.colorMapsCombo.setMaximumSize(QSize(16777215, 25))
 
-        self.horizontalLayout_52.addWidget(self.comboBox)
+        self.horizontalLayout_52.addWidget(self.colorMapsCombo)
 
 
         self.verticalLayout_41.addWidget(self.frame_17)
@@ -1894,10 +1894,10 @@ class Ui_MainWindow(object):
         self.verticalLayout_45.setSpacing(0)
         self.verticalLayout_45.setObjectName(u"verticalLayout_45")
         self.verticalLayout_45.setContentsMargins(3, 9, 0, 0)
-        self.materialInfo = QTextEdit(self.informationGB)
-        self.materialInfo.setObjectName(u"materialInfo")
+        self.infoTableView = QTableView(self.informationGB)
+        self.infoTableView.setObjectName(u"infoTableView")
 
-        self.verticalLayout_45.addWidget(self.materialInfo)
+        self.verticalLayout_45.addWidget(self.infoTableView)
 
 
         self.gridLayout_3.addWidget(self.informationGB, 1, 1, 1, 1)

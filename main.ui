@@ -3378,7 +3378,7 @@ background-position: center center;</string>
                                  </widget>
                                 </item>
                                 <item>
-                                 <widget class="QComboBox" name="comboBox">
+                                 <widget class="QComboBox" name="colorMapsCombo">
                                   <property name="minimumSize">
                                    <size>
                                     <width>150</width>
@@ -3833,7 +3833,7 @@ background-position: center center;</string>
                         <number>0</number>
                        </property>
                        <item>
-                        <widget class="QTextEdit" name="materialInfo"/>
+                        <widget class="QTableView" name="infoTableView"/>
                        </item>
                       </layout>
                      </widget>
