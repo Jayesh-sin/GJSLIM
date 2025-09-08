@@ -1,0 +1,92 @@
+!#--------------------------------------------------------------------------------------------------------------------------------------------------------------
+!#                                            Result file written by VisPER Development Build 18.10.011-Rev.48516
+!#                                                            Distributed by INTES GmbH Stuttgart
+!#                                                                  Date: 10-May-22 14:36:27
+!#..............................................................................................................................................................
+!#                                                                       P r o j e c t
+!#                                                                       ge_bracket_tet
+!#..............................................................................................................................................................
+!#                                                                      Site: INTES GmbH
+!#                                                         Host: chris / Linux-x86_64-5.10.0-13-amd64
+!#                                                                    Code: M9g8r (32 bpw)
+!#--------------------------------------------------------------------------------------------------------------------------------------------------------------
+$ENTER COMPONENT  NAME = GE_BRACKET_TET  DOFTYPE = DISP MATH
+!------
+   $SITUATION NAME = STATIC     
+   $END SITUATION
+!   
+   $STRUCTURE
+!
+      $COOR
+           233011 -8.833216E+01 -1.286308E+01  7.117122E+01
+           233012 -5.972703E+01 -1.286570E+01  7.101037E+01
+           233013 -7.402960E+01 -1.286439E+01  7.109079E+01
+!
+      $MPC RIGID  DPDOFS = 1,2,3  DOFTYPE = DISP
+           1   233011  :  LOAD1
+           2   233012  :  LOAD2
+!
+!      $MPC RIGID  DPDOFS = 1,2,3  DOFTYPE = DISP
+!           3   233013  :  233011 233012
+!
+      $RSYS CART  FORM = XY
+                1      21600 :      18347 :      14848
+!
+   $END STRUCTURE
+!------
+   $CONSTRAINTS
+!
+      $SUPPRESS DOFS = 1,2,3  DOFTYPE = DISP
+         FIX1
+!
+   $END CONSTRAINTS    
+!------
+   $SYSTEM
+!
+      $ELPROP
+       ELEMDISP      MATERIAL = TI64
+!
+   $END SYSTEM    
+!------
+   $LOADING
+!
+      $CONLOAD LPAT = 1  RSYS = 1  FACTOR = 0.5  DOFTYPE = DISP
+         233011  3  :  -35600.0
+         233012  3  :  -35600.0
+!         233013  3  :  -35600.0
+      $CONLOAD LPAT = 2  RSYS = 1  FACTOR = 0.5  DOFTYPE = DISP
+         233011  3  :  -37825.0
+         233012  3  :  -37825.0
+!         233013  2  :  -37825.0
+      $CONLOAD LPAT = 3  RSYS = 1  FACTOR = 0.5  DOFTYPE = DISP
+         233011  2  :  -31415.0
+         233012  2  :  -31415.0
+!         233013  2  :  -31415.0
+         233011  3  :  -28290.0
+         233012  3  :  -28290.0
+!         233013  3  :  -28290.0
+      $CONLOAD LPAT = 4  RSYS = 1  DOFTYPE = DISP
+         233011  2  :  -20180.0
+         233012  2  :   20180.0
+!         233013  6  :  -565000.0   ! 20180 N * 28mm
+!
+   $END LOADING
+!------
+
+$EXIT COMPONENT
+!------------------------------------
+$ENTER MATERIAL
+!------
+   $MATERIAL  NAME = TI64  TYPE = ISO
+!
+      $DENSITY  GENERAL  INPUT = DATA
+        4.430000E-06  ! kg/mm^3
+!
+      $ELASTIC  GENERAL  INPUT = DATA
+        1.1400000E+05  3.300000E-01  ! N/mm2
+!
+   $END MATERIAL
+!------
+$EXIT MATERIAL
+!------------------------------------
+$FIN

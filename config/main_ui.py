@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 
 ################################################################################
-## Form generated from reading UI file 'mainaQnPPn.ui'
+## Form generated from reading UI file 'main.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.8.3
+## Created by: Qt User Interface Compiler version 6.8.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -15,18 +15,20 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame,
-    QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QMainWindow, QPushButton,
-    QRadioButton, QScrollBar, QSizePolicy, QStackedWidget,
-    QTabWidget, QTableWidget, QTableWidgetItem, QTreeView,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox,
+    QFrame, QGridLayout, QGroupBox, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QMainWindow,
+    QPushButton, QRadioButton, QScrollBar, QSizePolicy,
+    QStackedWidget, QTabWidget, QTableWidget, QTableWidgetItem,
+    QTextEdit, QTreeView, QTreeWidget, QTreeWidgetItem,
+    QVBoxLayout, QWidget)
+from . import resources_rc
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
-        MainWindow.resize(889, 737)
+        MainWindow.resize(1163, 887)
         MainWindow.setMinimumSize(QSize(800, 600))
         MainWindow.setStyleSheet(u"")
         self.centeralSheet = QWidget(MainWindow)
@@ -218,10 +220,82 @@ class Ui_MainWindow(object):
 "    margin: -2px;            /* Reduce outer space to bring it visually closer */\n"
 "    background-color: rgb(100, 104, 110); /* Optional: Add a background color */\n"
 "}\n"
+"/* -------------------------------------------------------------------------- */\n"
+"\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"   SPINBOX (clean, normal size)\n"
+"   \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"QSpinBox, QDoubleSpinBox {\n"
+"    padding: 1px 18px 1px 6px;\n"
+"    border: 1px solid #d0d5dd;\n"
+"    border-radius: 4px;\n"
+"    background: #fff;\n"
+"    font-family: \"Consolas\", \"Courier New\", monospace; /* stable digits */\n"
+"    font-size: 12px;\n"
+"}\n"
+"QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid #2563eb; }\n"
 "\n"
 "\n"
 "\n"
 "\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"   SCROLLBARS (visible, modern)\n"
+"   \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"   ScrollBar Styling (improved usability)\n"
+"  "
+                        " \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"/* \u2500\u2500 Easier-to-grab scrollbars \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"QScrollBar:vertical {\n"
+"    background: #f1f1f1;      /* visible track */\n"
+"    width: 18px;              /* wider track = easier grab */\n"
+"    margin: 2px;\n"
+"    border-radius: 9px;\n"
+"}\n"
+"QScrollBar:horizontal {\n"
+"    background: #f1f1f1;\n"
+"    height: 18px;\n"
+"    margin: 2px;\n"
+"    border-radius: 9px;\n"
+"}\n"
+"\n"
+"/* Handle (thumb) with larger hitbox via transparent border */\n"
+"QScrollBar::handle:vertical,\n"
+"QScrollBar::handle:horizontal {\n"
+"    background: #6b7280;                "
+                        "/* opaque, high contrast */\n"
+"    border-radius: 9px;\n"
+"    min-height: 48px;                    /* never tiny */\n"
+"    min-width: 48px;\n"
+"    border: 4px solid transparent;       /* expands clickable area */\n"
+"    background-clip: padding;            /* keep color inside after border */\n"
+"}\n"
+"\n"
+"/* Strong feedback */\n"
+"QScrollBar::handle:vertical:hover,\n"
+"QScrollBar::handle:horizontal:hover {\n"
+"    background: #2563eb;\n"
+"}\n"
+"QScrollBar::handle:vertical:pressed,\n"
+"QScrollBar::handle:horizontal:pressed {\n"
+"    background: #1e40af;\n"
+"}\n"
+"\n"
+"/* Optional: extra tolerance when hovering (virtually \u201cthicker\u201d) */\n"
+"QScrollBar::handle:vertical:hover { margin-left: -2px; margin-right: -2px; }\n"
+"QScrollBar::handle:horizontal:hover { margin-top: -2px; margin-bottom: -2px; }\n"
+"\n"
+"/* Hide arrow buttons/fillers */\n"
+"QScrollBar::add-line, QScrollBar::sub-line,\n"
+"QScrollBar::add-page, QScrollBar::sub-page {\n"
+"    background: none; border: none;\n"
+"    width: 0; heigh"
+                        "t: 0;\n"
+"}\n"
 "\n"
 "")
         self.horizontalLayout_15 = QHBoxLayout(self.centeralSheet)
@@ -251,8 +325,8 @@ class Ui_MainWindow(object):
 "}\n"
 "\n"
 "")
-        self.bgApp.setFrameShape(QFrame.Shape.NoFrame)
-        self.bgApp.setFrameShadow(QFrame.Shadow.Raised)
+        self.bgApp.setFrameShape(QFrame.NoFrame)
+        self.bgApp.setFrameShadow(QFrame.Raised)
         self.horizontalLayout = QHBoxLayout(self.bgApp)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
@@ -261,8 +335,8 @@ class Ui_MainWindow(object):
         self.menuBox.setObjectName(u"menuBox")
         self.menuBox.setMinimumSize(QSize(60, 0))
         self.menuBox.setMaximumSize(QSize(0, 16777215))
-        self.menuBox.setFrameShape(QFrame.Shape.NoFrame)
-        self.menuBox.setFrameShadow(QFrame.Shadow.Raised)
+        self.menuBox.setFrameShape(QFrame.NoFrame)
+        self.menuBox.setFrameShadow(QFrame.Raised)
         self.verticalLayout_2 = QVBoxLayout(self.menuBox)
         self.verticalLayout_2.setSpacing(0)
         self.verticalLayout_2.setObjectName(u"verticalLayout_2")
@@ -271,15 +345,15 @@ class Ui_MainWindow(object):
         self.topLogoInfo.setObjectName(u"topLogoInfo")
         self.topLogoInfo.setMinimumSize(QSize(0, 50))
         self.topLogoInfo.setMaximumSize(QSize(16777215, 50))
-        self.topLogoInfo.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topLogoInfo.setFrameShadow(QFrame.Shadow.Raised)
+        self.topLogoInfo.setFrameShape(QFrame.StyledPanel)
+        self.topLogoInfo.setFrameShadow(QFrame.Raised)
         self.label = QLabel(self.topLogoInfo)
         self.label.setObjectName(u"label")
         self.label.setGeometry(QRect(-1, -1, 60, 50))
         self.label.setLineWidth(0)
         self.label.setPixmap(QPixmap(u":/images/images/images/PERMAS_Logo.ico"))
         self.label.setScaledContents(True)
-        self.label.setAlignment(Qt.AlignmentFlag.AlignJustify|Qt.AlignmentFlag.AlignVCenter)
+        self.label.setAlignment(Qt.AlignJustify|Qt.AlignVCenter)
         self.label.setWordWrap(False)
         self.topLabel = QLabel(self.topLogoInfo)
         self.topLabel.setObjectName(u"topLabel")
@@ -299,8 +373,8 @@ class Ui_MainWindow(object):
         self.menuFrame = QFrame(self.menuBox)
         self.menuFrame.setObjectName(u"menuFrame")
         self.menuFrame.setMinimumSize(QSize(0, 0))
-        self.menuFrame.setFrameShape(QFrame.Shape.NoFrame)
-        self.menuFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.menuFrame.setFrameShape(QFrame.NoFrame)
+        self.menuFrame.setFrameShadow(QFrame.Raised)
         self.menuFrame.setLineWidth(1)
         self.verticalLayout_4 = QVBoxLayout(self.menuFrame)
         self.verticalLayout_4.setSpacing(0)
@@ -315,8 +389,8 @@ class Ui_MainWindow(object):
         self.topMenu.setSizePolicy(sizePolicy)
         self.topMenu.setMinimumSize(QSize(0, 0))
         self.topMenu.setMaximumSize(QSize(16777215, 50))
-        self.topMenu.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topMenu.setFrameShadow(QFrame.Shadow.Raised)
+        self.topMenu.setFrameShape(QFrame.StyledPanel)
+        self.topMenu.setFrameShadow(QFrame.Raised)
         self.topMenu.setLineWidth(0)
         self.verticalLayout_7 = QVBoxLayout(self.topMenu)
         self.verticalLayout_7.setSpacing(0)
@@ -327,7 +401,7 @@ class Ui_MainWindow(object):
         self.toggleBtn.setMinimumSize(QSize(60, 50))
         self.toggleBtn.setMaximumSize(QSize(16777215, 16777215))
         self.toggleBtn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.toggleBtn.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.toggleBtn.setLayoutDirection(Qt.LeftToRight)
         self.toggleBtn.setAutoFillBackground(False)
         self.toggleBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/menu.png);")
         self.toggleBtn.setCheckable(False)
@@ -341,8 +415,8 @@ class Ui_MainWindow(object):
         self.bottomMenu = QFrame(self.menuFrame)
         self.bottomMenu.setObjectName(u"bottomMenu")
         self.bottomMenu.setMaximumSize(QSize(16777215, 200))
-        self.bottomMenu.setFrameShape(QFrame.Shape.NoFrame)
-        self.bottomMenu.setFrameShadow(QFrame.Shadow.Raised)
+        self.bottomMenu.setFrameShape(QFrame.NoFrame)
+        self.bottomMenu.setFrameShadow(QFrame.Raised)
         self.verticalLayout_6 = QVBoxLayout(self.bottomMenu)
         self.verticalLayout_6.setSpacing(0)
         self.verticalLayout_6.setObjectName(u"verticalLayout_6")
@@ -390,16 +464,16 @@ class Ui_MainWindow(object):
 
         self.toolMenu = QFrame(self.menuFrame)
         self.toolMenu.setObjectName(u"toolMenu")
-        self.toolMenu.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolMenu.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolMenu.setFrameShape(QFrame.StyledPanel)
+        self.toolMenu.setFrameShadow(QFrame.Raised)
         self.verticalLayout_28 = QVBoxLayout(self.toolMenu)
         self.verticalLayout_28.setObjectName(u"verticalLayout_28")
         self.verticalLayout_28.setContentsMargins(0, 0, 0, 0)
         self.frame_8 = QFrame(self.toolMenu)
         self.frame_8.setObjectName(u"frame_8")
         self.frame_8.setMinimumSize(QSize(50, 0))
-        self.frame_8.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_8.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_8.setFrameShape(QFrame.StyledPanel)
+        self.frame_8.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_28.addWidget(self.frame_8)
 
@@ -407,8 +481,8 @@ class Ui_MainWindow(object):
         self.frame_9.setObjectName(u"frame_9")
         self.frame_9.setMinimumSize(QSize(60, 50))
         self.frame_9.setMaximumSize(QSize(16777215, 50))
-        self.frame_9.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_9.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_9.setFrameShape(QFrame.StyledPanel)
+        self.frame_9.setFrameShadow(QFrame.Raised)
         self.verticalLayout_29 = QVBoxLayout(self.frame_9)
         self.verticalLayout_29.setSpacing(0)
         self.verticalLayout_29.setObjectName(u"verticalLayout_29")
@@ -445,8 +519,8 @@ class Ui_MainWindow(object):
         self.extraleftBox.setStyleSheet(u"#extraleftBox * {\n"
 "    color: white;\n"
 "}")
-        self.extraleftBox.setFrameShape(QFrame.Shape.NoFrame)
-        self.extraleftBox.setFrameShadow(QFrame.Shadow.Raised)
+        self.extraleftBox.setFrameShape(QFrame.NoFrame)
+        self.extraleftBox.setFrameShadow(QFrame.Raised)
         self.verticalLayout_5 = QVBoxLayout(self.extraleftBox)
         self.verticalLayout_5.setSpacing(0)
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
@@ -465,8 +539,8 @@ class Ui_MainWindow(object):
         self.castingSubMenuFrame1.setMinimumSize(QSize(0, 50))
         self.castingSubMenuFrame1.setMaximumSize(QSize(546456, 50))
         self.castingSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.castingSubMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.castingSubMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.castingSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.castingSubMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_4 = QHBoxLayout(self.castingSubMenuFrame1)
         self.horizontalLayout_4.setSpacing(0)
         self.horizontalLayout_4.setObjectName(u"horizontalLayout_4")
@@ -482,8 +556,8 @@ class Ui_MainWindow(object):
         self.castingSubMenuFrame2 = QFrame(self.castingSubMenu)
         self.castingSubMenuFrame2.setObjectName(u"castingSubMenuFrame2")
         self.castingSubMenuFrame2.setStyleSheet(u"")
-        self.castingSubMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.castingSubMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.castingSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.castingSubMenuFrame2.setFrameShadow(QFrame.Raised)
         self.verticalLayout_12 = QVBoxLayout(self.castingSubMenuFrame2)
         self.verticalLayout_12.setSpacing(0)
         self.verticalLayout_12.setObjectName(u"verticalLayout_12")
@@ -493,8 +567,8 @@ class Ui_MainWindow(object):
         self.castingSubBtnFrame.setMinimumSize(QSize(200, 100))
         self.castingSubBtnFrame.setMaximumSize(QSize(16777215, 100))
         self.castingSubBtnFrame.setStyleSheet(u"")
-        self.castingSubBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.castingSubBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.castingSubBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.castingSubBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_13 = QVBoxLayout(self.castingSubBtnFrame)
         self.verticalLayout_13.setSpacing(0)
         self.verticalLayout_13.setObjectName(u"verticalLayout_13")
@@ -520,8 +594,8 @@ class Ui_MainWindow(object):
 
         self.frame_3 = QFrame(self.castingSubMenuFrame2)
         self.frame_3.setObjectName(u"frame_3")
-        self.frame_3.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_3.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_3.setFrameShape(QFrame.StyledPanel)
+        self.frame_3.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_12.addWidget(self.frame_3)
 
@@ -540,8 +614,8 @@ class Ui_MainWindow(object):
         self.topoSubMenuFrame1.setMinimumSize(QSize(0, 50))
         self.topoSubMenuFrame1.setMaximumSize(QSize(16777215, 50))
         self.topoSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.topoSubMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topoSubMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.topoSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.topoSubMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_6 = QHBoxLayout(self.topoSubMenuFrame1)
         self.horizontalLayout_6.setSpacing(0)
         self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
@@ -556,8 +630,8 @@ class Ui_MainWindow(object):
 
         self.topoSubMenuFrame2 = QFrame(self.topoSubMenu)
         self.topoSubMenuFrame2.setObjectName(u"topoSubMenuFrame2")
-        self.topoSubMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topoSubMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.topoSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.topoSubMenuFrame2.setFrameShadow(QFrame.Raised)
         self.verticalLayout_11 = QVBoxLayout(self.topoSubMenuFrame2)
         self.verticalLayout_11.setSpacing(0)
         self.verticalLayout_11.setObjectName(u"verticalLayout_11")
@@ -567,8 +641,8 @@ class Ui_MainWindow(object):
         self.topoSubBtnFrame.setMinimumSize(QSize(0, 150))
         self.topoSubBtnFrame.setMaximumSize(QSize(16777215, 150))
         self.topoSubBtnFrame.setStyleSheet(u"")
-        self.topoSubBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topoSubBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.topoSubBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.topoSubBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_14 = QVBoxLayout(self.topoSubBtnFrame)
         self.verticalLayout_14.setSpacing(0)
         self.verticalLayout_14.setObjectName(u"verticalLayout_14")
@@ -599,8 +673,8 @@ class Ui_MainWindow(object):
 
         self.frame_2 = QFrame(self.topoSubMenuFrame2)
         self.frame_2.setObjectName(u"frame_2")
-        self.frame_2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_2.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_2.setFrameShape(QFrame.StyledPanel)
+        self.frame_2.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_11.addWidget(self.frame_2)
 
@@ -619,8 +693,8 @@ class Ui_MainWindow(object):
         self.shapeSubMenuFrame1.setObjectName(u"shapeSubMenuFrame1")
         self.shapeSubMenuFrame1.setMaximumSize(QSize(16777215, 50))
         self.shapeSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.shapeSubMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.shapeSubMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.shapeSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.shapeSubMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_5 = QHBoxLayout(self.shapeSubMenuFrame1)
         self.horizontalLayout_5.setSpacing(0)
         self.horizontalLayout_5.setObjectName(u"horizontalLayout_5")
@@ -635,8 +709,8 @@ class Ui_MainWindow(object):
 
         self.shapeSubMenuFrame2 = QFrame(self.shapeSubMenu)
         self.shapeSubMenuFrame2.setObjectName(u"shapeSubMenuFrame2")
-        self.shapeSubMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.shapeSubMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.shapeSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.shapeSubMenuFrame2.setFrameShadow(QFrame.Raised)
         self.verticalLayout_15 = QVBoxLayout(self.shapeSubMenuFrame2)
         self.verticalLayout_15.setSpacing(0)
         self.verticalLayout_15.setObjectName(u"verticalLayout_15")
@@ -644,8 +718,8 @@ class Ui_MainWindow(object):
         self.shapeBtnFrame = QFrame(self.shapeSubMenuFrame2)
         self.shapeBtnFrame.setObjectName(u"shapeBtnFrame")
         self.shapeBtnFrame.setMaximumSize(QSize(16777215, 150))
-        self.shapeBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.shapeBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.shapeBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.shapeBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_16 = QVBoxLayout(self.shapeBtnFrame)
         self.verticalLayout_16.setSpacing(0)
         self.verticalLayout_16.setObjectName(u"verticalLayout_16")
@@ -676,8 +750,8 @@ class Ui_MainWindow(object):
 
         self.frame_6 = QFrame(self.shapeSubMenuFrame2)
         self.frame_6.setObjectName(u"frame_6")
-        self.frame_6.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_6.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_6.setFrameShape(QFrame.StyledPanel)
+        self.frame_6.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_15.addWidget(self.frame_6)
 
@@ -696,8 +770,8 @@ class Ui_MainWindow(object):
         self.fatigueSubMenuFrame1.setMinimumSize(QSize(0, 50))
         self.fatigueSubMenuFrame1.setMaximumSize(QSize(16777215, 50))
         self.fatigueSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.fatigueSubMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.fatigueSubMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.fatigueSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.fatigueSubMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_7 = QHBoxLayout(self.fatigueSubMenuFrame1)
         self.horizontalLayout_7.setSpacing(0)
         self.horizontalLayout_7.setObjectName(u"horizontalLayout_7")
@@ -713,8 +787,8 @@ class Ui_MainWindow(object):
         self.fatigueSubMenuFrame2 = QFrame(self.fatigueSubMenu)
         self.fatigueSubMenuFrame2.setObjectName(u"fatigueSubMenuFrame2")
         self.fatigueSubMenuFrame2.setMaximumSize(QSize(16777215, 16777215))
-        self.fatigueSubMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.fatigueSubMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.fatigueSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.fatigueSubMenuFrame2.setFrameShadow(QFrame.Raised)
         self.verticalLayout_18 = QVBoxLayout(self.fatigueSubMenuFrame2)
         self.verticalLayout_18.setSpacing(0)
         self.verticalLayout_18.setObjectName(u"verticalLayout_18")
@@ -722,8 +796,8 @@ class Ui_MainWindow(object):
         self.fatigueBtnFrame = QFrame(self.fatigueSubMenuFrame2)
         self.fatigueBtnFrame.setObjectName(u"fatigueBtnFrame")
         self.fatigueBtnFrame.setMaximumSize(QSize(16777215, 150))
-        self.fatigueBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.fatigueBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.fatigueBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.fatigueBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_19 = QVBoxLayout(self.fatigueBtnFrame)
         self.verticalLayout_19.setSpacing(0)
         self.verticalLayout_19.setObjectName(u"verticalLayout_19")
@@ -754,8 +828,8 @@ class Ui_MainWindow(object):
 
         self.frame_10 = QFrame(self.fatigueSubMenuFrame2)
         self.frame_10.setObjectName(u"frame_10")
-        self.frame_10.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_10.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_10.setFrameShape(QFrame.StyledPanel)
+        self.frame_10.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_18.addWidget(self.frame_10)
 
@@ -774,8 +848,8 @@ class Ui_MainWindow(object):
         self.simulationOverlaysExtMenuFrame1.setMinimumSize(QSize(0, 50))
         self.simulationOverlaysExtMenuFrame1.setMaximumSize(QSize(16777215, 50))
         self.simulationOverlaysExtMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.simulationOverlaysExtMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simulationOverlaysExtMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.simulationOverlaysExtMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simulationOverlaysExtMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_16 = QHBoxLayout(self.simulationOverlaysExtMenuFrame1)
         self.horizontalLayout_16.setObjectName(u"horizontalLayout_16")
         self.label_14 = QLabel(self.simulationOverlaysExtMenuFrame1)
@@ -788,14 +862,14 @@ class Ui_MainWindow(object):
 
         self.simulationOverlaysExtMenuFrame2 = QFrame(self.overlaysSubMenu)
         self.simulationOverlaysExtMenuFrame2.setObjectName(u"simulationOverlaysExtMenuFrame2")
-        self.simulationOverlaysExtMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simulationOverlaysExtMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.simulationOverlaysExtMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simulationOverlaysExtMenuFrame2.setFrameShadow(QFrame.Raised)
         self.simOverBtnFrame = QFrame(self.simulationOverlaysExtMenuFrame2)
         self.simOverBtnFrame.setObjectName(u"simOverBtnFrame")
         self.simOverBtnFrame.setGeometry(QRect(0, 0, 200, 150))
         self.simOverBtnFrame.setMaximumSize(QSize(16777215, 150))
-        self.simOverBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simOverBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.simOverBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.simOverBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_66 = QVBoxLayout(self.simOverBtnFrame)
         self.verticalLayout_66.setSpacing(0)
         self.verticalLayout_66.setObjectName(u"verticalLayout_66")
@@ -824,8 +898,8 @@ class Ui_MainWindow(object):
         self.frame_45 = QFrame(self.simulationOverlaysExtMenuFrame2)
         self.frame_45.setObjectName(u"frame_45")
         self.frame_45.setGeometry(QRect(0, 150, 200, 687))
-        self.frame_45.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_45.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_45.setFrameShape(QFrame.StyledPanel)
+        self.frame_45.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_46.addWidget(self.simulationOverlaysExtMenuFrame2)
 
@@ -844,8 +918,8 @@ class Ui_MainWindow(object):
         self.toolsSubMenuFrame1.setMinimumSize(QSize(0, 50))
         self.toolsSubMenuFrame1.setMaximumSize(QSize(16777215, 50))
         self.toolsSubMenuFrame1.setStyleSheet(u"background-color: rgb(120, 124, 140);")
-        self.toolsSubMenuFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolsSubMenuFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolsSubMenuFrame1.setFrameShape(QFrame.StyledPanel)
+        self.toolsSubMenuFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_10 = QHBoxLayout(self.toolsSubMenuFrame1)
         self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
         self.label_8 = QLabel(self.toolsSubMenuFrame1)
@@ -858,8 +932,8 @@ class Ui_MainWindow(object):
 
         self.toolSubMenuFrame2 = QFrame(self.toolsSubMenu)
         self.toolSubMenuFrame2.setObjectName(u"toolSubMenuFrame2")
-        self.toolSubMenuFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolSubMenuFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolSubMenuFrame2.setFrameShape(QFrame.StyledPanel)
+        self.toolSubMenuFrame2.setFrameShadow(QFrame.Raised)
         self.verticalLayout_22 = QVBoxLayout(self.toolSubMenuFrame2)
         self.verticalLayout_22.setSpacing(0)
         self.verticalLayout_22.setObjectName(u"verticalLayout_22")
@@ -867,8 +941,8 @@ class Ui_MainWindow(object):
         self.toolBtnFrame = QFrame(self.toolSubMenuFrame2)
         self.toolBtnFrame.setObjectName(u"toolBtnFrame")
         self.toolBtnFrame.setMaximumSize(QSize(16777215, 150))
-        self.toolBtnFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolBtnFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolBtnFrame.setFrameShape(QFrame.StyledPanel)
+        self.toolBtnFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_23 = QVBoxLayout(self.toolBtnFrame)
         self.verticalLayout_23.setSpacing(0)
         self.verticalLayout_23.setObjectName(u"verticalLayout_23")
@@ -896,8 +970,8 @@ class Ui_MainWindow(object):
 
         self.frame_4 = QFrame(self.toolSubMenuFrame2)
         self.frame_4.setObjectName(u"frame_4")
-        self.frame_4.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_4.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_4.setFrameShape(QFrame.StyledPanel)
+        self.frame_4.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_22.addWidget(self.frame_4)
 
@@ -914,8 +988,8 @@ class Ui_MainWindow(object):
         self.contentBox = QFrame(self.bgApp)
         self.contentBox.setObjectName(u"contentBox")
         self.contentBox.setMinimumSize(QSize(0, 0))
-        self.contentBox.setFrameShape(QFrame.Shape.NoFrame)
-        self.contentBox.setFrameShadow(QFrame.Shadow.Raised)
+        self.contentBox.setFrameShape(QFrame.NoFrame)
+        self.contentBox.setFrameShadow(QFrame.Raised)
         self.verticalLayout_3 = QVBoxLayout(self.contentBox)
         self.verticalLayout_3.setSpacing(0)
         self.verticalLayout_3.setObjectName(u"verticalLayout_3")
@@ -925,8 +999,8 @@ class Ui_MainWindow(object):
         self.toolBox.setMinimumSize(QSize(0, 50))
         self.toolBox.setMaximumSize(QSize(16777215, 50))
         self.toolBox.setStyleSheet(u"")
-        self.toolBox.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolBox.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolBox.setFrameShape(QFrame.StyledPanel)
+        self.toolBox.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_2 = QHBoxLayout(self.toolBox)
         self.horizontalLayout_2.setSpacing(0)
         self.horizontalLayout_2.setObjectName(u"horizontalLayout_2")
@@ -935,8 +1009,8 @@ class Ui_MainWindow(object):
         self.titleFrame.setObjectName(u"titleFrame")
         self.titleFrame.setMinimumSize(QSize(500, 0))
         self.titleFrame.setMaximumSize(QSize(5555555, 16777215))
-        self.titleFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.titleFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.titleFrame.setFrameShape(QFrame.StyledPanel)
+        self.titleFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_11 = QHBoxLayout(self.titleFrame)
         self.horizontalLayout_11.setSpacing(0)
         self.horizontalLayout_11.setObjectName(u"horizontalLayout_11")
@@ -960,8 +1034,8 @@ class Ui_MainWindow(object):
         self.exitFrame.setObjectName(u"exitFrame")
         self.exitFrame.setMinimumSize(QSize(120, 0))
         self.exitFrame.setMaximumSize(QSize(120, 16777215))
-        self.exitFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.exitFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.exitFrame.setFrameShape(QFrame.StyledPanel)
+        self.exitFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_3 = QHBoxLayout(self.exitFrame)
         self.horizontalLayout_3.setSpacing(0)
         self.horizontalLayout_3.setObjectName(u"horizontalLayout_3")
@@ -1067,7 +1141,7 @@ class Ui_MainWindow(object):
 "    border: 1px solid rgb(200, 200, 205);\n"
 "    border-radius: 6px;\n"
 "    padding: 4px 8px;\n"
-"    min-height: 24px;\n"
+"    \n"
 "    color: rgb(50, 50, 55);       /* <\u2014 ensure display text is dark */\n"
 "}\n"
 "\n"
@@ -1077,8 +1151,8 @@ class Ui_MainWindow(object):
 "    padding-right: 20px;          /* leave space for drop-down arrow */\n"
 "}\n"
 "#contentMainFrame QComboBox:editable QLineEdit {\n"
-"    background: transparent;      /* sh"
-                        "ow combo\u2019s bg */\n"
+"    background: transparent;      /* show combo\u2019s b"
+                        "g */\n"
 "    color: rgb(50, 50, 55);       /* <\u2014 force chosen-file text to be dark */\n"
 "    selection-background-color: rgb(200, 210, 225);\n"
 "    selection-color: rgb(10, 10, 10);\n"
@@ -1090,9 +1164,9 @@ class Ui_MainWindow(object):
 "\n"
 "/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
 "/* 3) Drop-down arrow and container */\n"
-"#contentMainFrame QComboBox::dro"
-                        "p-down {\n"
-"    subcontrol-origin: padding;\n"
+"#contentMainFrame QComboBox::drop-down {\n"
+"    "
+                        "subcontrol-origin: padding;\n"
 "    subcontrol-position: top right;\n"
 "    width: 20px;\n"
 "    border-left: 1px solid rgb(200, 200, 205);\n"
@@ -1108,9 +1182,9 @@ class Ui_MainWindow(object):
 "#contentMainFrame QComboBox QAbstractItemView {\n"
 "    background-color: rgb(255, 255, 255);\n"
 "    color: rgb(50, 50, 55);       /* make list-item text dark too */\n"
-"    border: 1px solid rgb(2"
-                        "00, 200, 205);\n"
-"    border-radius: 6px;\n"
+"    border: 1px solid rgb(200, 200, 205);\n"
+""
+                        "    border-radius: 6px;\n"
 "    selection-background-color: rgb(210, 215, 220);\n"
 "    selection-color: rgb(30, 30, 35);\n"
 "}\n"
@@ -1131,8 +1205,8 @@ class Ui_MainWindow(object):
 "\n"
 "\n"
 "\n"
-"/* \u2500\u2500\u2500"
-                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
 "   QTreeView Styling (scoped to contentMainFrame)\n"
 "   \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
 "\n"
@@ -1142,8 +1216,8 @@ class Ui_MainWindow(object):
 "    alternate-background-color: rgb(255, 255, 255); /* force white on alternating rows */\n"
 "    color: rgb(0, 0, 0);                            /* text in black */\n"
 "    selection-background-color: rgb(200, 220, 245); /* subtle blue-tint on select */\n"
-"    selection-color: rgb(0, 0, 0);     "
-                        "             /* keep selected text black */\n"
+"    selection-color: rgb(0, 0, 0);                  /* ke"
+                        "ep selected text black */\n"
 "    gridline-color: rgb(200, 200, 205);             /* light grid lines if used */\n"
 "    icon-size: 24px 24px;                           /* larger icons help drive row height */\n"
 "    outline: none;                                  /* remove focus rectangle */\n"
@@ -1164,9 +1238,9 @@ class Ui_MainWindow(object):
 "    background-color: rgb(245, 245, 245); /* very light grey hover */\n"
 "    color: rgb(0, 0, 0);\n"
 "}\n"
-""
-                        "\n"
-"/* 4) Selected row override */\n"
+"\n"
+"/* 4) Select"
+                        "ed row override */\n"
 "#contentMainFrame QTreeView::item:selected {\n"
 "    background-color: rgb(200, 220, 245);\n"
 "    color: rgb(0, 0, 0);\n"
@@ -1193,30 +1267,16 @@ class Ui_MainWindow(object):
 "    image: url(:/icons/branch_open.png);\n"
 "}\n"
 "\n"
-"/* 7) Vertical scrollbar styling (optional) */\n"
-"#contentMainFrame QTreeView QScrollBar:vertical {\n"
-"    background: transparent;\n"
-"   "
-                        " width: 10px;\n"
-"    margin: 0;\n"
-"}\n"
-"#contentMainFrame QTreeView QScrollBar::handle:vertical {\n"
-"    background: rgb(200, 200, 205);\n"
-"    min-height: 20px;\n"
-"    border-radius: 5px;\n"
-"}\n"
-"#contentMainFrame QTreeView QScrollBar::add-line:vertical,\n"
-"#contentMainFrame QTreeView QScrollBar::sub-line:vertical {\n"
-"    height: 0;\n"
-"}\n"
-"#contentMainFrame QTreeView QScrollBar::add-page:vertical,\n"
-"#contentMainFrame QTreeView QScrollBar::sub-page:vertical {\n"
-"    background: none;\n"
-"}\n"
+"/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+                        "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+"   Vertical Scrollbar Styling for QTreeView\n"
+"   \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
+"\n"
+"\n"
 "\n"
 "/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */\n"
-"/* QTableWidget Styling                    "
-                        "                                  */\n"
+"/* QTableWidget Styling                                          "
+                        "            */\n"
 "#contentMainFrame QTableWidget {\n"
 "    background-color: rgb(255, 255, 255);\n"
 "    border: 1px solid rgb(200, 200, 205);\n"
@@ -1249,9 +1309,9 @@ class Ui_MainWindow(object):
 "    color: rgb(0, 0, 0);\n"
 "}\n"
 "\n"
-"/* Selected "
-                        "cells */\n"
-"#contentMainFrame QTableWidget::item:selected {\n"
+"/* Selected cells */\n"
+"#contentM"
+                        "ainFrame QTableWidget::item:selected {\n"
 "    background-color: rgb(200, 220, 245);\n"
 "    color: rgb(0, 0, 0);\n"
 "}\n"
@@ -1261,28 +1321,10 @@ class Ui_MainWindow(object):
 "    outline: none;\n"
 "}\n"
 "\n"
-"/* Scrollbars */\n"
-"#contentMainFrame QTableWidget QScrollBar:vertical {\n"
-"    background: transparent;\n"
-"    width: 10px;\n"
-"    margin: 0;\n"
-"}\n"
-"#contentMainFrame QTableWidget QScrollBar::handle:vertical {\n"
-"    background: rgb(200, 200, 205);\n"
-"    min-height: 20px;\n"
-"    border-radius: 5px;\n"
-"}\n"
-"#contentMainFrame QTableWidget QScrollBar::add-line:vertical,\n"
-"#contentMainFrame QTableWidget QScrollBar::sub-line:vertical {\n"
-"    height: 0;\n"
-"}\n"
-"#contentMainFrame QTableWidget QScrollBar::add-page:vertical,\n"
-"#contentMainFrame QTableWidget QScrollBar::sub-page:vertical {\n"
-"    background: none;\n"
-"}\n"
+"\n"
 "")
-        self.contentMainFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.contentMainFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.contentMainFrame.setFrameShape(QFrame.StyledPanel)
+        self.contentMainFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_20 = QVBoxLayout(self.contentMainFrame)
         self.verticalLayout_20.setObjectName(u"verticalLayout_20")
         self.verticalLayout_20.setContentsMargins(0, 0, 0, 0)
@@ -1297,7 +1339,7 @@ class Ui_MainWindow(object):
         self.label_7.setStyleSheet(u"background-image: url(:/icon/images/logo/mainLogo.jpg);\n"
 "background-repeat: no-repeat;\n"
 "background-position: center center;")
-        self.label_7.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label_7.setAlignment(Qt.AlignCenter)
 
         self.horizontalLayout_9.addWidget(self.label_7)
 
@@ -1309,33 +1351,36 @@ class Ui_MainWindow(object):
         self.verticalLayout_36.setContentsMargins(9, 9, 9, 9)
         self.visTabMainFrame = QFrame(self.visualizationTab)
         self.visTabMainFrame.setObjectName(u"visTabMainFrame")
-        self.visTabMainFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.visTabMainFrame.setFrameShadow(QFrame.Shadow.Raised)
-        self.horizontalLayout_17 = QHBoxLayout(self.visTabMainFrame)
-        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
-        self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.visTabMainFrame.setFrameShape(QFrame.StyledPanel)
+        self.visTabMainFrame.setFrameShadow(QFrame.Raised)
+        self.gridLayout_3 = QGridLayout(self.visTabMainFrame)
+        self.gridLayout_3.setSpacing(3)
+        self.gridLayout_3.setObjectName(u"gridLayout_3")
+        self.gridLayout_3.setContentsMargins(0, 0, 0, 0)
         self.mainDataExplorerFrame = QFrame(self.visTabMainFrame)
         self.mainDataExplorerFrame.setObjectName(u"mainDataExplorerFrame")
         self.mainDataExplorerFrame.setMaximumSize(QSize(260, 16777215))
-        self.mainDataExplorerFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.mainDataExplorerFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.mainDataExplorerFrame.setStyleSheet(u"")
+        self.mainDataExplorerFrame.setFrameShape(QFrame.StyledPanel)
+        self.mainDataExplorerFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_37 = QVBoxLayout(self.mainDataExplorerFrame)
+        self.verticalLayout_37.setSpacing(3)
         self.verticalLayout_37.setObjectName(u"verticalLayout_37")
         self.verticalLayout_37.setContentsMargins(0, 0, 0, 0)
         self.dataExplrorerFrame = QFrame(self.mainDataExplorerFrame)
         self.dataExplrorerFrame.setObjectName(u"dataExplrorerFrame")
-        self.dataExplrorerFrame.setMaximumSize(QSize(16777215, 250))
-        self.dataExplrorerFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.dataExplrorerFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.dataExplrorerFrame.setMaximumSize(QSize(16777215, 200))
+        self.dataExplrorerFrame.setFrameShape(QFrame.StyledPanel)
+        self.dataExplrorerFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_38 = QVBoxLayout(self.dataExplrorerFrame)
-        self.verticalLayout_38.setSpacing(5)
+        self.verticalLayout_38.setSpacing(0)
         self.verticalLayout_38.setObjectName(u"verticalLayout_38")
         self.verticalLayout_38.setContentsMargins(0, 0, 0, 0)
         self.frame_16 = QFrame(self.dataExplrorerFrame)
         self.frame_16.setObjectName(u"frame_16")
-        self.frame_16.setMaximumSize(QSize(16777215, 16777215))
-        self.frame_16.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_16.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_16.setMaximumSize(QSize(16777214, 16777215))
+        self.frame_16.setFrameShape(QFrame.StyledPanel)
+        self.frame_16.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_19 = QHBoxLayout(self.frame_16)
         self.horizontalLayout_19.setObjectName(u"horizontalLayout_19")
         self.horizontalLayout_19.setContentsMargins(0, 0, 0, 0)
@@ -1354,8 +1399,8 @@ class Ui_MainWindow(object):
         self.btnVisFrame.setObjectName(u"btnVisFrame")
         self.btnVisFrame.setMinimumSize(QSize(0, 50))
         self.btnVisFrame.setMaximumSize(QSize(16777215, 50))
-        self.btnVisFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.btnVisFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.btnVisFrame.setFrameShape(QFrame.StyledPanel)
+        self.btnVisFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_20 = QHBoxLayout(self.btnVisFrame)
         self.horizontalLayout_20.setObjectName(u"horizontalLayout_20")
         self.horizontalLayout_20.setContentsMargins(0, 0, 0, 0)
@@ -1391,6 +1436,14 @@ class Ui_MainWindow(object):
 
         self.horizontalLayout_20.addWidget(self.deleteItems)
 
+        self.exportModel = QPushButton(self.btnVisFrame)
+        self.exportModel.setObjectName(u"exportModel")
+        self.exportModel.setMaximumSize(QSize(40, 40))
+        self.exportModel.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.exportModel.setStyleSheet(u"background-image: url(:/icon/images/logo/diskette.png);")
+
+        self.horizontalLayout_20.addWidget(self.exportModel)
+
 
         self.verticalLayout_38.addWidget(self.btnVisFrame)
 
@@ -1402,27 +1455,27 @@ class Ui_MainWindow(object):
         self.controlPanelFrame.setMinimumSize(QSize(0, 100))
         self.controlPanelFrame.setMaximumSize(QSize(16777215, 16777215))
         self.controlPanelFrame.setStyleSheet(u"")
-        self.controlPanelFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.controlPanelFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.controlPanelFrame.setFrameShape(QFrame.StyledPanel)
+        self.controlPanelFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_40 = QVBoxLayout(self.controlPanelFrame)
         self.verticalLayout_40.setObjectName(u"verticalLayout_40")
         self.verticalLayout_40.setContentsMargins(0, 0, 0, 0)
         self.displayOptionGB = QGroupBox(self.controlPanelFrame)
         self.displayOptionGB.setObjectName(u"displayOptionGB")
-        self.displayOptionGB.setMinimumSize(QSize(0, 0))
-        self.displayOptionGB.setMaximumSize(QSize(16777215, 16777215))
+        self.displayOptionGB.setMinimumSize(QSize(0, 240))
+        self.displayOptionGB.setMaximumSize(QSize(16777215, 280))
         self.verticalLayout_44 = QVBoxLayout(self.displayOptionGB)
         self.verticalLayout_44.setSpacing(0)
         self.verticalLayout_44.setObjectName(u"verticalLayout_44")
-        self.verticalLayout_44.setContentsMargins(0, 3, 0, 0)
+        self.verticalLayout_44.setContentsMargins(0, 0, 0, 0)
         self.frame_18 = QFrame(self.displayOptionGB)
         self.frame_18.setObjectName(u"frame_18")
-        self.frame_18.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_18.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_18.setFrameShape(QFrame.StyledPanel)
+        self.frame_18.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_27 = QHBoxLayout(self.frame_18)
         self.horizontalLayout_27.setSpacing(0)
         self.horizontalLayout_27.setObjectName(u"horizontalLayout_27")
-        self.horizontalLayout_27.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_27.setContentsMargins(5, 0, 0, 0)
         self.wireFrameRBtn = QRadioButton(self.frame_18)
         self.wireFrameRBtn.setObjectName(u"wireFrameRBtn")
         self.wireFrameRBtn.setMinimumSize(QSize(90, 0))
@@ -1447,8 +1500,8 @@ class Ui_MainWindow(object):
 
         self.frame_19 = QFrame(self.displayOptionGB)
         self.frame_19.setObjectName(u"frame_19")
-        self.frame_19.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_19.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_19.setFrameShape(QFrame.StyledPanel)
+        self.frame_19.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_30 = QHBoxLayout(self.frame_19)
         self.horizontalLayout_30.setSpacing(0)
         self.horizontalLayout_30.setObjectName(u"horizontalLayout_30")
@@ -1519,14 +1572,42 @@ class Ui_MainWindow(object):
 
         self.verticalLayout_44.addWidget(self.frame_19)
 
+        self.frame_31 = QFrame(self.displayOptionGB)
+        self.frame_31.setObjectName(u"frame_31")
+        self.frame_31.setFrameShape(QFrame.StyledPanel)
+        self.frame_31.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_41 = QHBoxLayout(self.frame_31)
+        self.horizontalLayout_41.setSpacing(5)
+        self.horizontalLayout_41.setObjectName(u"horizontalLayout_41")
+        self.horizontalLayout_41.setContentsMargins(5, 5, 5, 5)
+        self.label_19 = QLabel(self.frame_31)
+        self.label_19.setObjectName(u"label_19")
+
+        self.horizontalLayout_41.addWidget(self.label_19)
+
+        self.selectionComboBox = QComboBox(self.frame_31)
+        self.selectionComboBox.addItem("")
+        self.selectionComboBox.addItem("")
+        self.selectionComboBox.addItem("")
+        self.selectionComboBox.addItem("")
+        self.selectionComboBox.addItem("")
+        self.selectionComboBox.setObjectName(u"selectionComboBox")
+        self.selectionComboBox.setMinimumSize(QSize(150, 0))
+        self.selectionComboBox.setMaximumSize(QSize(16777215, 25))
+
+        self.horizontalLayout_41.addWidget(self.selectionComboBox)
+
+
+        self.verticalLayout_44.addWidget(self.frame_31)
+
         self.frame_27 = QFrame(self.displayOptionGB)
         self.frame_27.setObjectName(u"frame_27")
-        self.frame_27.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_27.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_27.setFrameShape(QFrame.StyledPanel)
+        self.frame_27.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_28 = QHBoxLayout(self.frame_27)
         self.horizontalLayout_28.setSpacing(4)
         self.horizontalLayout_28.setObjectName(u"horizontalLayout_28")
-        self.horizontalLayout_28.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_28.setContentsMargins(5, 0, 0, 0)
         self.xAxisCrossRbtn = QRadioButton(self.frame_27)
         self.xAxisCrossRbtn.setObjectName(u"xAxisCrossRbtn")
         self.xAxisCrossRbtn.setMinimumSize(QSize(50, 0))
@@ -1556,46 +1637,25 @@ class Ui_MainWindow(object):
 
         self.crossScrollFrame = QFrame(self.displayOptionGB)
         self.crossScrollFrame.setObjectName(u"crossScrollFrame")
-        self.crossScrollFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.crossScrollFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.crossScrollFrame.setFrameShape(QFrame.StyledPanel)
+        self.crossScrollFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_31 = QHBoxLayout(self.crossScrollFrame)
         self.horizontalLayout_31.setObjectName(u"horizontalLayout_31")
         self.horizontalScrollBar = QScrollBar(self.crossScrollFrame)
         self.horizontalScrollBar.setObjectName(u"horizontalScrollBar")
-        self.horizontalScrollBar.setOrientation(Qt.Orientation.Horizontal)
+        self.horizontalScrollBar.setOrientation(Qt.Horizontal)
 
         self.horizontalLayout_31.addWidget(self.horizontalScrollBar)
 
 
         self.verticalLayout_44.addWidget(self.crossScrollFrame)
 
-        self.frame_31 = QFrame(self.displayOptionGB)
-        self.frame_31.setObjectName(u"frame_31")
-        self.frame_31.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_31.setFrameShadow(QFrame.Shadow.Raised)
-        self.horizontalLayout_52 = QHBoxLayout(self.frame_31)
-        self.horizontalLayout_52.setSpacing(0)
-        self.horizontalLayout_52.setObjectName(u"horizontalLayout_52")
-        self.horizontalLayout_52.setContentsMargins(0, 0, 0, 0)
-        self.selectionComboBox = QComboBox(self.frame_31)
-        self.selectionComboBox.addItem("")
-        self.selectionComboBox.addItem("")
-        self.selectionComboBox.addItem("")
-        self.selectionComboBox.addItem("")
-        self.selectionComboBox.addItem("")
-        self.selectionComboBox.setObjectName(u"selectionComboBox")
-
-        self.horizontalLayout_52.addWidget(self.selectionComboBox)
-
-
-        self.verticalLayout_44.addWidget(self.frame_31)
-
 
         self.verticalLayout_40.addWidget(self.displayOptionGB)
 
         self.resultVisulaizationGB = QGroupBox(self.controlPanelFrame)
         self.resultVisulaizationGB.setObjectName(u"resultVisulaizationGB")
-        self.resultVisulaizationGB.setMinimumSize(QSize(0, 0))
+        self.resultVisulaizationGB.setMinimumSize(QSize(0, 300))
         self.resultVisulaizationGB.setStyleSheet(u"")
         self.verticalLayout_41 = QVBoxLayout(self.resultVisulaizationGB)
         self.verticalLayout_41.setSpacing(0)
@@ -1603,61 +1663,244 @@ class Ui_MainWindow(object):
         self.verticalLayout_41.setContentsMargins(0, 3, 0, 0)
         self.frame_17 = QFrame(self.resultVisulaizationGB)
         self.frame_17.setObjectName(u"frame_17")
-        self.frame_17.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_17.setFrameShadow(QFrame.Shadow.Raised)
-        self.horizontalLayout_41 = QHBoxLayout(self.frame_17)
-        self.horizontalLayout_41.setObjectName(u"horizontalLayout_41")
-        self.pushButton = QPushButton(self.frame_17)
-        self.pushButton.setObjectName(u"pushButton")
+        self.frame_17.setMinimumSize(QSize(0, 50))
+        self.frame_17.setMaximumSize(QSize(546456, 70))
+        self.frame_17.setFrameShape(QFrame.StyledPanel)
+        self.frame_17.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_52 = QHBoxLayout(self.frame_17)
+        self.horizontalLayout_52.setSpacing(5)
+        self.horizontalLayout_52.setObjectName(u"horizontalLayout_52")
+        self.horizontalLayout_52.setContentsMargins(5, 5, 5, 0)
+        self.label_17 = QLabel(self.frame_17)
+        self.label_17.setObjectName(u"label_17")
 
-        self.horizontalLayout_41.addWidget(self.pushButton)
+        self.horizontalLayout_52.addWidget(self.label_17)
+
+        self.comboBox = QComboBox(self.frame_17)
+        self.comboBox.setObjectName(u"comboBox")
+        self.comboBox.setMinimumSize(QSize(150, 0))
+        self.comboBox.setMaximumSize(QSize(16777215, 25))
+
+        self.horizontalLayout_52.addWidget(self.comboBox)
 
 
         self.verticalLayout_41.addWidget(self.frame_17)
 
         self.frame_28 = QFrame(self.resultVisulaizationGB)
         self.frame_28.setObjectName(u"frame_28")
-        self.frame_28.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_28.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_28.setMinimumSize(QSize(0, 60))
+        self.frame_28.setMaximumSize(QSize(16777215, 70))
+        self.frame_28.setFrameShape(QFrame.StyledPanel)
+        self.frame_28.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_17 = QHBoxLayout(self.frame_28)
+        self.horizontalLayout_17.setSpacing(0)
+        self.horizontalLayout_17.setObjectName(u"horizontalLayout_17")
+        self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.frame_46 = QFrame(self.frame_28)
+        self.frame_46.setObjectName(u"frame_46")
+        self.frame_46.setMinimumSize(QSize(80, 0))
+        self.frame_46.setMaximumSize(QSize(100, 16777215))
+        self.frame_46.setFrameShape(QFrame.StyledPanel)
+        self.frame_46.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_53 = QVBoxLayout(self.frame_46)
+        self.verticalLayout_53.setSpacing(0)
+        self.verticalLayout_53.setObjectName(u"verticalLayout_53")
+        self.verticalLayout_53.setContentsMargins(5, 0, 0, 0)
+        self.label_20 = QLabel(self.frame_46)
+        self.label_20.setObjectName(u"label_20")
+
+        self.verticalLayout_53.addWidget(self.label_20)
+
+        self.label_21 = QLabel(self.frame_46)
+        self.label_21.setObjectName(u"label_21")
+
+        self.verticalLayout_53.addWidget(self.label_21)
+
+
+        self.horizontalLayout_17.addWidget(self.frame_46)
+
+        self.frame_30 = QFrame(self.frame_28)
+        self.frame_30.setObjectName(u"frame_30")
+        self.frame_30.setMinimumSize(QSize(30, 0))
+        self.frame_30.setMaximumSize(QSize(40, 16777215))
+        self.frame_30.setFrameShape(QFrame.StyledPanel)
+        self.frame_30.setFrameShadow(QFrame.Raised)
+        self.horizontalLayout_53 = QHBoxLayout(self.frame_30)
+        self.horizontalLayout_53.setSpacing(0)
+        self.horizontalLayout_53.setObjectName(u"horizontalLayout_53")
+        self.horizontalLayout_53.setContentsMargins(0, 0, 0, 0)
+        self.pushButton = QPushButton(self.frame_30)
+        self.pushButton.setObjectName(u"pushButton")
+        self.pushButton.setMinimumSize(QSize(33, 33))
+        self.pushButton.setMaximumSize(QSize(33, 33))
+        self.pushButton.setStyleSheet(u"background-image: url(:/icon/images/logo/Auto.png);")
+
+        self.horizontalLayout_53.addWidget(self.pushButton)
+
+
+        self.horizontalLayout_17.addWidget(self.frame_30)
+
+        self.frame_44 = QFrame(self.frame_28)
+        self.frame_44.setObjectName(u"frame_44")
+        self.frame_44.setMinimumSize(QSize(100, 0))
+        self.frame_44.setFrameShape(QFrame.StyledPanel)
+        self.frame_44.setFrameShadow(QFrame.Raised)
+        self.verticalLayout_54 = QVBoxLayout(self.frame_44)
+        self.verticalLayout_54.setSpacing(0)
+        self.verticalLayout_54.setObjectName(u"verticalLayout_54")
+        self.verticalLayout_54.setContentsMargins(5, 0, 5, 0)
+        self.limitRangeMin = QDoubleSpinBox(self.frame_44)
+        self.limitRangeMin.setObjectName(u"limitRangeMin")
+
+        self.verticalLayout_54.addWidget(self.limitRangeMin)
+
+        self.limitRangeMax = QDoubleSpinBox(self.frame_44)
+        self.limitRangeMax.setObjectName(u"limitRangeMax")
+
+        self.verticalLayout_54.addWidget(self.limitRangeMax)
+
+
+        self.horizontalLayout_17.addWidget(self.frame_44)
+
 
         self.verticalLayout_41.addWidget(self.frame_28)
 
+        self.frame_32 = QFrame(self.resultVisulaizationGB)
+        self.frame_32.setObjectName(u"frame_32")
+        self.frame_32.setMinimumSize(QSize(0, 200))
+        self.frame_32.setFrameShape(QFrame.StyledPanel)
+        self.frame_32.setFrameShadow(QFrame.Raised)
+        self.gridLayout_4 = QGridLayout(self.frame_32)
+        self.gridLayout_4.setObjectName(u"gridLayout_4")
+        self.gridLayout_4.setContentsMargins(5, 0, 5, 5)
+        self.label_28 = QLabel(self.frame_32)
+        self.label_28.setObjectName(u"label_28")
+
+        self.gridLayout_4.addWidget(self.label_28, 2, 0, 1, 1)
+
+        self.label_29 = QLabel(self.frame_32)
+        self.label_29.setObjectName(u"label_29")
+
+        self.gridLayout_4.addWidget(self.label_29, 3, 0, 1, 1)
+
+        self.criteria1Combo = QComboBox(self.frame_32)
+        self.criteria1Combo.setObjectName(u"criteria1Combo")
+        self.criteria1Combo.setMaximumSize(QSize(16777215, 25))
+
+        self.gridLayout_4.addWidget(self.criteria1Combo, 3, 1, 1, 1)
+
+        self.filterRangeHigh = QDoubleSpinBox(self.frame_32)
+        self.filterRangeHigh.setObjectName(u"filterRangeHigh")
+
+        self.gridLayout_4.addWidget(self.filterRangeHigh, 2, 1, 1, 1)
+
+        self.label_31 = QLabel(self.frame_32)
+        self.label_31.setObjectName(u"label_31")
+
+        self.gridLayout_4.addWidget(self.label_31, 4, 0, 1, 1)
+
+        self.label_27 = QLabel(self.frame_32)
+        self.label_27.setObjectName(u"label_27")
+
+        self.gridLayout_4.addWidget(self.label_27, 1, 0, 1, 1)
+
+        self.filterRangeLow = QDoubleSpinBox(self.frame_32)
+        self.filterRangeLow.setObjectName(u"filterRangeLow")
+
+        self.gridLayout_4.addWidget(self.filterRangeLow, 1, 1, 1, 1)
+
+        self.filteModeCombo = QComboBox(self.frame_32)
+        self.filteModeCombo.setObjectName(u"filteModeCombo")
+        self.filteModeCombo.setMaximumSize(QSize(16777215, 25))
+
+        self.gridLayout_4.addWidget(self.filteModeCombo, 0, 1, 1, 1)
+
+        self.label_22 = QLabel(self.frame_32)
+        self.label_22.setObjectName(u"label_22")
+        self.label_22.setMaximumSize(QSize(95, 16777215))
+
+        self.gridLayout_4.addWidget(self.label_22, 0, 0, 1, 1)
+
+        self.criteria2Combo = QComboBox(self.frame_32)
+        self.criteria2Combo.setObjectName(u"criteria2Combo")
+        self.criteria2Combo.setMaximumSize(QSize(16777215, 25))
+
+        self.gridLayout_4.addWidget(self.criteria2Combo, 4, 1, 1, 1)
+
+        self.safetyFactorSpin = QDoubleSpinBox(self.frame_32)
+        self.safetyFactorSpin.setObjectName(u"safetyFactorSpin")
+
+        self.gridLayout_4.addWidget(self.safetyFactorSpin, 5, 1, 1, 1)
+
+        self.label_26 = QLabel(self.frame_32)
+        self.label_26.setObjectName(u"label_26")
+
+        self.gridLayout_4.addWidget(self.label_26, 5, 0, 1, 1)
+
+
+        self.verticalLayout_41.addWidget(self.frame_32)
+
         self.frame_29 = QFrame(self.resultVisulaizationGB)
         self.frame_29.setObjectName(u"frame_29")
-        self.frame_29.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_29.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_29.setMaximumSize(QSize(16777215, 70))
+        self.frame_29.setFrameShape(QFrame.StyledPanel)
+        self.frame_29.setFrameShadow(QFrame.Raised)
+        self.gridLayout_2 = QGridLayout(self.frame_29)
+        self.gridLayout_2.setObjectName(u"gridLayout_2")
+        self.gridLayout_2.setHorizontalSpacing(0)
+        self.gridLayout_2.setVerticalSpacing(5)
+        self.gridLayout_2.setContentsMargins(5, 0, 0, 0)
+        self.showColotBarCheck = QCheckBox(self.frame_29)
+        self.showColotBarCheck.setObjectName(u"showColotBarCheck")
+
+        self.gridLayout_2.addWidget(self.showColotBarCheck, 0, 1, 1, 1)
+
+        self.hoverCheck = QCheckBox(self.frame_29)
+        self.hoverCheck.setObjectName(u"hoverCheck")
+        self.hoverCheck.setFont(font)
+
+        self.gridLayout_2.addWidget(self.hoverCheck, 3, 1, 1, 1)
+
+        self.showThresholdCheck = QCheckBox(self.frame_29)
+        self.showThresholdCheck.setObjectName(u"showThresholdCheck")
+        self.showThresholdCheck.setFont(font)
+
+        self.gridLayout_2.addWidget(self.showThresholdCheck, 0, 2, 1, 1)
+
 
         self.verticalLayout_41.addWidget(self.frame_29)
 
-        self.frame_30 = QFrame(self.resultVisulaizationGB)
-        self.frame_30.setObjectName(u"frame_30")
-        self.frame_30.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_30.setFrameShadow(QFrame.Shadow.Raised)
-
-        self.verticalLayout_41.addWidget(self.frame_30)
-
 
         self.verticalLayout_40.addWidget(self.resultVisulaizationGB)
-
-        self.informationGB = QGroupBox(self.controlPanelFrame)
-        self.informationGB.setObjectName(u"informationGB")
-        self.informationGB.setMinimumSize(QSize(0, 120))
-        self.informationGB.setMaximumSize(QSize(16777215, 120))
-
-        self.verticalLayout_40.addWidget(self.informationGB)
 
 
         self.verticalLayout_37.addWidget(self.controlPanelFrame)
 
 
-        self.horizontalLayout_17.addWidget(self.mainDataExplorerFrame)
+        self.gridLayout_3.addWidget(self.mainDataExplorerFrame, 0, 0, 2, 1)
 
         self.splittedViewFrame = QFrame(self.visTabMainFrame)
         self.splittedViewFrame.setObjectName(u"splittedViewFrame")
-        self.splittedViewFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.splittedViewFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.splittedViewFrame.setFrameShape(QFrame.StyledPanel)
+        self.splittedViewFrame.setFrameShadow(QFrame.Raised)
 
-        self.horizontalLayout_17.addWidget(self.splittedViewFrame)
+        self.gridLayout_3.addWidget(self.splittedViewFrame, 0, 1, 1, 1)
+
+        self.informationGB = QGroupBox(self.visTabMainFrame)
+        self.informationGB.setObjectName(u"informationGB")
+        self.informationGB.setMinimumSize(QSize(0, 100))
+        self.informationGB.setMaximumSize(QSize(16777215, 100))
+        self.verticalLayout_45 = QVBoxLayout(self.informationGB)
+        self.verticalLayout_45.setSpacing(0)
+        self.verticalLayout_45.setObjectName(u"verticalLayout_45")
+        self.verticalLayout_45.setContentsMargins(3, 9, 0, 0)
+        self.materialInfo = QTextEdit(self.informationGB)
+        self.materialInfo.setObjectName(u"materialInfo")
+
+        self.verticalLayout_45.addWidget(self.materialInfo)
+
+
+        self.gridLayout_3.addWidget(self.informationGB, 1, 1, 1, 1)
 
 
         self.verticalLayout_36.addWidget(self.visTabMainFrame)
@@ -1672,8 +1915,8 @@ class Ui_MainWindow(object):
         self.horizontalLayout_12.setContentsMargins(0, 0, 0, 0)
         self.topologyView = QFrame(self.topologyPlot)
         self.topologyView.setObjectName(u"topologyView")
-        self.topologyView.setFrameShape(QFrame.Shape.StyledPanel)
-        self.topologyView.setFrameShadow(QFrame.Shadow.Raised)
+        self.topologyView.setFrameShape(QFrame.StyledPanel)
+        self.topologyView.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_14 = QHBoxLayout(self.topologyView)
         self.horizontalLayout_14.setSpacing(0)
         self.horizontalLayout_14.setObjectName(u"horizontalLayout_14")
@@ -1682,7 +1925,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView.setObjectName(u"topoPlotToolView")
         self.topoPlotToolView.setMinimumSize(QSize(260, 0))
         self.topoPlotToolView.setMaximumSize(QSize(250, 16777215))
-        self.topoPlotToolView.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotToolView.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_31 = QVBoxLayout(self.topoPlotToolView)
         self.verticalLayout_31.setSpacing(5)
         self.verticalLayout_31.setObjectName(u"verticalLayout_31")
@@ -1690,7 +1933,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView1_2 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView1_2.setObjectName(u"topoPlotToolView1_2")
         self.topoPlotToolView1_2.setMaximumSize(QSize(16777215, 50))
-        self.topoPlotToolView1_2.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotToolView1_2.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_32 = QVBoxLayout(self.topoPlotToolView1_2)
         self.verticalLayout_32.setSpacing(0)
         self.verticalLayout_32.setObjectName(u"verticalLayout_32")
@@ -1713,7 +1956,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView2_2.setObjectName(u"topoPlotToolView2_2")
         self.topoPlotToolView2_2.setMinimumSize(QSize(0, 250))
         self.topoPlotToolView2_2.setMaximumSize(QSize(16777215, 250))
-        self.topoPlotToolView2_2.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotToolView2_2.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_33 = QVBoxLayout(self.topoPlotToolView2_2)
         self.verticalLayout_33.setSpacing(0)
         self.verticalLayout_33.setObjectName(u"verticalLayout_33")
@@ -1724,7 +1967,7 @@ class Ui_MainWindow(object):
         self.TopoPlotTreeView.setHeaderItem(__qtreewidgetitem1)
         self.TopoPlotTreeView.setObjectName(u"TopoPlotTreeView")
         self.TopoPlotTreeView.setStyleSheet(u"")
-        self.TopoPlotTreeView.setFrameShape(QFrame.Shape.StyledPanel)
+        self.TopoPlotTreeView.setFrameShape(QFrame.StyledPanel)
 
         self.verticalLayout_33.addWidget(self.TopoPlotTreeView)
 
@@ -1735,7 +1978,7 @@ class Ui_MainWindow(object):
         self.frame_14.setObjectName(u"frame_14")
         self.frame_14.setMinimumSize(QSize(0, 100))
         self.frame_14.setMaximumSize(QSize(16777215, 100))
-        self.frame_14.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_14.setFrameShape(QFrame.NoFrame)
         self.gridLayout = QGridLayout(self.frame_14)
         self.gridLayout.setSpacing(5)
         self.gridLayout.setObjectName(u"gridLayout")
@@ -1775,14 +2018,14 @@ class Ui_MainWindow(object):
 
         self.topoPlotToolView3 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView3.setObjectName(u"topoPlotToolView3")
-        self.topoPlotToolView3.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotToolView3.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_34 = QVBoxLayout(self.topoPlotToolView3)
         self.verticalLayout_34.setSpacing(0)
         self.verticalLayout_34.setObjectName(u"verticalLayout_34")
         self.verticalLayout_34.setContentsMargins(0, 0, 0, 0)
         self.frame_15 = QFrame(self.topoPlotToolView3)
         self.frame_15.setObjectName(u"frame_15")
-        self.frame_15.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_15.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_59 = QVBoxLayout(self.frame_15)
         self.verticalLayout_59.setObjectName(u"verticalLayout_59")
         self.label_12 = QLabel(self.frame_15)
@@ -1802,7 +2045,7 @@ class Ui_MainWindow(object):
 
         self.frame_11 = QFrame(self.topoPlotToolView3)
         self.frame_11.setObjectName(u"frame_11")
-        self.frame_11.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_11.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_60 = QVBoxLayout(self.frame_11)
         self.verticalLayout_60.setObjectName(u"verticalLayout_60")
         self.label_9 = QLabel(self.frame_11)
@@ -1823,7 +2066,7 @@ class Ui_MainWindow(object):
 
         self.frame_12 = QFrame(self.topoPlotToolView3)
         self.frame_12.setObjectName(u"frame_12")
-        self.frame_12.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_12.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_61 = QVBoxLayout(self.frame_12)
         self.verticalLayout_61.setObjectName(u"verticalLayout_61")
         self.label_10 = QLabel(self.frame_12)
@@ -1843,7 +2086,7 @@ class Ui_MainWindow(object):
 
         self.frame_13 = QFrame(self.topoPlotToolView3)
         self.frame_13.setObjectName(u"frame_13")
-        self.frame_13.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_13.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_62 = QVBoxLayout(self.frame_13)
         self.verticalLayout_62.setObjectName(u"verticalLayout_62")
         self.label_11 = QLabel(self.frame_13)
@@ -1867,7 +2110,7 @@ class Ui_MainWindow(object):
         self.topoPlotToolView4 = QFrame(self.topoPlotToolView)
         self.topoPlotToolView4.setObjectName(u"topoPlotToolView4")
         self.topoPlotToolView4.setMaximumSize(QSize(16777215, 50))
-        self.topoPlotToolView4.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotToolView4.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_35 = QVBoxLayout(self.topoPlotToolView4)
         self.verticalLayout_35.setSpacing(0)
         self.verticalLayout_35.setObjectName(u"verticalLayout_35")
@@ -1887,7 +2130,7 @@ class Ui_MainWindow(object):
 
         self.topoPlotPlotView = QFrame(self.topologyView)
         self.topoPlotPlotView.setObjectName(u"topoPlotPlotView")
-        self.topoPlotPlotView.setFrameShape(QFrame.Shape.NoFrame)
+        self.topoPlotPlotView.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_30 = QVBoxLayout(self.topoPlotPlotView)
         self.verticalLayout_30.setSpacing(0)
         self.verticalLayout_30.setObjectName(u"verticalLayout_30")
@@ -1904,7 +2147,7 @@ class Ui_MainWindow(object):
         self.frame_52.setObjectName(u"frame_52")
         self.frame_52.setMouseTracking(False)
         self.frame_52.setStyleSheet(u"color: black;")
-        self.frame_52.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_52.setFrameShape(QFrame.NoFrame)
         self.verticalLayout_63 = QVBoxLayout(self.frame_52)
         self.verticalLayout_63.setSpacing(0)
         self.verticalLayout_63.setObjectName(u"verticalLayout_63")
@@ -1916,15 +2159,15 @@ class Ui_MainWindow(object):
         sizePolicy3.setVerticalStretch(0)
         sizePolicy3.setHeightForWidth(self.frame_53.sizePolicy().hasHeightForWidth())
         self.frame_53.setSizePolicy(sizePolicy3)
-        self.frame_53.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_53.setFrameShape(QFrame.NoFrame)
 
         self.verticalLayout_63.addWidget(self.frame_53)
 
         self.label_18 = QLabel(self.frame_52)
         self.label_18.setObjectName(u"label_18")
-        self.label_18.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.label_18.setLayoutDirection(Qt.LeftToRight)
         self.label_18.setStyleSheet(u"font: 9pt \"Segoe MDL2 Assets\";")
-        self.label_18.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.label_18.setAlignment(Qt.AlignCenter)
 
         self.verticalLayout_63.addWidget(self.label_18)
 
@@ -1963,16 +2206,16 @@ class Ui_MainWindow(object):
         self.frame_50 = QFrame(self.CO2EmissionCastingPage)
         self.frame_50.setObjectName(u"frame_50")
         self.frame_50.setMinimumSize(QSize(550, 0))
-        self.frame_50.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_50.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_50.setFrameShape(QFrame.StyledPanel)
+        self.frame_50.setFrameShadow(QFrame.Raised)
         self.verticalLayout_47 = QVBoxLayout(self.frame_50)
         self.verticalLayout_47.setSpacing(0)
         self.verticalLayout_47.setObjectName(u"verticalLayout_47")
         self.verticalLayout_47.setContentsMargins(0, 0, 0, 0)
         self.frame_43 = QFrame(self.frame_50)
         self.frame_43.setObjectName(u"frame_43")
-        self.frame_43.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_43.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_43.setFrameShape(QFrame.StyledPanel)
+        self.frame_43.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_50 = QHBoxLayout(self.frame_43)
         self.horizontalLayout_50.setSpacing(0)
         self.horizontalLayout_50.setObjectName(u"horizontalLayout_50")
@@ -1987,8 +2230,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_48.setContentsMargins(0, 0, 0, 0)
         self.frame_33 = QFrame(self.CO2EmisisonCastingTab)
         self.frame_33.setObjectName(u"frame_33")
-        self.frame_33.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_33.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_33.setFrameShape(QFrame.StyledPanel)
+        self.frame_33.setFrameShadow(QFrame.Raised)
         self.verticalLayout_50 = QVBoxLayout(self.frame_33)
         self.verticalLayout_50.setSpacing(5)
         self.verticalLayout_50.setObjectName(u"verticalLayout_50")
@@ -1997,8 +2240,8 @@ class Ui_MainWindow(object):
         self.frame_37.setObjectName(u"frame_37")
         self.frame_37.setMinimumSize(QSize(0, 100))
         self.frame_37.setMaximumSize(QSize(16777215, 100))
-        self.frame_37.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_37.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_37.setFrameShape(QFrame.StyledPanel)
+        self.frame_37.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_51 = QHBoxLayout(self.frame_37)
         self.horizontalLayout_51.setSpacing(0)
         self.horizontalLayout_51.setObjectName(u"horizontalLayout_51")
@@ -2023,8 +2266,8 @@ class Ui_MainWindow(object):
 
         self.frame_38 = QFrame(self.frame_33)
         self.frame_38.setObjectName(u"frame_38")
-        self.frame_38.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_38.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_38.setFrameShape(QFrame.StyledPanel)
+        self.frame_38.setFrameShadow(QFrame.Raised)
         self.verticalLayout_49 = QVBoxLayout(self.frame_38)
         self.verticalLayout_49.setSpacing(0)
         self.verticalLayout_49.setObjectName(u"verticalLayout_49")
@@ -2056,8 +2299,8 @@ class Ui_MainWindow(object):
         self.horizontalLayout_29.setContentsMargins(0, 0, 0, 0)
         self.frame_36 = QFrame(self.CO2EmissionVisualizationTab)
         self.frame_36.setObjectName(u"frame_36")
-        self.frame_36.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_36.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_36.setFrameShape(QFrame.StyledPanel)
+        self.frame_36.setFrameShadow(QFrame.Raised)
 
         self.horizontalLayout_29.addWidget(self.frame_36)
 
@@ -2115,8 +2358,8 @@ class Ui_MainWindow(object):
 "}\n"
 "\n"
 "")
-        self.frame_39.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_39.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_39.setFrameShape(QFrame.StyledPanel)
+        self.frame_39.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_49 = QHBoxLayout(self.frame_39)
         self.horizontalLayout_49.setSpacing(0)
         self.horizontalLayout_49.setObjectName(u"horizontalLayout_49")
@@ -2125,8 +2368,8 @@ class Ui_MainWindow(object):
         self.frame_40.setObjectName(u"frame_40")
         self.frame_40.setMaximumSize(QSize(200, 16777215))
         self.frame_40.setStyleSheet(u"")
-        self.frame_40.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_40.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_40.setFrameShape(QFrame.StyledPanel)
+        self.frame_40.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_47 = QHBoxLayout(self.frame_40)
         self.horizontalLayout_47.setSpacing(0)
         self.horizontalLayout_47.setObjectName(u"horizontalLayout_47")
@@ -2173,16 +2416,16 @@ class Ui_MainWindow(object):
 
         self.frame_42 = QFrame(self.frame_39)
         self.frame_42.setObjectName(u"frame_42")
-        self.frame_42.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_42.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_42.setFrameShape(QFrame.StyledPanel)
+        self.frame_42.setFrameShadow(QFrame.Raised)
 
         self.horizontalLayout_49.addWidget(self.frame_42)
 
         self.frame_41 = QFrame(self.frame_39)
         self.frame_41.setObjectName(u"frame_41")
         self.frame_41.setMaximumSize(QSize(250, 16777215))
-        self.frame_41.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_41.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_41.setFrameShape(QFrame.StyledPanel)
+        self.frame_41.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_48 = QHBoxLayout(self.frame_41)
         self.horizontalLayout_48.setSpacing(0)
         self.horizontalLayout_48.setObjectName(u"horizontalLayout_48")
@@ -2241,8 +2484,8 @@ class Ui_MainWindow(object):
         self.frame_34.setObjectName(u"frame_34")
         self.frame_34.setMinimumSize(QSize(200, 0))
         self.frame_34.setMaximumSize(QSize(200, 16777215))
-        self.frame_34.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_34.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_34.setFrameShape(QFrame.StyledPanel)
+        self.frame_34.setFrameShadow(QFrame.Raised)
         self.verticalLayout_42 = QVBoxLayout(self.frame_34)
         self.verticalLayout_42.setSpacing(0)
         self.verticalLayout_42.setObjectName(u"verticalLayout_42")
@@ -2251,8 +2494,8 @@ class Ui_MainWindow(object):
         self.frame_66.setObjectName(u"frame_66")
         self.frame_66.setMinimumSize(QSize(0, 25))
         self.frame_66.setMaximumSize(QSize(16777215, 25))
-        self.frame_66.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_66.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_66.setFrameShape(QFrame.StyledPanel)
+        self.frame_66.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_42.addWidget(self.frame_66)
 
@@ -2261,8 +2504,8 @@ class Ui_MainWindow(object):
         self.frame_35.setMinimumSize(QSize(0, 250))
         self.frame_35.setMaximumSize(QSize(16777215, 250))
         self.frame_35.setStyleSheet(u"")
-        self.frame_35.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_35.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_35.setFrameShape(QFrame.StyledPanel)
+        self.frame_35.setFrameShadow(QFrame.Raised)
         self.verticalLayout_52 = QVBoxLayout(self.frame_35)
         self.verticalLayout_52.setObjectName(u"verticalLayout_52")
         self.verticalLayout_52.setContentsMargins(5, 0, 5, 0)
@@ -2314,8 +2557,8 @@ class Ui_MainWindow(object):
 "    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
 "}\n"
 "")
-        self.frame_65.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_65.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_65.setFrameShape(QFrame.StyledPanel)
+        self.frame_65.setFrameShadow(QFrame.Raised)
         self.verticalLayout_43 = QVBoxLayout(self.frame_65)
         self.verticalLayout_43.setSpacing(0)
         self.verticalLayout_43.setObjectName(u"verticalLayout_43")
@@ -2355,8 +2598,8 @@ class Ui_MainWindow(object):
 
         self.frame_71 = QFrame(self.frame_34)
         self.frame_71.setObjectName(u"frame_71")
-        self.frame_71.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_71.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_71.setFrameShape(QFrame.StyledPanel)
+        self.frame_71.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_42.addWidget(self.frame_71)
 
@@ -2374,8 +2617,8 @@ class Ui_MainWindow(object):
         self.simulatioOverlaysFrame1.setObjectName(u"simulatioOverlaysFrame1")
         self.simulatioOverlaysFrame1.setMaximumSize(QSize(550, 16777215))
         self.simulatioOverlaysFrame1.setStyleSheet(u"")
-        self.simulatioOverlaysFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simulatioOverlaysFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.simulatioOverlaysFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simulatioOverlaysFrame1.setFrameShadow(QFrame.Raised)
         self.verticalLayout = QVBoxLayout(self.simulatioOverlaysFrame1)
         self.verticalLayout.setSpacing(5)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -2389,22 +2632,22 @@ class Ui_MainWindow(object):
 "    border: 2px dashed rgb(180, 180, 180);\n"
 "    /* or for a solid line: border: 2px solid black; */\n"
 "}")
-        self.simTrasnformerFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_67 = QVBoxLayout(self.simTrasnformerFrame)
         self.verticalLayout_67.setSpacing(0)
         self.verticalLayout_67.setObjectName(u"verticalLayout_67")
         self.verticalLayout_67.setContentsMargins(0, 0, 0, 0)
         self.simTrasnformerFrame1 = QFrame(self.simTrasnformerFrame)
         self.simTrasnformerFrame1.setObjectName(u"simTrasnformerFrame1")
-        self.simTrasnformerFrame1.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame1.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame1.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame1.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_35 = QHBoxLayout(self.simTrasnformerFrame1)
         self.horizontalLayout_35.setObjectName(u"horizontalLayout_35")
         self.inFileLabel = QFrame(self.simTrasnformerFrame1)
         self.inFileLabel.setObjectName(u"inFileLabel")
-        self.inFileLabel.setFrameShape(QFrame.Shape.StyledPanel)
-        self.inFileLabel.setFrameShadow(QFrame.Shadow.Raised)
+        self.inFileLabel.setFrameShape(QFrame.StyledPanel)
+        self.inFileLabel.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_36 = QHBoxLayout(self.inFileLabel)
         self.horizontalLayout_36.setObjectName(u"horizontalLayout_36")
         self.label_15 = QLabel(self.inFileLabel)
@@ -2417,8 +2660,8 @@ class Ui_MainWindow(object):
 
         self.frame_77 = QFrame(self.simTrasnformerFrame1)
         self.frame_77.setObjectName(u"frame_77")
-        self.frame_77.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_77.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_77.setFrameShape(QFrame.StyledPanel)
+        self.frame_77.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_58 = QHBoxLayout(self.frame_77)
         self.horizontalLayout_58.setObjectName(u"horizontalLayout_58")
         self.inputFileTransCombo = QComboBox(self.frame_77)
@@ -2434,14 +2677,14 @@ class Ui_MainWindow(object):
 
         self.simTrasnformerFrame2 = QFrame(self.simTrasnformerFrame)
         self.simTrasnformerFrame2.setObjectName(u"simTrasnformerFrame2")
-        self.simTrasnformerFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame2.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_34 = QHBoxLayout(self.simTrasnformerFrame2)
         self.horizontalLayout_34.setObjectName(u"horizontalLayout_34")
         self.inFIleDataLabel = QFrame(self.simTrasnformerFrame2)
         self.inFIleDataLabel.setObjectName(u"inFIleDataLabel")
-        self.inFIleDataLabel.setFrameShape(QFrame.Shape.StyledPanel)
-        self.inFIleDataLabel.setFrameShadow(QFrame.Shadow.Raised)
+        self.inFIleDataLabel.setFrameShape(QFrame.StyledPanel)
+        self.inFIleDataLabel.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_37 = QHBoxLayout(self.inFIleDataLabel)
         self.horizontalLayout_37.setObjectName(u"horizontalLayout_37")
         self.label_23 = QLabel(self.inFIleDataLabel)
@@ -2456,8 +2699,8 @@ class Ui_MainWindow(object):
         self.frame_79.setObjectName(u"frame_79")
         self.frame_79.setMinimumSize(QSize(250, 0))
         self.frame_79.setMaximumSize(QSize(250, 16777215))
-        self.frame_79.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_79.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_79.setFrameShape(QFrame.StyledPanel)
+        self.frame_79.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_45 = QHBoxLayout(self.frame_79)
         self.horizontalLayout_45.setObjectName(u"horizontalLayout_45")
         self.inputTransLineEdit = QLineEdit(self.frame_79)
@@ -2477,8 +2720,8 @@ class Ui_MainWindow(object):
 
         self.frame_80 = QFrame(self.simTrasnformerFrame2)
         self.frame_80.setObjectName(u"frame_80")
-        self.frame_80.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_80.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_80.setFrameShape(QFrame.StyledPanel)
+        self.frame_80.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_44 = QHBoxLayout(self.frame_80)
         self.horizontalLayout_44.setObjectName(u"horizontalLayout_44")
         self.inputFileTransBtn = QPushButton(self.frame_80)
@@ -2497,14 +2740,14 @@ class Ui_MainWindow(object):
 
         self.simTrasnformerFrame3 = QFrame(self.simTrasnformerFrame)
         self.simTrasnformerFrame3.setObjectName(u"simTrasnformerFrame3")
-        self.simTrasnformerFrame3.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame3.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame3.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame3.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_33 = QHBoxLayout(self.simTrasnformerFrame3)
         self.horizontalLayout_33.setObjectName(u"horizontalLayout_33")
         self.outFileLabel = QFrame(self.simTrasnformerFrame3)
         self.outFileLabel.setObjectName(u"outFileLabel")
-        self.outFileLabel.setFrameShape(QFrame.Shape.StyledPanel)
-        self.outFileLabel.setFrameShadow(QFrame.Shadow.Raised)
+        self.outFileLabel.setFrameShape(QFrame.StyledPanel)
+        self.outFileLabel.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_38 = QHBoxLayout(self.outFileLabel)
         self.horizontalLayout_38.setObjectName(u"horizontalLayout_38")
         self.label_24 = QLabel(self.outFileLabel)
@@ -2517,8 +2760,8 @@ class Ui_MainWindow(object):
 
         self.frame_82 = QFrame(self.simTrasnformerFrame3)
         self.frame_82.setObjectName(u"frame_82")
-        self.frame_82.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_82.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_82.setFrameShape(QFrame.StyledPanel)
+        self.frame_82.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_57 = QHBoxLayout(self.frame_82)
         self.horizontalLayout_57.setObjectName(u"horizontalLayout_57")
         self.outputFileTransCombo = QComboBox(self.frame_82)
@@ -2534,14 +2777,14 @@ class Ui_MainWindow(object):
 
         self.simTrasnformerFrame4 = QFrame(self.simTrasnformerFrame)
         self.simTrasnformerFrame4.setObjectName(u"simTrasnformerFrame4")
-        self.simTrasnformerFrame4.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame4.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame4.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame4.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_32 = QHBoxLayout(self.simTrasnformerFrame4)
         self.horizontalLayout_32.setObjectName(u"horizontalLayout_32")
         self.outFileDataLabel = QFrame(self.simTrasnformerFrame4)
         self.outFileDataLabel.setObjectName(u"outFileDataLabel")
-        self.outFileDataLabel.setFrameShape(QFrame.Shape.StyledPanel)
-        self.outFileDataLabel.setFrameShadow(QFrame.Shadow.Raised)
+        self.outFileDataLabel.setFrameShape(QFrame.StyledPanel)
+        self.outFileDataLabel.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_40 = QHBoxLayout(self.outFileDataLabel)
         self.horizontalLayout_40.setObjectName(u"horizontalLayout_40")
         self.label_25 = QLabel(self.outFileDataLabel)
@@ -2555,8 +2798,8 @@ class Ui_MainWindow(object):
         self.frame_84 = QFrame(self.simTrasnformerFrame4)
         self.frame_84.setObjectName(u"frame_84")
         self.frame_84.setMinimumSize(QSize(250, 0))
-        self.frame_84.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_84.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_84.setFrameShape(QFrame.StyledPanel)
+        self.frame_84.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_46 = QHBoxLayout(self.frame_84)
         self.horizontalLayout_46.setObjectName(u"horizontalLayout_46")
         self.outputTansLineEdit = QLineEdit(self.frame_84)
@@ -2573,8 +2816,8 @@ class Ui_MainWindow(object):
 
         self.frame_85 = QFrame(self.simTrasnformerFrame4)
         self.frame_85.setObjectName(u"frame_85")
-        self.frame_85.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_85.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_85.setFrameShape(QFrame.StyledPanel)
+        self.frame_85.setFrameShadow(QFrame.Raised)
         self.verticalLayout_68 = QVBoxLayout(self.frame_85)
         self.verticalLayout_68.setObjectName(u"verticalLayout_68")
         self.verticalLayout_68.setContentsMargins(9, 5, -1, -1)
@@ -2595,8 +2838,8 @@ class Ui_MainWindow(object):
         self.simTrasnformerFrame5 = QFrame(self.simTrasnformerFrame)
         self.simTrasnformerFrame5.setObjectName(u"simTrasnformerFrame5")
         self.simTrasnformerFrame5.setStyleSheet(u"")
-        self.simTrasnformerFrame5.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simTrasnformerFrame5.setFrameShadow(QFrame.Shadow.Raised)
+        self.simTrasnformerFrame5.setFrameShape(QFrame.StyledPanel)
+        self.simTrasnformerFrame5.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_42 = QHBoxLayout(self.simTrasnformerFrame5)
         self.horizontalLayout_42.setObjectName(u"horizontalLayout_42")
         self.fileTransformerBtn = QPushButton(self.simTrasnformerFrame5)
@@ -2624,8 +2867,8 @@ class Ui_MainWindow(object):
         self.simDataMangFrame = QFrame(self.simulatioOverlaysFrame1)
         self.simDataMangFrame.setObjectName(u"simDataMangFrame")
         self.simDataMangFrame.setStyleSheet(u"")
-        self.simDataMangFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simDataMangFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.simDataMangFrame.setFrameShape(QFrame.StyledPanel)
+        self.simDataMangFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_59 = QHBoxLayout(self.simDataMangFrame)
         self.horizontalLayout_59.setSpacing(0)
         self.horizontalLayout_59.setObjectName(u"horizontalLayout_59")
@@ -2646,8 +2889,8 @@ class Ui_MainWindow(object):
 
         self.simulatioOverlaysFrame2 = QFrame(self.fileTransformationPage)
         self.simulatioOverlaysFrame2.setObjectName(u"simulatioOverlaysFrame2")
-        self.simulatioOverlaysFrame2.setFrameShape(QFrame.Shape.StyledPanel)
-        self.simulatioOverlaysFrame2.setFrameShadow(QFrame.Shadow.Raised)
+        self.simulatioOverlaysFrame2.setFrameShape(QFrame.StyledPanel)
+        self.simulatioOverlaysFrame2.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_43 = QHBoxLayout(self.simulatioOverlaysFrame2)
         self.horizontalLayout_43.setSpacing(0)
         self.horizontalLayout_43.setObjectName(u"horizontalLayout_43")
@@ -2668,8 +2911,8 @@ class Ui_MainWindow(object):
         self.frame_23 = QFrame(self.materialPropertyLibPage)
         self.frame_23.setObjectName(u"frame_23")
         self.frame_23.setMaximumSize(QSize(260, 16777215))
-        self.frame_23.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_23.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_23.setFrameShape(QFrame.StyledPanel)
+        self.frame_23.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_24 = QHBoxLayout(self.frame_23)
         self.horizontalLayout_24.setSpacing(0)
         self.horizontalLayout_24.setObjectName(u"horizontalLayout_24")
@@ -2687,16 +2930,16 @@ class Ui_MainWindow(object):
 
         self.frame_24 = QFrame(self.materialPropertyLibPage)
         self.frame_24.setObjectName(u"frame_24")
-        self.frame_24.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_24.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_24.setFrameShape(QFrame.StyledPanel)
+        self.frame_24.setFrameShadow(QFrame.Raised)
         self.verticalLayout_39 = QVBoxLayout(self.frame_24)
         self.verticalLayout_39.setSpacing(0)
         self.verticalLayout_39.setObjectName(u"verticalLayout_39")
         self.verticalLayout_39.setContentsMargins(0, 0, 0, 0)
         self.frame_25 = QFrame(self.frame_24)
         self.frame_25.setObjectName(u"frame_25")
-        self.frame_25.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_25.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_25.setFrameShape(QFrame.StyledPanel)
+        self.frame_25.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_25 = QHBoxLayout(self.frame_25)
         self.horizontalLayout_25.setSpacing(0)
         self.horizontalLayout_25.setObjectName(u"horizontalLayout_25")
@@ -2713,8 +2956,8 @@ class Ui_MainWindow(object):
         self.frame_26.setObjectName(u"frame_26")
         self.frame_26.setMinimumSize(QSize(0, 50))
         self.frame_26.setMaximumSize(QSize(16777215, 50))
-        self.frame_26.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_26.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_26.setFrameShape(QFrame.StyledPanel)
+        self.frame_26.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_26 = QHBoxLayout(self.frame_26)
         self.horizontalLayout_26.setSpacing(0)
         self.horizontalLayout_26.setObjectName(u"horizontalLayout_26")
@@ -2723,8 +2966,8 @@ class Ui_MainWindow(object):
         self.frame_20.setObjectName(u"frame_20")
         self.frame_20.setMinimumSize(QSize(200, 0))
         self.frame_20.setMaximumSize(QSize(200, 16777215))
-        self.frame_20.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_20.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_20.setFrameShape(QFrame.StyledPanel)
+        self.frame_20.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_21 = QHBoxLayout(self.frame_20)
         self.horizontalLayout_21.setSpacing(0)
         self.horizontalLayout_21.setObjectName(u"horizontalLayout_21")
@@ -2766,8 +3009,8 @@ class Ui_MainWindow(object):
 
         self.frame_21 = QFrame(self.frame_26)
         self.frame_21.setObjectName(u"frame_21")
-        self.frame_21.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_21.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_21.setFrameShape(QFrame.StyledPanel)
+        self.frame_21.setFrameShadow(QFrame.Raised)
 
         self.horizontalLayout_26.addWidget(self.frame_21)
 
@@ -2775,8 +3018,8 @@ class Ui_MainWindow(object):
         self.frame_22.setObjectName(u"frame_22")
         self.frame_22.setMinimumSize(QSize(150, 0))
         self.frame_22.setMaximumSize(QSize(150, 16777215))
-        self.frame_22.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_22.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_22.setFrameShape(QFrame.StyledPanel)
+        self.frame_22.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_22 = QHBoxLayout(self.frame_22)
         self.horizontalLayout_22.setSpacing(0)
         self.horizontalLayout_22.setObjectName(u"horizontalLayout_22")
@@ -2822,8 +3065,8 @@ class Ui_MainWindow(object):
         self.driveTreeFrame = QFrame(self.loadToolsPage)
         self.driveTreeFrame.setObjectName(u"driveTreeFrame")
         self.driveTreeFrame.setStyleSheet(u"")
-        self.driveTreeFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.driveTreeFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.driveTreeFrame.setFrameShape(QFrame.StyledPanel)
+        self.driveTreeFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_27 = QVBoxLayout(self.driveTreeFrame)
         self.verticalLayout_27.setSpacing(0)
         self.verticalLayout_27.setObjectName(u"verticalLayout_27")
@@ -2847,16 +3090,16 @@ class Ui_MainWindow(object):
         self.toolLoadFrame.setObjectName(u"toolLoadFrame")
         self.toolLoadFrame.setMinimumSize(QSize(50, 0))
         self.toolLoadFrame.setMaximumSize(QSize(50, 16777215))
-        self.toolLoadFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.toolLoadFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.toolLoadFrame.setFrameShape(QFrame.StyledPanel)
+        self.toolLoadFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_24 = QVBoxLayout(self.toolLoadFrame)
         self.verticalLayout_24.setSpacing(0)
         self.verticalLayout_24.setObjectName(u"verticalLayout_24")
         self.verticalLayout_24.setContentsMargins(0, 0, 0, 0)
         self.frame = QFrame(self.toolLoadFrame)
         self.frame.setObjectName(u"frame")
-        self.frame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame.setFrameShape(QFrame.StyledPanel)
+        self.frame.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_24.addWidget(self.frame)
 
@@ -2895,8 +3138,8 @@ class Ui_MainWindow(object):
 "    color: rgb(30, 30, 35); /* Keep text readable and slightly bold */\n"
 "}\n"
 "")
-        self.frame_5.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_5.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_5.setFrameShape(QFrame.StyledPanel)
+        self.frame_5.setFrameShadow(QFrame.Raised)
         self.verticalLayout_25 = QVBoxLayout(self.frame_5)
         self.verticalLayout_25.setSpacing(5)
         self.verticalLayout_25.setObjectName(u"verticalLayout_25")
@@ -2952,8 +3195,8 @@ class Ui_MainWindow(object):
 
         self.frame_7 = QFrame(self.toolLoadFrame)
         self.frame_7.setObjectName(u"frame_7")
-        self.frame_7.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_7.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_7.setFrameShape(QFrame.StyledPanel)
+        self.frame_7.setFrameShadow(QFrame.Raised)
 
         self.verticalLayout_24.addWidget(self.frame_7)
 
@@ -2963,8 +3206,8 @@ class Ui_MainWindow(object):
         self.loadTreeFrame = QFrame(self.loadToolsPage)
         self.loadTreeFrame.setObjectName(u"loadTreeFrame")
         self.loadTreeFrame.setStyleSheet(u"")
-        self.loadTreeFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.loadTreeFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.loadTreeFrame.setFrameShape(QFrame.StyledPanel)
+        self.loadTreeFrame.setFrameShadow(QFrame.Raised)
         self.verticalLayout_26 = QVBoxLayout(self.loadTreeFrame)
         self.verticalLayout_26.setSpacing(0)
         self.verticalLayout_26.setObjectName(u"verticalLayout_26")
@@ -2996,15 +3239,15 @@ class Ui_MainWindow(object):
         self.contentBottomFrame.setMinimumSize(QSize(0, 20))
         self.contentBottomFrame.setMaximumSize(QSize(16777215, 20))
         self.contentBottomFrame.setStyleSheet(u"")
-        self.contentBottomFrame.setFrameShape(QFrame.Shape.StyledPanel)
-        self.contentBottomFrame.setFrameShadow(QFrame.Shadow.Raised)
+        self.contentBottomFrame.setFrameShape(QFrame.StyledPanel)
+        self.contentBottomFrame.setFrameShadow(QFrame.Raised)
         self.horizontalLayout_8 = QHBoxLayout(self.contentBottomFrame)
         self.horizontalLayout_8.setSpacing(0)
         self.horizontalLayout_8.setObjectName(u"horizontalLayout_8")
         self.horizontalLayout_8.setContentsMargins(0, 0, 0, 0)
         self.label_2 = QLabel(self.contentBottomFrame)
         self.label_2.setObjectName(u"label_2")
-        self.label_2.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.label_2.setLayoutDirection(Qt.LeftToRight)
         self.label_2.setStyleSheet(u"QLabel {\n"
 "    text-align: right;\n"
 "}")
@@ -3014,8 +3257,8 @@ class Ui_MainWindow(object):
         self.frame_size_grip = QFrame(self.contentBottomFrame)
         self.frame_size_grip.setObjectName(u"frame_size_grip")
         self.frame_size_grip.setMaximumSize(QSize(20, 16777215))
-        self.frame_size_grip.setFrameShape(QFrame.Shape.StyledPanel)
-        self.frame_size_grip.setFrameShadow(QFrame.Shadow.Raised)
+        self.frame_size_grip.setFrameShape(QFrame.StyledPanel)
+        self.frame_size_grip.setFrameShadow(QFrame.Raised)
 
         self.horizontalLayout_8.addWidget(self.frame_size_grip)
 
@@ -3096,6 +3339,7 @@ class Ui_MainWindow(object):
         self.addResults.setText("")
         self.showResult.setText("")
         self.deleteItems.setText("")
+        self.exportModel.setText("")
         self.displayOptionGB.setTitle(QCoreApplication.translate("MainWindow", u"Display Option", None))
         self.wireFrameRBtn.setText(QCoreApplication.translate("MainWindow", u"Wireframe", None))
         self.solidRadioBtn.setText(QCoreApplication.translate("MainWindow", u"Solid", None))
@@ -3107,18 +3351,31 @@ class Ui_MainWindow(object):
         self.yzView.setText("")
         self.zyView.setText("")
         self.xyzView.setText("")
-        self.xAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"X-Axis", None))
-        self.yAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"Y-Axis", None))
-        self.radioButton_2.setText(QCoreApplication.translate("MainWindow", u"Z-Axis", None))
-        self.noneAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"None", None))
+        self.label_19.setText(QCoreApplication.translate("MainWindow", u" Selection:", None))
         self.selectionComboBox.setItemText(0, QCoreApplication.translate("MainWindow", u"No Selection", None))
         self.selectionComboBox.setItemText(1, QCoreApplication.translate("MainWindow", u"Single Node", None))
         self.selectionComboBox.setItemText(2, QCoreApplication.translate("MainWindow", u"Multiple Nodes", None))
         self.selectionComboBox.setItemText(3, QCoreApplication.translate("MainWindow", u"Single Element", None))
         self.selectionComboBox.setItemText(4, QCoreApplication.translate("MainWindow", u"Multiple Elements", None))
 
+        self.xAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"X-Axis", None))
+        self.yAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"Y-Axis", None))
+        self.radioButton_2.setText(QCoreApplication.translate("MainWindow", u"Z-Axis", None))
+        self.noneAxisCrossRbtn.setText(QCoreApplication.translate("MainWindow", u"None", None))
         self.resultVisulaizationGB.setTitle(QCoreApplication.translate("MainWindow", u"Result Visualization", None))
-        self.pushButton.setText(QCoreApplication.translate("MainWindow", u"Visualization Setting", None))
+        self.label_17.setText(QCoreApplication.translate("MainWindow", u"Color Maps:", None))
+        self.label_20.setText(QCoreApplication.translate("MainWindow", u"Min:", None))
+        self.label_21.setText(QCoreApplication.translate("MainWindow", u"Max:", None))
+        self.pushButton.setText("")
+        self.label_28.setText(QCoreApplication.translate("MainWindow", u"High:", None))
+        self.label_29.setText(QCoreApplication.translate("MainWindow", u"Criteria 1:", None))
+        self.label_31.setText(QCoreApplication.translate("MainWindow", u"Criteria 2:", None))
+        self.label_27.setText(QCoreApplication.translate("MainWindow", u"Low:", None))
+        self.label_22.setText(QCoreApplication.translate("MainWindow", u"Filter Mode:", None))
+        self.label_26.setText(QCoreApplication.translate("MainWindow", u"Safety Factor:", None))
+        self.showColotBarCheck.setText(QCoreApplication.translate("MainWindow", u"Show Color Bar", None))
+        self.hoverCheck.setText(QCoreApplication.translate("MainWindow", u"Hover", None))
+        self.showThresholdCheck.setText(QCoreApplication.translate("MainWindow", u"Show Threshold", None))
         self.informationGB.setTitle(QCoreApplication.translate("MainWindow", u"Information", None))
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))
         self.topoPlotselectnone.setText(QCoreApplication.translate("MainWindow", u"Select None", None))

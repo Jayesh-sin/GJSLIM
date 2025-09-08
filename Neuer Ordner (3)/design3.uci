@@ -1,0 +1,10 @@
+
+NEW
+
+INPUT
+    READ PERMAS FILE = wang_wu.dat
+    READ PERMAS FILE = wang_wu_add.dat
+    READ PERMAS FILE = wang_wu_topo.dat
+    READ PERMAS FILE = efrat_design3.hdf
+RETURN
+STOP

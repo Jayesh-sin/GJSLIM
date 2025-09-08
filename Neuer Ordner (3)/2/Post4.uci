@@ -1,0 +1,22 @@
+NEW
+INPUT
+     READ PERMAS FILE = ht6.dat
+     READ PERMAS FILE = sit.dat
+     READ PERMAS FILE = load.dat
+     READ PERMAS FILE = mat.dat
+RETURN
+!--------- Transient analysis ----------------------------------------
+TASK
+    EXEC
+      ACTivate SITuation = Trans
+      INCLUDE FILE = short.task
+!----------- follow up with other increments -------------------------
+    EXEC
+      ACTivate SITuation = Long_time
+      INCLUDE FILE = long.task
+!----------------- Steady state calculation --------------------------
+   EXEC
+      ACTivate SITuation = Steady
+      INCLUDE FILE = steady.task
+TASK END
+STOP

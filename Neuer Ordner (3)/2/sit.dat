@@ -1,0 +1,13 @@
+$ENTER COMPONENT    NAME = HT6      DOFTYPE = TEMP
+!
+   $SITUATION  NAME = Trans                 ! Transient analysis
+     HT6             LOADING = Trans_load   ! 0. to 1. second
+   $END SITUATION
+   $SITUATION  NAME = Long_time             ! Transient analysis
+     HT6             LOADING = From_sit     ! 1. to 100. second
+   $END SITUATION
+   $SITUATION  NAME = Steady                ! Steady state analysis
+     HT6             LOADING = Steady
+   $END SITUATION
+$EXIT COMPONENT
+$FIN

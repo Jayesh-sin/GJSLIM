@@ -1,0 +1,14 @@
+!
+! design2 example, CAD2CAD workflow
+! 
+NEW
+
+INPUT
+READ PERMAS FILE = ge_bracket.stp.dat.gz
+READ PERMAS FILE = ge_bracket_tet.dat.gz
+READ PERMAS FILE = sets.dat
+READ PERMAS FILE = addx.dat
+READ PERMAS FILE = topo.dat
+    READ PERMAS FILE = efrat_design2.hdf
+RETURN
+STOP

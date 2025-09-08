@@ -1,0 +1,98 @@
+$ECHO HEADER
+!
+$ENTER COMPONENT  NAME = LS1   DOFTYPE = DISP
+!
+   $SITUATION  NAME = Static
+   $END SITUATION
+!
+   $STRUCTURE
+      $ELEMENT  TYPE = FLA2      ESET = Lower_cord
+                1         1         2
+                2         2         3
+                3         3         4
+                4         4         5
+      $ELEMENT  TYPE = FLA2      ESET = Upper_cord
+                5         6         7
+                6         7         8
+                7         8         9
+      $ELEMENT  TYPE = FLA2      ESET = Diag
+                8         1         6
+                9         2         7
+               10         3         8
+               11         4         9
+               12         2         6
+               13         3         7
+               14         4         8
+               15         5         9
+      $COOR                      NSET = All_coor
+              1   0.000000E+00   0.000000E+00   0.000000E+00
+              2   2.000000E+00   0.000000E+00   0.000000E+00
+              3   4.000000E+00   0.000000E+00   0.000000E+00
+              4   6.000000E+00   0.000000E+00   0.000000E+00
+              5   8.000000E+00   0.000000E+00   0.000000E+00
+              6   1.000000E+00   2.000000E+00   0.000000E+00
+              7   3.000000E+00   2.000000E+00   0.000000E+00
+              8   5.000000E+00   2.000000E+00   0.000000E+00
+              9   7.000000E+00   2.000000E+00   0.000000E+00
+!
+   $NSET  NAME = Load_dof
+                  7    8
+   $NSET  NAME = DOF3
+         2  3  4  6  7  8  9
+   $END STRUCTURE
+!
+   $CONSTRAINTS
+      $PRESCRIBE   DOFS = 1             DOFTYPE = DISP
+                5
+      $SUPPRESS    DOFS = 1,2,3         DOFTYPE = DISP
+                1
+      $SUPPRESS    DOFS = 2,3           DOFTYPE = DISP
+                5
+      $SUPPRESS    DOFS = 3             DOFTYPE = DISP
+                DOF3
+   $END CONSTRAINTS
+!
+   $SYSTEM
+      $ELPROP
+      Lower_cord GEODAT = P1             MATERIAL = M1
+      Upper_cord GEODAT = P1             MATERIAL = M1
+      Diag       GEODAT = P1             MATERIAL = M1
+      $GEODAT   FLANGE   CONT = SECTION   NODES = ALL
+      P1          1.000000E-03
+   $END SYSTEM
+!
+   $LOADING
+      $CONLOAD   LPAT =         1   DOFTYPE = DISP
+        Load_dof    2         :  -1.000000E+04
+      $PREVAL   LPAT =         1   DOFTYPE = DISP
+              5   1           :   0.000000E+00
+      $PREVAL   LPAT =         2   DOFTYPE = DISP
+              5   1           :  -1.000000E-02
+      $PREVAL   LPAT =         3   DOFTYPE = DISP
+              5   1           :   0.000000E+00
+      $DISLOADN TEMP   LPAT =         3   DOFTYPE = DISP
+           All_coor   5.500000E+01
+      $DISLOADF TEMP LPAT = 4 DOFTYPE = DISP
+         All_coor  FUNCTION = 100 CSYS = 0 MODE = EXP3D
+!
+      $FUNCTION TABLE FID = 100 NVAR = 2 GRID = 2,2
+        0.  8.   ! X-Direction
+        0.  2.   ! Y-Direction
+       10. 20.   ! Y = 0
+       10. 20.   ! Y = 2
+!
+   $END LOADING
+!
+$EXIT COMPONENT
+!
+$ENTER MATERIAL
+   $MATERIAL   NAME = M1         TYPE = ISO
+      $ELASTIC  GENERAL
+         2.100000E+11   0.000000E+00
+      $DENSITY  GENERAL
+         8.000000E+03
+      $THERMEXP GENERAL
+         2.100000E-05
+!
+$EXIT MATERIAL
+$FIN

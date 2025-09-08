@@ -1,0 +1,141 @@
+!-------------------------------------------------------------------------------
+! 'Snap-In' model to test contact with large didplacements & coordinate-updates
+!-------------------------------------------------------------------------------
+$ENTER COMPONENT NAME = SnapIn  DOFTYPE = DISP
+  !
+  $SITUATION NAME = Contact
+  $END SITUATION
+  !
+  $STRUCTURE
+    $ELEMENT TYPE = HEXE8   ESET = GROUND
+         1   100  101  201  200  300  301  401  400
+         2   101  102  202  201  301  302  402  401
+         3   102  1021  2021  202  302  3021  4021  402
+        10   1021  103  203  2021  3021  303  403  4021
+         4   103  104  204  203  303  304  404  403
+         5   104  105  205  204  304  305  405  404
+         6   105  106  206  205  305  306  406  405
+         9   302 3021 4021 402 501 502 602 601
+    $ELEMENT TYPE = PENTA6  ESET = GROUND
+         7    501  500  502   601  600  602
+         8   3021  502  303  4021  602  403
+    $ELEMENT TYPE = QUAM4   ESET = BLADE
+        11   700  701  801  800
+        12   800  801  901  900
+        13   801  802  902  901
+        14   802  803  903  902
+        15   803  804  904  903
+        16   804  805  905  904
+   $COOR NSET=BASEMENT
+       100   -4.0   -1.0   +1.0
+       101   -2.0   -1.0   +1.0
+       102    0.0   -1.0   +1.0
+       1021  +1.0   -1.0   +1.0
+       103   +2.0   -1.0   +1.0
+       104   +4.0   -1.0   +1.0
+       105   +6.0   -1.0   +1.0
+       106   +8.0   -1.0   +1.0
+       200   -4.0   -1.0   -1.0
+       201   -2.0   -1.0   -1.0
+       202    0.0   -1.0   -1.0
+       2021  +1.0   -1.0   -1.0
+       203   +2.0   -1.0   -1.0
+       204   +4.0   -1.0   -1.0
+       205   +6.0   -1.0   -1.0
+       206   +8.0   -1.0   -1.0
+   $COOR
+       300   -4.0    0.1   +1.0
+       301   -2.0    0.1   +1.0
+       302    0.0    0.1   +1.0
+       3021   1.0    0.1   +1.0
+       303   +2.0    0.1   +1.0
+       304   +4.0    -0.00001   +1.0
+       305   +6.0    -0.00001   +1.0
+       306   +8.0    -0.00001   +1.0
+       400   -4.0    0.1   -1.0
+       401   -2.0    0.1   -1.0
+       402    0.0    0.1   -1.0
+       4021   1.0    0.1   -1.0
+       403   +2.0    0.1   -1.0
+       404   +4.0    -0.00001   -1.0
+       405   +6.0    -0.00001   -1.0
+       406   +8.0    -0.00001   -1.0
+       500    0.0   +1.5   +1.0
+       501    0.0   +0.8   +1.0
+       502    1.0   +0.8   +1.0
+       600    0.0   +1.5   -1.0
+       601    0.0   +0.8  -1.0
+       602    1.0   +0.8  -1.0
+   $COOR NSET=NBLADE
+       700   +5.94   0.44   0.0
+       701   +7.0    0.0    0.0
+       800   +5.5   +1.5    0.0
+       801   +7.0   +1.5    0.0
+       802   +8.5   +1.5    0.0
+       803  +10.0   +0.8    0.0
+       804  +11.5   +0.5    0.0
+       805  +13.0   +0.5    0.0
+       900   +5.94  +2.56   0.0
+       901   +7.0   +3.0    0.0
+       902   +8.5   +3.0    0.0
+       903  +10.0   +2.3    0.0
+       904  +11.5   +2.0    0.0
+       905  +13.0   +2.0    0.0
+   $NSET NAME=END
+       805  905
+!
+   $SURFACE ELEMENTS  SURFID=1  SFSET=SBOT
+         1   6
+         2   6
+   $SURFACE ELEMENTS  SURFID=2  SFSET=SBOT
+         4   6
+   $SURFACE ELEMENTS  SURFID=3  SFSET=SBOT
+         5   6
+         6   6
+   $SURFACE ELEMENTS  SURFID=4  SFSET=SBOT
+         7   3
+         8   3
+   $SURFACE ELEMENTS  SURFID=5  SFSET=SVERT
+         7   2
+         9   5
+!
+  $END STRUCTURE
+  !
+  $CONSTRAINTS
+    $SUPPRESS  DOFS = 1     DOFTYPE = DISP
+        END
+    $SUPPRESS   DOFS = 2     DOFTYPE = DISP
+        905
+    $SUPPRESS   DOFS = 3     DOFTYPE = DISP
+        NBLADE
+    $SUPPRESS   DOFS = 1,2,3 DOFTYPE = DISP
+        BASEMENT
+!
+    $CONTACT SURFACE TO NODE FRICTION = NO DISTOL = 10.0, 0.01 
+        ALL  SBOT  : 701 700 
+ $END CONSTRAINTS
+  !
+  $SYSTEM
+    $ELPROP
+       GROUND                   MATERIAL = Weak
+       BLADE     GEODAT=SHELL   MATERIAL = Steel
+    $GEODAT SHELL  CONT=THICK   NODES=ALL
+       SHELL 0.5
+  $END SYSTEM
+  !
+  $LOADING
+    $CONTVAL LPAT=1000  GAPWIDTH=ADD 
+        ALL  0.0
+  $END LOADING
+!
+$EXIT COMPONENT
+!
+$ENTER MATERIAL
+  $MATERIAL NAME=Steel   TYPE = ISO
+    $ELASTIC  GENERAL
+      2.100E+05   3.0E-01
+  $MATERIAL NAME=Weak    TYPE = ISO
+    $ELASTIC  GENERAL
+      10000.0  0.3
+$EXIT MATERIAL
+$FIN

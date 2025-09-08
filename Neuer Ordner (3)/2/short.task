@@ -1,0 +1,11 @@
+      EXEC
+        SET GAMMA = 1.
+        ACTIVE NSET = Result_node                ! Results at given nodes
+        DIRECT TEMPerature LOOPS  = 10        &  ! 0 to 1. Second
+                           DELTAT =  0.1
+      PRINT
+          ITEM XYDATA
+      EXPORT
+          ITEM CLEAR
+          ITEM XYDATA
+          GO PERMAS

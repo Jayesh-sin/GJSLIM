@@ -1,0 +1,11 @@
+      EXEC
+        TEMPerature
+!       COMBINE TEMPerature RULE = Long RESULT = COMBTMP
+      PRINT
+          FORMAT DIGITS = 4
+          ACTIVE NSET = Result_node
+          ITEM TEMPerature
+      EXPORT
+          ITEM CLEAR
+          ITEM TEMP
+          GO PERMAS

@@ -10,6 +10,7 @@
     <file>images/images/PERMAS_Logo.ico</file>
   </qresource>
   <qresource prefix="icon">
+    <file>images/logo/Auto.png</file>
     <file>images/logo/XY.png</file>
     <file>images/logo/XYZ.png</file>
     <file>images/logo/XZ.png</file>

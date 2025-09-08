@@ -1,0 +1,8 @@
+$ENTER MATERIAL
+   $MATERIAL   NAME = mat_quam     TYPE = ISO
+         $CONDUCTIVITY
+                        0.475         ! [W/K*cm]
+         $HEATCAP
+                        9.5E-4        ! [J/cm^3*K]
+$EXIT MATERIAL
+$FIN

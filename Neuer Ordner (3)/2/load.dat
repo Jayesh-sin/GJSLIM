@@ -1,0 +1,34 @@
+$ENTER COMPONENT    NAME = HT6      DOFTYPE = TEMP
+!
+   $LOADING  NAME = trans_load
+      $INIVAL TEMP          DOFTYPE = TEMP
+             all_coor    200.             !  Initial state [C]
+      $CONLOAD   LPAT = 1   DOFTYPE = TEMP
+             Heat_flow    -10.                  ! Heat flow [W/cm]
+      $PREVAL    LPAT = 1   DOFTYPE = TEMP
+             Pres_dofs   200.            ! Prescribed temperature [C]
+      $TRANSLOAD            DOFTYPE = TEMP
+                  LPAT = 1
+   $END LOADING
+!
+   $LOADING  NAME = From_sit
+      $INIVAL TEMP   SOURCE = RESULTS       DOFTYPE = TEMP
+           SITUATION = Trans  TIME = LAST
+      $CONLOAD   LPAT = 1   DOFTYPE = TEMP
+              Heat_flow     -10.                  ! Heat flow [W/cm]
+      $PREVAL    LPAT = 1   DOFTYPE = TEMP
+             Pres_dofs   200.            ! Prescribed temperature [C]
+      $TRANSLOAD            DOFTYPE = TEMP
+                  LPAT = 1
+   $END LOADING
+!
+   $LOADING  NAME = steady
+      $INIVAL TEMP          DOFTYPE = TEMP
+             all_coor    200.             !  Initial state [C]
+      $CONLOAD   LPAT = 1   DOFTYPE = TEMP
+              Heat_flow   -10.                  ! Heat flow [W/cm]
+      $PREVAL    LPAT = 1   DOFTYPE = TEMP
+             Pres_dofs   200.            ! Prescribed temperature [C]
+   $END LOADING
+$EXIT COMPONENT
+$FIN
