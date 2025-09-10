@@ -1582,6 +1582,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_41.setContentsMargins(5, 5, 5, 5)
         self.label_19 = QLabel(self.frame_31)
         self.label_19.setObjectName(u"label_19")
+        self.label_19.setMinimumSize(QSize(95, 0))
 
         self.horizontalLayout_41.addWidget(self.label_19)
 
@@ -1729,13 +1730,13 @@ class Ui_MainWindow(object):
         self.horizontalLayout_53.setSpacing(0)
         self.horizontalLayout_53.setObjectName(u"horizontalLayout_53")
         self.horizontalLayout_53.setContentsMargins(0, 0, 0, 0)
-        self.pushButton = QPushButton(self.frame_30)
-        self.pushButton.setObjectName(u"pushButton")
-        self.pushButton.setMinimumSize(QSize(33, 33))
-        self.pushButton.setMaximumSize(QSize(33, 33))
-        self.pushButton.setStyleSheet(u"background-image: url(:/icon/images/logo/Auto.png);")
+        self.autoRangeBtn = QPushButton(self.frame_30)
+        self.autoRangeBtn.setObjectName(u"autoRangeBtn")
+        self.autoRangeBtn.setMinimumSize(QSize(33, 33))
+        self.autoRangeBtn.setMaximumSize(QSize(33, 33))
+        self.autoRangeBtn.setStyleSheet(u"background-image: url(:/icon/images/logo/Auto.png);")
 
-        self.horizontalLayout_53.addWidget(self.pushButton)
+        self.horizontalLayout_53.addWidget(self.autoRangeBtn)
 
 
         self.horizontalLayout_17.addWidget(self.frame_30)
@@ -1751,11 +1752,15 @@ class Ui_MainWindow(object):
         self.verticalLayout_54.setContentsMargins(5, 0, 5, 0)
         self.limitRangeMin = QDoubleSpinBox(self.frame_44)
         self.limitRangeMin.setObjectName(u"limitRangeMin")
+        self.limitRangeMin.setDecimals(3)
+        self.limitRangeMin.setMinimum(-10000000000000000000.000000000000000)
+        self.limitRangeMin.setMaximum(10000000000000000.000000000000000)
 
         self.verticalLayout_54.addWidget(self.limitRangeMin)
 
         self.limitRangeMax = QDoubleSpinBox(self.frame_44)
         self.limitRangeMax.setObjectName(u"limitRangeMax")
+        self.limitRangeMax.setDecimals(3)
 
         self.verticalLayout_54.addWidget(self.limitRangeMax)
 
@@ -1791,6 +1796,7 @@ class Ui_MainWindow(object):
 
         self.filterRangeHigh = QDoubleSpinBox(self.frame_32)
         self.filterRangeHigh.setObjectName(u"filterRangeHigh")
+        self.filterRangeHigh.setDecimals(3)
 
         self.gridLayout_4.addWidget(self.filterRangeHigh, 2, 1, 1, 1)
 
@@ -1806,18 +1812,26 @@ class Ui_MainWindow(object):
 
         self.filterRangeLow = QDoubleSpinBox(self.frame_32)
         self.filterRangeLow.setObjectName(u"filterRangeLow")
+        self.filterRangeLow.setDecimals(3)
+        self.filterRangeLow.setMinimum(-99999999999999.000000000000000)
+        self.filterRangeLow.setMaximum(9999999999999.000000000000000)
 
         self.gridLayout_4.addWidget(self.filterRangeLow, 1, 1, 1, 1)
 
-        self.filteModeCombo = QComboBox(self.frame_32)
-        self.filteModeCombo.setObjectName(u"filteModeCombo")
-        self.filteModeCombo.setMaximumSize(QSize(16777215, 25))
+        self.filterModeCombo = QComboBox(self.frame_32)
+        self.filterModeCombo.addItem("")
+        self.filterModeCombo.addItem("")
+        self.filterModeCombo.addItem("")
+        self.filterModeCombo.addItem("")
+        self.filterModeCombo.setObjectName(u"filterModeCombo")
+        self.filterModeCombo.setMaximumSize(QSize(16777215, 25))
 
-        self.gridLayout_4.addWidget(self.filteModeCombo, 0, 1, 1, 1)
+        self.gridLayout_4.addWidget(self.filterModeCombo, 0, 1, 1, 1)
 
         self.label_22 = QLabel(self.frame_32)
         self.label_22.setObjectName(u"label_22")
-        self.label_22.setMaximumSize(QSize(95, 16777215))
+        self.label_22.setMinimumSize(QSize(95, 0))
+        self.label_22.setMaximumSize(QSize(115, 16777215))
 
         self.gridLayout_4.addWidget(self.label_22, 0, 0, 1, 1)
 
@@ -3366,11 +3380,17 @@ class Ui_MainWindow(object):
         self.label_17.setText(QCoreApplication.translate("MainWindow", u"Color Maps:", None))
         self.label_20.setText(QCoreApplication.translate("MainWindow", u"Min:", None))
         self.label_21.setText(QCoreApplication.translate("MainWindow", u"Max:", None))
-        self.pushButton.setText("")
+        self.autoRangeBtn.setText("")
         self.label_28.setText(QCoreApplication.translate("MainWindow", u"High:", None))
         self.label_29.setText(QCoreApplication.translate("MainWindow", u"Criteria 1:", None))
+        self.filterRangeHigh.setSuffix("")
         self.label_31.setText(QCoreApplication.translate("MainWindow", u"Criteria 2:", None))
         self.label_27.setText(QCoreApplication.translate("MainWindow", u"Low:", None))
+        self.filterModeCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"Between", None))
+        self.filterModeCombo.setItemText(1, QCoreApplication.translate("MainWindow", u"Below", None))
+        self.filterModeCombo.setItemText(2, QCoreApplication.translate("MainWindow", u"Above", None))
+        self.filterModeCombo.setItemText(3, QCoreApplication.translate("MainWindow", u"Safety", None))
+
         self.label_22.setText(QCoreApplication.translate("MainWindow", u"Filter Mode:", None))
         self.label_26.setText(QCoreApplication.translate("MainWindow", u"Safety Factor:", None))
         self.showColotBarCheck.setText(QCoreApplication.translate("MainWindow", u"Show Color Bar", None))

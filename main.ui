@@ -3154,6 +3154,12 @@ background-position: center center;</string>
                                 </property>
                                 <item>
                                  <widget class="QLabel" name="label_19">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>95</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
                                   <property name="text">
                                    <string> Selection:</string>
                                   </property>
@@ -3436,7 +3442,7 @@ background-position: center center;</string>
                                  <widget class="QFrame" name="frame_46">
                                   <property name="minimumSize">
                                    <size>
-                                    <width>80</width>
+                                    <width>60</width>
                                     <height>0</height>
                                    </size>
                                   </property>
@@ -3489,7 +3495,7 @@ background-position: center center;</string>
                                  <widget class="QFrame" name="frame_30">
                                   <property name="minimumSize">
                                    <size>
-                                    <width>30</width>
+                                    <width>40</width>
                                     <height>0</height>
                                    </size>
                                   </property>
@@ -3522,7 +3528,7 @@ background-position: center center;</string>
                                     <number>0</number>
                                    </property>
                                    <item>
-                                    <widget class="QPushButton" name="pushButton">
+                                    <widget class="QPushButton" name="autoRangeBtn">
                                      <property name="minimumSize">
                                       <size>
                                        <width>33</width>
@@ -3550,7 +3556,7 @@ background-position: center center;</string>
                                  <widget class="QFrame" name="frame_44">
                                   <property name="minimumSize">
                                    <size>
-                                    <width>100</width>
+                                    <width>90</width>
                                     <height>0</height>
                                    </size>
                                   </property>
@@ -3577,10 +3583,24 @@ background-position: center center;</string>
                                     <number>0</number>
                                    </property>
                                    <item>
-                                    <widget class="QDoubleSpinBox" name="limitRangeMin"/>
+                                    <widget class="QDoubleSpinBox" name="limitRangeMin">
+                                     <property name="decimals">
+                                      <number>3</number>
+                                     </property>
+                                     <property name="minimum">
+                                      <double>-10000000000000000000.000000000000000</double>
+                                     </property>
+                                     <property name="maximum">
+                                      <double>10000000000000000.000000000000000</double>
+                                     </property>
+                                    </widget>
                                    </item>
                                    <item>
-                                    <widget class="QDoubleSpinBox" name="limitRangeMax"/>
+                                    <widget class="QDoubleSpinBox" name="limitRangeMax">
+                                     <property name="decimals">
+                                      <number>3</number>
+                                     </property>
+                                    </widget>
                                    </item>
                                   </layout>
                                  </widget>
@@ -3622,10 +3642,22 @@ background-position: center center;</string>
                                   </property>
                                  </widget>
                                 </item>
-                                <item row="3" column="0">
-                                 <widget class="QLabel" name="label_29">
-                                  <property name="text">
-                                   <string>Criteria 1:</string>
+                                <item row="2" column="1">
+                                 <widget class="QDoubleSpinBox" name="filterRangeHigh">
+                                  <property name="suffix">
+                                   <string/>
+                                  </property>
+                                  <property name="decimals">
+                                   <number>3</number>
+                                  </property>
+                                  <property name="minimum">
+                                   <double>-99999999999999.000000000000000</double>
+                                  </property>
+                                  <property name="maximum">
+                                   <double>99999999999999.000000000000000</double>
+                                  </property>
+                                  <property name="value">
+                                   <double>0.000000000000000</double>
                                   </property>
                                  </widget>
                                 </item>
@@ -3639,13 +3671,30 @@ background-position: center center;</string>
                                   </property>
                                  </widget>
                                 </item>
-                                <item row="2" column="1">
-                                 <widget class="QDoubleSpinBox" name="filterRangeHigh"/>
+                                <item row="3" column="0">
+                                 <widget class="QLabel" name="label_29">
+                                  <property name="text">
+                                   <string>Criteria 1:</string>
+                                  </property>
+                                 </widget>
                                 </item>
                                 <item row="4" column="0">
                                  <widget class="QLabel" name="label_31">
                                   <property name="text">
                                    <string>Criteria 2:</string>
+                                  </property>
+                                 </widget>
+                                </item>
+                                <item row="1" column="1">
+                                 <widget class="QDoubleSpinBox" name="filterRangeLow">
+                                  <property name="decimals">
+                                   <number>3</number>
+                                  </property>
+                                  <property name="minimum">
+                                   <double>-99999999999999.000000000000000</double>
+                                  </property>
+                                  <property name="maximum">
+                                   <double>9999999999999.000000000000000</double>
                                   </property>
                                  </widget>
                                 </item>
@@ -3656,30 +3705,34 @@ background-position: center center;</string>
                                   </property>
                                  </widget>
                                 </item>
-                                <item row="1" column="1">
-                                 <widget class="QDoubleSpinBox" name="filterRangeLow"/>
-                                </item>
                                 <item row="0" column="1">
-                                 <widget class="QComboBox" name="filteModeCombo">
+                                 <widget class="QComboBox" name="filterModeCombo">
                                   <property name="maximumSize">
                                    <size>
                                     <width>16777215</width>
                                     <height>25</height>
                                    </size>
                                   </property>
-                                 </widget>
-                                </item>
-                                <item row="0" column="0">
-                                 <widget class="QLabel" name="label_22">
-                                  <property name="maximumSize">
-                                   <size>
-                                    <width>95</width>
-                                    <height>16777215</height>
-                                   </size>
-                                  </property>
-                                  <property name="text">
-                                   <string>Filter Mode:</string>
-                                  </property>
+                                  <item>
+                                   <property name="text">
+                                    <string>Between</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Below</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Above</string>
+                                   </property>
+                                  </item>
+                                  <item>
+                                   <property name="text">
+                                    <string>Safety</string>
+                                   </property>
+                                  </item>
                                  </widget>
                                 </item>
                                 <item row="4" column="1">
@@ -3692,8 +3745,24 @@ background-position: center center;</string>
                                   </property>
                                  </widget>
                                 </item>
-                                <item row="5" column="1">
-                                 <widget class="QDoubleSpinBox" name="safetyFactorSpin"/>
+                                <item row="0" column="0">
+                                 <widget class="QLabel" name="label_22">
+                                  <property name="minimumSize">
+                                   <size>
+                                    <width>95</width>
+                                    <height>0</height>
+                                   </size>
+                                  </property>
+                                  <property name="maximumSize">
+                                   <size>
+                                    <width>115</width>
+                                    <height>16777215</height>
+                                   </size>
+                                  </property>
+                                  <property name="text">
+                                   <string>Filter Mode:</string>
+                                  </property>
+                                 </widget>
                                 </item>
                                 <item row="5" column="0">
                                  <widget class="QLabel" name="label_26">
@@ -3701,6 +3770,9 @@ background-position: center center;</string>
                                    <string>Safety Factor:</string>
                                   </property>
                                  </widget>
+                                </item>
+                                <item row="5" column="1">
+                                 <widget class="QDoubleSpinBox" name="safetyFactorSpin"/>
                                 </item>
                                </layout>
                               </widget>

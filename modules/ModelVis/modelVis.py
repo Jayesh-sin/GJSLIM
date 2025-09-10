@@ -190,6 +190,9 @@ class MeshViewer:
         self.current_result_name: Optional[str] = None
         self.current_comp_index: int = 0
         self.current_colormap: str = 'viridis'
+        self.auto_color_range = True # True = auto, False = manual
+        self._clim_min: float | None = None # manual/auto-computed min
+        self._clim_max: float | None = None # manual/auto-computed max
 
         # View state
         self.bounds = None
@@ -205,6 +208,10 @@ class MeshViewer:
         self.highlight_timer = QTimer()
         self.highlight_timer.setSingleShot(True)
         self.highlight_timer.timeout.connect(self._delayed_highlight)
+        
+        self.filter_mode = 'between'   # 'between' | 'above' | 'below' | 'off'
+        self.filter_low:  float | None = None
+        self.filter_high: float | None = None
 
         # Track currently visible (post-clipping) pieces as (etype, grid)
         self._last_drawn: list[tuple[str, pv.UnstructuredGrid]] = []
@@ -213,6 +220,83 @@ class MeshViewer:
         self.on_redraw = None  # will be called like on_redraw(visible_mesh, visible_info)
         # Connect hover event for picking
         self.plotter.iren.add_observer("MouseMoveEvent", self._on_mouse_move)
+
+
+    def set_filter(self, mode: str, low: float | None, high: float | None):
+        mode = (mode or '').lower()
+        if mode not in ('between', 'above', 'below', 'off'):
+            mode = 'off'
+        self.filter_mode = mode
+        self.filter_low  = float(low)  if low  is not None else None
+        self.filter_high = float(high) if high is not None else None
+        self.redraw_current()
+    
+    def _apply_result_filter(self, ds: pv.UnstructuredGrid) -> pv.UnstructuredGrid | None:
+        """Keep only cells that have at least one *node* with 'results' inside the chosen range."""
+        if ds is None or self.filter_mode == 'off':
+            return ds
+
+        # Ensure the scalar exists on points; convert from cell->point if needed
+        has_point = 'results' in ds.point_data and ds.point_data['results'] is not None
+        work = ds
+        if not has_point:
+            try:
+                work = ds.cell_data_to_point_data()
+            except Exception:
+                return ds  # fail-open: draw unfiltered if conversion fails
+
+        # Build thresholds
+        mode = self.filter_mode
+        lo = self.filter_low
+        hi = self.filter_high
+
+        try:
+            if mode == 'between' and lo is not None and hi is not None:
+                # keep values in [lo, hi]
+                out = work.threshold(value=[float(lo), float(hi)], scalars='results', preference='point')
+            elif mode == 'above' and lo is not None:
+                # keep >= lo
+                out = work.threshold(value=float(lo), scalars='results', preference='point')
+            elif mode == 'below' and hi is not None:
+                # keep <= hi  (invert of "above hi")
+                out = work.threshold(value=float(hi), scalars='results', preference='point', invert=True)
+            else:
+                return ds  # incomplete range -> no filtering
+
+            # If threshold eliminated everything, return empty (so nothing is drawn)
+            if (hasattr(out, 'n_cells') and int(out.n_cells) == 0) or (hasattr(out, 'n_points') and int(out.n_points) == 0):
+                return None
+            return out
+        except Exception:
+            # Any failure -> fail-open
+            return ds
+
+        
+    def set_color_range(self, vmin: float | None, vmax: float | None, auto: bool = False):
+        """Set/enable color range. If auto=True, vmin/vmax ignored and computed on draw."""
+        self.auto_color_range = bool(auto)
+        if not auto:
+            self._clim_min = float(vmin) if vmin is not None else None
+            self._clim_max = float(vmax) if vmax is not None else None
+        self.redraw_current()
+
+    def enable_auto_color_range(self):
+        self.set_color_range(None, None, auto=True)
+
+    def _current_clim(self):
+        """Return (vmin, vmax) for add_mesh(clim=...) or None for PyVista auto."""
+        if self.auto_color_range:
+            stats = self.visible_result_stats() or self.current_result_stats()
+            if stats:
+                return float(stats["min"]), float(stats["max"])
+            return None
+        if self._clim_min is None or self._clim_max is None:
+            return None
+        if self._clim_min == self._clim_max:
+            eps = 1e-12 if self._clim_min == 0 else abs(self._clim_min) * 1e-6
+            return self._clim_min - eps, self._clim_max + eps
+        return self._clim_min, self._clim_max
+    
 
     # ---------------------------
     # Redraw callback plumbing
@@ -600,6 +684,7 @@ class MeshViewer:
             if ug is None:
                 continue
             clipped = self._apply_clipping(ug)
+            
             self.plotter.add_mesh(
                 clipped,
                 color='lightblue',
@@ -618,6 +703,7 @@ class MeshViewer:
         self._notify_redraw()
 
     def map_and_add(self, ug: pv.UnstructuredGrid, ids: np.ndarray, vals: np.ndarray, label: str, etype: Optional[str] = None):
+        # Decide point vs cell mapping
         node_order = ug.field_data.get('node_id_order')
         elem_order = ug.field_data.get('element_id_order')
         node_set = set(node_order.ravel().astype(int)) if node_order is not None else set()
@@ -627,26 +713,44 @@ class MeshViewer:
         elem_hits = sum(1 for k in ids if k in elem_set)
         target = 'point' if node_hits >= elem_hits else 'cell'
 
+        # Build mapping dict once
+        rm = dict(zip(ids.tolist(), vals.tolist()))
+
+        # Fill scalars on the *unclipped* grid
         if target == 'point':
+            if node_order is None:
+                # Nothing to map against => bail out safely
+                return
             order = node_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
-            rm = dict(zip(ids.tolist(), vals.tolist()))
             for i, nid in enumerate(order):
                 if nid in rm:
                     scal[i] = rm[nid]
             ug.point_data['results'] = scal
         else:
+            if elem_order is None:
+                # Nothing to map against => bail out safely
+                return
             order = elem_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
-            rm = dict(zip(ids.tolist(), vals.tolist()))
             for i, eid in enumerate(order):
                 if eid in rm:
                     scal[i] = rm[eid]
             ug.cell_data['results'] = scal
 
+        # Apply clipping (keeps arrays in VTK filters)
         clipped = self._apply_clipping(ug)
-        self.plotter.add_mesh(
-            clipped,
+        clipped = self._apply_result_filter(clipped)
+
+        # Skip if clipping produced an empty dataset
+        if clipped is None or (hasattr(clipped, 'n_cells') and int(clipped.n_cells) == 0) or (hasattr(clipped, 'n_points') and int(clipped.n_points) == 0):
+            return
+
+        # Determine color limits (if any)
+        clim_vals = self._current_clim()  # may be None
+
+        # Build kwargs (only include clim if present)
+        draw_kwargs = dict(
             scalars='results',
             preference=target,
             show_scalar_bar=True,
@@ -656,8 +760,58 @@ class MeshViewer:
             pickable=True,
             **self._style_kwargs(),
         )
+        if clim_vals is not None:
+            draw_kwargs['clim'] = clim_vals
+
+        # Ensure the 'results' array survived the clip and sizes match
+        try:
+            if target == 'point':
+                arr = clipped.point_data.get('results', None)
+                if arr is None:
+                    # Some odd backends may drop arrays—fall back to PyVista auto (no scalars)
+                    # but we prefer to keep the scalar bar; if dropped, reattach if length matches.
+                    base = ug.point_data.get('results', None)
+                    if base is not None and len(base) >= int(clipped.n_points):
+                        clipped.point_data['results'] = base[:int(clipped.n_points)]
+                    else:
+                        # Give up on scalars for this draw
+                        draw_kwargs.pop('scalars', None)
+            else:
+                arr = clipped.cell_data.get('results', None)
+                if arr is None:
+                    base = ug.cell_data.get('results', None)
+                    if base is not None and len(base) >= int(clipped.n_cells):
+                        clipped.cell_data['results'] = base[:int(clipped.n_cells)]
+                    else:
+                        draw_kwargs.pop('scalars', None)
+        except Exception:
+            # If anything goes sideways, drop scalars so at least geometry draws
+            draw_kwargs.pop('scalars', None)
+
+        # Final add_mesh with compatibility fallbacks
+        try:
+            self.plotter.add_mesh(clipped, **draw_kwargs)
+        except TypeError as e:
+            # Older PyVista may not support 'clim'
+            if 'clim' in draw_kwargs:
+                draw_kwargs.pop('clim', None)
+                self.plotter.add_mesh(clipped, **draw_kwargs)
+            else:
+                raise
+        except Exception as e:
+            # Last-resort diagnostic to help pinpoint issues without crashing
+            try:
+                import warnings
+                warnings.warn(f"add_mesh failed for '{label}': {type(e).__name__}: {e}")
+            except Exception:
+                pass
+            # Try drawing just the geometry so the app continues
+            safe_kwargs = {k: v for k, v in draw_kwargs.items() if k not in ('scalars', 'clim')}
+            self.plotter.add_mesh(clipped, **safe_kwargs)
+
         # Track what is visible for stats
         self._record_drawn(etype or label, clipped)
+
 
     def draw_with_result(self, name: str, comp_index: int = 0):
         if not (self.mesh and self.results):
@@ -892,7 +1046,7 @@ class ModelVisualizer:
         if self.btn_toggle_picking:
             self.btn_toggle_picking.clicked.connect(self._on_toggle_picking)
 
-        # Optional “visible” UI bits (labels + table) — add these to your .ui if you want them:
+        # Optional “visible” UI bits
         self.visible_elements_label: QLabel      = getattr(parent, 'visibleElementsLabel', None)
         self.visible_nodes_label: QLabel         = getattr(parent, 'visibleNodesLabel', None)
         self.visible_table: QTableWidget         = getattr(parent, 'visibleTable', None)
@@ -915,21 +1069,51 @@ class ModelVisualizer:
         # Display text -> (model_name, file_path, set_name)
         self._result_lookup: Dict[str, Tuple[str, str, str]] = {}
 
+        # NEW: Color-range UI controls
+        self.btn_auto_range: QPushButton = getattr(parent, 'autoRangeBtn', None)
+        self.spin_min = getattr(parent, 'limitRangeMin', None)  # QDoubleSpinBox
+        self.spin_max = getattr(parent, 'limitRangeMax', None)  # QDoubleSpinBox
+
+        if self.btn_auto_range:
+            self.btn_auto_range.clicked.connect(self._on_auto_range)
+        if self.spin_min and hasattr(self.spin_min, 'valueChanged'):
+            self.spin_min.valueChanged.connect(self._on_manual_range_changed)
+        if self.spin_max and hasattr(self.spin_max, 'valueChanged'):
+            self.spin_max.valueChanged.connect(self._on_manual_range_changed)
+
+        # -------- NEW: Filter UI wiring --------
+        self.filter_mode_combo: QComboBox   = getattr(parent, 'filterModeCombo', None)
+        self.filter_low_spin  = getattr(parent, 'filterRangeLow', None)   # QDoubleSpinBox
+        self.filter_high_spin = getattr(parent, 'filterRangeHigh', None)  # QDoubleSpinBox
+        self.criteria1_combo  = getattr(parent, 'criteria1Combo', None)
+        self.criteria2_combo  = getattr(parent, 'criteria2Combo', None)
+        self.safety_spin      = getattr(parent, 'safetyFactorSpin', None)
+
+        if self.filter_mode_combo:
+            self.filter_mode_combo.currentTextChanged.connect(self._on_filter_mode_changed)
+        if self.filter_low_spin and hasattr(self.filter_low_spin, 'valueChanged'):
+            self.filter_low_spin.valueChanged.connect(self._on_filter_values_changed)
+        if self.filter_high_spin and hasattr(self.filter_high_spin, 'valueChanged'):
+            self.filter_high_spin.valueChanged.connect(self._on_filter_values_changed)
+        # --------------------------------------
+
         # Build viewers
         QTimer.singleShot(0, self._init_viewers)
+
+        # Initialize filter UI state once basic setup is done
+        if self.filter_mode_combo:
+            self._on_filter_mode_changed(self.filter_mode_combo.currentText())
 
     # ---------------------------------------------------
     # New: refresh visible labels/table from a dataset
     # ---------------------------------------------------
     def _refresh_visible_tables(self, mesh: Optional[pv.DataSet], vinfo: Optional[dict] = None):
-        # --- counts from vinfo (robust even when mesh is MultiBlock) ---
         nodes_count = 0
         cells_count = 0
         if isinstance(vinfo, dict):
             nodes_count = int(vinfo.get('nodes', 0))
             cells_count = int(vinfo.get('elements', 0))
         else:
-            # fallback if no vinfo came (shouldn't happen)
             if mesh is not None and hasattr(mesh, 'n_points'): nodes_count = int(mesh.n_points)
             if mesh is not None and hasattr(mesh, 'n_cells'):  cells_count = int(mesh.n_cells)
 
@@ -938,14 +1122,11 @@ class ModelVisualizer:
         if self.visible_nodes_label:
             self.visible_nodes_label.setText(f"Visible nodes: {nodes_count}")
 
-        # --- per-cell table: only if we actually have a concrete mesh (not MultiBlock) ---
         if not self.visible_table:
             return
 
-        # Reset table
         self.visible_table.setRowCount(0)
 
-        # If mesh is a MultiBlock, try to merge for the table; if that fails, just skip filling rows
         if mesh is not None and isinstance(mesh, pv.MultiBlock):
             try:
                 mesh = pv.merge([mesh[i] for i in range(len(mesh)) if mesh[i] is not None])
@@ -957,7 +1138,6 @@ class ModelVisualizer:
 
         n_cells = int(mesh.n_cells)
 
-        # prefer original IDs if available
         if 'cell_id' in mesh.cell_data and len(mesh.cell_data['cell_id']) == n_cells:
             ids = np.asarray(mesh.cell_data['cell_id']).ravel()
         else:
@@ -999,7 +1179,9 @@ class ModelVisualizer:
             self.left_view.draw_mesh_only()
             self._update_results_combo(entry)
             self._update_info_widgets(self.left_view)
-            # labels/table updated by left_view callback
+
+            # When geometry only, turn filter off
+            self._apply_filter_off()
             return
 
         tup = self._result_lookup.get(text)
@@ -1016,6 +1198,20 @@ class ModelVisualizer:
         self.left_view.set_mesh(entry.mesh)
         self.left_view.set_results(rd)
         self.left_view.draw_with_result(set_name, 0)
+
+        # Mirror auto color range into spin boxes
+        if getattr(self, 'spin_min', None) and getattr(self, 'spin_max', None):
+            stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
+            if stats:
+                self.left_view.enable_auto_color_range()
+                self.spin_min.blockSignals(True); self.spin_min.setValue(float(stats['min'])); self.spin_min.blockSignals(False)
+                self.spin_max.blockSignals(True); self.spin_max.setValue(float(stats['max'])); self.spin_max.blockSignals(False)
+
+        # --- NEW: seed & apply the FILTER range whenever a result changes ---
+        self._seed_filter_range_from_stats()
+        self._apply_current_filter_to_view()
+        # -------------------------------------------------------------------
+
         self._update_info_widgets(self.left_view)
 
     # ---------------------------------------------------
@@ -1040,14 +1236,12 @@ class ModelVisualizer:
         return lay
 
     def _init_viewers(self):
-        # Ensure native window
         try:
             self.split_host.setAttribute(Qt.WA_NativeWindow, True)
             _ = self.split_host.winId()
         except Exception:
             pass
 
-        # Splitter
         if isinstance(self.split_host, QSplitter):
             self.splitter = self.split_host
         else:
@@ -1086,7 +1280,6 @@ class ModelVisualizer:
         self.right_view = MeshViewer(self.right_plotter)
         self.splitter.setSizes([1, 0])
 
-        # Stretch in parent layout, if any
         try:
             parent_layout = self.split_host.parentWidget().layout()
             if isinstance(parent_layout, QBoxLayout):
@@ -1098,7 +1291,6 @@ class ModelVisualizer:
 
         QTimer.singleShot(0, self.left_plotter.render)
 
-        # Seed render mode/edges
         try:
             if getattr(self, 'rbtn_wire', None) and self.rbtn_wire.isChecked():
                 self._set_render_mode('wireframe')
@@ -1111,7 +1303,6 @@ class ModelVisualizer:
         except Exception:
             pass
 
-        # Seed colormap
         if getattr(self, 'cmb_cmap', None):
             try:
                 name = self.cmb_cmap.currentText() or 'viridis'
@@ -1127,6 +1318,8 @@ class ModelVisualizer:
             self._refresh_visible_tables(view_mesh, vinfo) if self.right_container.isVisible() else None,
             self._update_info_widgets(self.right_view)      if self.right_container.isVisible() else None
         ))
+        # Make the default camera the same as tapping xyzView
+        QTimer.singleShot(0, self._apply_default_camera)
 
     # ---------------------------------------------------
     # Split/compare + view orientation
@@ -1135,7 +1328,6 @@ class ModelVisualizer:
         self.right_container.setVisible(enabled)
         if enabled:
             self.splitter.setSizes([1, 1])
-            # Immediately refresh both sides
             self._refresh_visible_tables(self.left_view.visible_merged())
             self._refresh_visible_tables(self.right_view.visible_merged())
             self._update_info_widgets(self.left_view)
@@ -1301,13 +1493,17 @@ class ModelVisualizer:
             entry = self.repo.add_model(display, path, mesh)
             item = self._add_model_item(entry)
 
-            # Show immediately
             self.left_view.set_mesh(mesh)
+            self.left_view.set_results(None)
             self.left_view.draw_mesh_only()
             QTimer.singleShot(0, self.left_plotter.render)
+            self._apply_default_camera()
 
             self._status(f"Loaded model: {display}")
             self.tree.setCurrentItem(item)
+
+            # No result yet -> filter off
+            self._apply_filter_off()
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self.parent, "DAT error", str(e))
@@ -1402,6 +1598,9 @@ class ModelVisualizer:
             self._update_info_widgets(self.left_view)
             self._activate_split(False)
             self._status(f"Showing mesh: {model_name}")
+
+            # Geometry only -> filter off
+            self._apply_filter_off()
             return
 
         if kind == 'result':
@@ -1413,6 +1612,20 @@ class ModelVisualizer:
             self.left_view.set_mesh(entry.mesh)
             self.left_view.set_results(rd)
             self.left_view.draw_with_result(set_name, 0)
+
+            # Mirror auto color range into spin boxes
+            if getattr(self, 'spin_min', None) and getattr(self, 'spin_max', None):
+                stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
+                if stats:
+                    self.left_view.enable_auto_color_range()
+                    self.spin_min.blockSignals(True); self.spin_min.setValue(float(stats['min'])); self.spin_min.blockSignals(False)
+                    self.spin_max.blockSignals(True); self.spin_max.setValue(float(stats['max'])); self.spin_max.blockSignals(False)
+
+            # --- NEW: seed & apply the FILTER range on selection ---
+            self._seed_filter_range_from_stats()
+            self._apply_current_filter_to_view()
+            # -------------------------------------------------------
+
             self._update_results_combo(entry)
             self._update_info_widgets(self.left_view)
             self._activate_split(False)
@@ -1469,6 +1682,11 @@ class ModelVisualizer:
         self.right_view.set_mesh(entry.mesh)
         self.right_view.set_results(rdB)
         self.right_view.draw_with_result(sB, 0)
+
+        # Apply the same filter settings to both panes
+        self._seed_filter_range_from_stats()
+        self._apply_current_filter_to_view()
+
         self._activate_split(True)
         self._status(f"Split showing: {sA} | {sB}")
 
@@ -1570,21 +1788,17 @@ class ModelVisualizer:
             self.results_combo.setCurrentIndex(0)
 
     def _update_info_widgets(self, viewer: MeshViewer):
-        """Populate info_table with 1 row of summary metrics.
-           Prefers *visible* result stats when available.
-        """
         from PySide6.QtGui import QStandardItemModel, QStandardItem
         from PySide6.QtWidgets import QHeaderView
 
         if not getattr(self, "info_table", None):
             return
 
-        # ---- Full-mesh summary (geometry) ----
         info = viewer.get_mesh_info() or {}
         nodes = info.get("nodes", 0)
         elems = info.get("elements", 0)
         rfields = info.get("result_fields", 0)
-        per_types = sorted((info.get("element_types") or {}).items())  # [(etype, count), ...]
+        per_types = sorted((info.get("element_types") or {}).items())
 
         headers = ["Nodes", "Elements", "Result Fields"]
         values  = [f"{nodes:,}", f"{elems:,}", f"{rfields}"]
@@ -1593,7 +1807,6 @@ class ModelVisualizer:
             headers.append(etype)
             values.append(f"{cnt:,}")
 
-        # ---- Prefer visible result stats; fallback to current (global) ----
         rstats = getattr(viewer, "visible_result_stats", lambda: None)() or \
                  getattr(viewer, "current_result_stats", lambda: None)()
 
@@ -1610,7 +1823,6 @@ class ModelVisualizer:
                 rstats.get("colormap", ""),
             ]
 
-        # ---- Model with a single row ----
         model = QStandardItemModel(1, len(headers), self.info_table)
         model.setHorizontalHeaderLabels(headers)
         for c, v in enumerate(values):
@@ -1632,6 +1844,107 @@ class ModelVisualizer:
             )
 
     # ---------------------------------------------------
+    # NEW: Color range handlers
+    # ---------------------------------------------------
+    def _on_auto_range(self):
+        if not hasattr(self, 'left_view') or not self.left_view:
+            return
+        self.left_view.enable_auto_color_range()
+        stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
+        if stats:
+            vmin, vmax = float(stats['min']), float(stats['max'])
+            if self.spin_min:
+                self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
+            if self.spin_max:
+                self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
+
+    def _on_manual_range_changed(self, *args):
+        if not (hasattr(self, 'left_view') and self.left_view and self.spin_min and self.spin_max):
+            return
+        vmin = float(self.spin_min.value())
+        vmax = float(self.spin_max.value())
+        if vmin > vmax:
+            try:
+                sender = self.parent.sender()
+            except Exception:
+                sender = None
+            if sender is self.spin_min:
+                vmax = vmin
+                self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
+            else:
+                vmin = vmax
+                self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
+        self.left_view.set_color_range(vmin, vmax, auto=False)
+
+    # ---------------------------------------------------
+    # NEW: Filter handlers
+    # ---------------------------------------------------
+    def _seed_filter_range_from_stats(self):
+        """Auto-fill filter low/high from active result stats (prefer visible stats)."""
+        if not (self.filter_low_spin and self.filter_high_spin):
+            return
+        stats = None
+        if getattr(self, 'left_view', None):
+            stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
+        if stats:
+            lo, hi = float(stats['min']), float(stats['max'])
+            self.filter_low_spin.blockSignals(True);  self.filter_low_spin.setValue(lo);  self.filter_low_spin.blockSignals(False)
+            self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(hi); self.filter_high_spin.blockSignals(False)
+
+    def _apply_current_filter_to_view(self):
+        """Push current filter to both viewers. Safety mode is deferred => 'off'."""
+        mode = (self.filter_mode_combo.currentText() if self.filter_mode_combo else 'between').lower()
+        lo = float(self.filter_low_spin.value())  if self.filter_low_spin  else None
+        hi = float(self.filter_high_spin.value()) if self.filter_high_spin else None
+
+        if mode == 'safety':
+            mode = 'off'  # we’ll implement safety later
+
+        # Respect enable/disable rules
+        if mode == 'above':
+            hi = None
+        elif mode == 'below':
+            lo = None
+        elif mode != 'between':
+            lo = None; hi = None
+
+        if getattr(self, 'left_view', None):
+            self.left_view.set_filter(mode, lo, hi)
+        if getattr(self, 'right_view', None) and self.right_container.isVisible():
+            self.right_view.set_filter(mode, lo, hi)
+
+    def _on_filter_mode_changed(self, text: str):
+        mode = (text or '').lower()
+
+        # Enable/disable low/high spin boxes
+        if self.filter_low_spin:
+            self.filter_low_spin.setEnabled(mode in ('between', 'above'))
+        if self.filter_high_spin:
+            self.filter_high_spin.setEnabled(mode in ('between', 'below'))
+
+        # Safety widgets stay disabled for now
+        if self.criteria1_combo: self.criteria1_combo.setEnabled(False)
+        if self.criteria2_combo: self.criteria2_combo.setEnabled(False)
+        if self.safety_spin:     self.safety_spin.setEnabled(False)
+
+        # Auto-seed range on mode change and apply
+        self._seed_filter_range_from_stats()
+        self._apply_current_filter_to_view()
+
+    def _on_filter_values_changed(self, *args):
+        self._apply_current_filter_to_view()
+
+    def _apply_filter_off(self):
+        """Convenience: disable filter when no result is active."""
+        if self.filter_mode_combo and self.filter_mode_combo.findText('between') >= 0:
+            # Keep UI as-is; just push 'off' to viewers
+            pass
+        if getattr(self, 'left_view', None):
+            self.left_view.set_filter('off', None, None)
+        if getattr(self, 'right_view', None) and self.right_container.isVisible():
+            self.right_view.set_filter('off', None, None)
+
+    # ---------------------------------------------------
     # Misc helpers
     # ---------------------------------------------------
     def _set_render_mode(self, mode: str):
@@ -1648,3 +1961,32 @@ class ModelVisualizer:
                 self.parent.statusBar().showMessage(msg, 5000)
             except Exception:
                 pass
+            
+    def _apply_default_camera(self):
+        """Mimic pressing xyzView on both panes and save camera state."""
+        try:
+            # Left
+            self.left_plotter.view_isometric()
+            self.left_plotter.reset_camera_clipping_range()
+            if hasattr(self, "left_view"):
+                self.left_view.camera_state = self.left_plotter.camera_position
+
+            # Right (only matters when visible)
+            if getattr(self, "right_container", None) and self.right_container.isVisible():
+                self.right_plotter.view_isometric()
+                self.right_plotter.reset_camera_clipping_range()
+                if hasattr(self, "right_view"):
+                    self.right_view.camera_state = self.right_plotter.camera_position
+
+            # Make rotation feel natural and focus the canvas
+            try:
+                self.left_plotter.enable_trackball_style()
+                self.right_plotter.enable_trackball_style()
+            except Exception:
+                pass
+            getattr(self.left_plotter, 'interactor', self.left_plotter).setFocus()
+            self.left_plotter.render()
+            if self.right_container.isVisible():
+                self.right_plotter.render()
+        except Exception:
+            pass
