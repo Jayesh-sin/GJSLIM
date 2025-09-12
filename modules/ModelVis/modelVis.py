@@ -1386,20 +1386,13 @@ class ModelVisualizer:
         self.btn_yz_view  = getattr(parent, 'yzView', None)
         self.btn_zy_view  = getattr(parent, 'zyView', None)
         self.btn_xyz_view = getattr(parent, 'xyzView', None)
-        if self.btn_xy_view:
-            self.btn_xy_view.clicked.connect(self._on_xy_view)
-        if self.btn_yx_view:
-            self.btn_yx_view.clicked.connect(self._on_yx_view)
-        if self.btn_xz_view:
-            self.btn_xz_view.clicked.connect(self._on_xz_view)
-        if self.btn_zx_view:
-            self.btn_zx_view.clicked.connect(self._on_zx_view)
-        if self.btn_yz_view:
-            self.btn_yz_view.clicked.connect(self._on_yz_view)
-        if self.btn_zy_view:
-            self.btn_zy_view.clicked.connect(self._on_zy_view)
-        if self.btn_xyz_view:
-            self.btn_xyz_view.clicked.connect(self._on_xyz_view)
+        if self.btn_xy_view:  self.btn_xy_view.clicked.connect(self._on_xy_view)
+        if self.btn_yx_view:  self.btn_yx_view.clicked.connect(self._on_yx_view)
+        if self.btn_xz_view:  self.btn_xz_view.clicked.connect(self._on_xz_view)
+        if self.btn_zx_view:  self.btn_zx_view.clicked.connect(self._on_zx_view)
+        if self.btn_yz_view:  self.btn_yz_view.clicked.connect(self._on_yz_view)
+        if self.btn_zy_view:  self.btn_zy_view.clicked.connect(self._on_zy_view)
+        if self.btn_xyz_view: self.btn_xyz_view.clicked.connect(self._on_xyz_view)
 
         # Clipping controls
         self.rbtn_x_cross    = getattr(parent, 'xAxisCrossRbtn', None)
@@ -1407,16 +1400,11 @@ class ModelVisualizer:
         self.rbtn_z_cross    = getattr(parent, 'radioButton_2', None)
         self.rbtn_none_cross = getattr(parent, 'noneAxisCrossRbtn', None)
         self.scroll_bar      = getattr(parent, 'horizontalScrollBar', None)
-        if self.rbtn_x_cross:    
-            self.rbtn_x_cross.toggled.connect(lambda checked: checked and self._set_clipping('x'))
-        if self.rbtn_y_cross:    
-            self.rbtn_y_cross.toggled.connect(lambda checked: checked and self._set_clipping('y'))
-        if self.rbtn_z_cross:    
-            self.rbtn_z_cross.toggled.connect(lambda checked: checked and self._set_clipping('z'))
-        if self.rbtn_none_cross: 
-            self.rbtn_none_cross.toggled.connect(lambda checked: checked and self._set_clipping(None))
-        if self.scroll_bar:      
-            self.scroll_bar.valueChanged.connect(self._on_scroll_changed)
+        if self.rbtn_x_cross:    self.rbtn_x_cross.toggled.connect(lambda checked: checked and self._set_clipping('x'))
+        if self.rbtn_y_cross:    self.rbtn_y_cross.toggled.connect(lambda checked: checked and self._set_clipping('y'))
+        if self.rbtn_z_cross:    self.rbtn_z_cross.toggled.connect(lambda checked: checked and self._set_clipping('z'))
+        if self.rbtn_none_cross: self.rbtn_none_cross.toggled.connect(lambda checked: checked and self._set_clipping(None))
+        if self.scroll_bar:      self.scroll_bar.valueChanged.connect(self._on_scroll_changed)
 
         # Picking toggle
         self.btn_toggle_picking = getattr(parent, 'togglePicking', None)
@@ -1446,11 +1434,10 @@ class ModelVisualizer:
         # Display text -> (model_name, file_path, set_name)
         self._result_lookup: Dict[str, Tuple[str, str, str]] = {}
 
-        # NEW: Color-range UI controls
+        # Color-range UI controls
         self.btn_auto_range: QPushButton = getattr(parent, 'autoRangeBtn', None)
         self.spin_min = getattr(parent, 'limitRangeMin', None)  # QDoubleSpinBox
         self.spin_max = getattr(parent, 'limitRangeMax', None)  # QDoubleSpinBox
-
         if self.btn_auto_range:
             self.btn_auto_range.clicked.connect(self._on_auto_range)
         if self.spin_min and hasattr(self.spin_min, 'valueChanged'):
@@ -1458,7 +1445,7 @@ class ModelVisualizer:
         if self.spin_max and hasattr(self.spin_max, 'valueChanged'):
             self.spin_max.valueChanged.connect(self._on_manual_range_changed)
 
-        # -------- NEW: Filter UI wiring --------
+        # -------- Filter UI wiring --------
         self.filter_mode_combo: QComboBox   = getattr(parent, 'filterModeCombo', None)
         self.filter_low_spin  = getattr(parent, 'filterRangeLow', None)   # QDoubleSpinBox
         self.filter_high_spin = getattr(parent, 'filterRangeHigh', None)  # QDoubleSpinBox
@@ -1466,13 +1453,22 @@ class ModelVisualizer:
         self.criteria2_combo  = getattr(parent, 'criteria2Combo', None)
         self.safety_spin      = getattr(parent, 'safetyFactorSpin', None)
 
+        # Track initial ranges per active result
+        self._initial_filter_ranges: Dict[str, Tuple[float, float]] = {}
+        self._current_result_key: Optional[str] = None
+        self._last_filter_mode_text: str = ""
+
         if self.filter_mode_combo:
             self.filter_mode_combo.currentTextChanged.connect(self._on_filter_mode_changed)
+            try:
+                self.filter_mode_combo.activated.connect(self._on_filter_mode_activated)  # fires on re-select too
+            except Exception:
+                pass
         if self.filter_low_spin and hasattr(self.filter_low_spin, 'valueChanged'):
             self.filter_low_spin.valueChanged.connect(self._on_filter_values_changed)
         if self.filter_high_spin and hasattr(self.filter_high_spin, 'valueChanged'):
             self.filter_high_spin.valueChanged.connect(self._on_filter_values_changed)
-        # --------------------------------------
+        # ----------------------------------
 
         # Build viewers
         self.selection_combo: QComboBox = getattr(parent, 'selectionComboBox', None)
@@ -1480,10 +1476,57 @@ class ModelVisualizer:
             self.selection_combo.currentIndexChanged.connect(self._on_selection_mode_changed)
         QTimer.singleShot(0, self._init_viewers)
 
-        # Initialize filter UI state once basic setup is done
+        # Initialize filter UI state
         if self.filter_mode_combo:
             self._on_filter_mode_changed(self.filter_mode_combo.currentText())
-            
+
+    # ---------------------------------------------------
+    # Helpers for UI enable/disable with visible greying
+    # ---------------------------------------------------
+    def _set_widget_enabled(self, w, enabled: bool):
+        """Disable/enable and enforce disabled appearance even under global stylesheets."""
+        if not w:
+            return
+        w.setEnabled(enabled)
+        if not enabled:
+            w.setStyleSheet(
+                """
+                QDoubleSpinBox:disabled { 
+                    color: palette(mid); 
+                    background: palette(base);
+                }
+                QComboBox:disabled {
+                    color: palette(mid);
+                    background: palette(base);
+                }
+                """
+            )
+        else:
+            w.setStyleSheet("")
+
+    # ---------------------------------------------------
+    # Track current result & remember initial (full) range
+    # ---------------------------------------------------
+    def _set_current_result_key(self, model_name: str, file_path: str, set_name: str):
+        self._current_result_key = f"{model_name}|{file_path}|{set_name}"
+
+    def _get_current_result_key(self) -> Optional[str]:
+        return self._current_result_key
+
+    def _remember_initial_range_from_stats(self):
+        """Remember unfiltered (full) stats for current result (left pane)."""
+        key = self._get_current_result_key()
+        if not key:
+            return
+        stats = None
+        if getattr(self, 'left_view', None):
+            stats = self.left_view.current_result_stats()
+        if stats:
+            self._initial_filter_ranges[key] = (float(stats['min']), float(stats['max']))
+
+    # ---------------------------------------------------
+    # Picking
+    # ---------------------------------------------------
     def _on_toggle_picking(self):
         if not hasattr(self, 'left_view'):
             return
@@ -1496,10 +1539,12 @@ class ModelVisualizer:
         self._status(f"Picking {status}")
         if self.btn_toggle_picking:
             self.btn_toggle_picking.setText(f"{'Disable' if picking_enabled else 'Enable'} Picking")
-            
+
+    # ---------------------------------------------------
+    # View orientation
+    # ---------------------------------------------------
     def _on_xy_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_xy(negative=False)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1511,8 +1556,7 @@ class ModelVisualizer:
             self.right_plotter.render()
 
     def _on_yx_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_xy(negative=True)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1522,10 +1566,9 @@ class ModelVisualizer:
             self.right_plotter.reset_camera_clipping_range()
             self.right_view.camera_state = self.right_plotter.camera_position
             self.right_plotter.render()
-	
+
     def _on_xz_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_xz(negative=False)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1537,8 +1580,7 @@ class ModelVisualizer:
             self.right_plotter.render()
 
     def _on_zx_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_xz(negative=True)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1547,11 +1589,10 @@ class ModelVisualizer:
             self.right_plotter.view_xz(negative=True)
             self.right_plotter.reset_camera_clipping_range()
             self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render
-            
+            self.right_plotter.render()
+
     def _on_yz_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_yz(negative=False)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1561,10 +1602,9 @@ class ModelVisualizer:
             self.right_plotter.reset_camera_clipping_range()
             self.right_view.camera_state = self.right_plotter.camera_position
             self.right_plotter.render()
-            
+
     def _on_zy_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_yz(negative=True)
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1574,10 +1614,9 @@ class ModelVisualizer:
             self.right_plotter.reset_camera_clipping_range()
             self.right_view.camera_state = self.right_plotter.camera_position
             self.right_plotter.render()
-            
+
     def _on_xyz_view(self):
-        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
-            return
+        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
         self.left_plotter.view_isometric()
         self.left_plotter.reset_camera_clipping_range()
         self.left_view.camera_state = self.left_plotter.camera_position
@@ -1587,10 +1626,9 @@ class ModelVisualizer:
             self.right_plotter.reset_camera_clipping_range()
             self.right_view.camera_state = self.right_plotter.camera_position
             self.right_plotter.render()
-            
-                
+
     # ---------------------------------------------------
-    # New: refresh visible labels/table from a dataset
+    # Visible labels/table
     # ---------------------------------------------------
     def _refresh_visible_tables(self, mesh: Optional[pv.DataSet], vinfo: Optional[dict] = None):
         nodes_count = 0
@@ -1638,7 +1676,7 @@ class ModelVisualizer:
             self.visible_table.setItem(i, 1, QTableWidgetItem(str(int(ids[i]))))
 
     # ---------------------------------------------------
-    # Colormap / results combo handlers
+    # Colormap / results combo
     # ---------------------------------------------------
     def _on_colormap_changed(self, name: str):
         if hasattr(self, 'left_view') and self.left_view:
@@ -1664,8 +1702,6 @@ class ModelVisualizer:
             self.left_view.draw_mesh_only()
             self._update_results_combo(entry)
             self._update_info_widgets(self.left_view)
-
-            # When geometry only, turn filter off
             self._apply_filter_off()
             return
 
@@ -1684,6 +1720,10 @@ class ModelVisualizer:
         self.left_view.set_results(rd)
         self.left_view.draw_with_result(set_name, 0)
 
+        # Track current result & remember initial full range
+        self._set_current_result_key(model_name, file_path, set_name)
+        self._remember_initial_range_from_stats()
+
         # Mirror auto color range into spin boxes
         if getattr(self, 'spin_min', None) and getattr(self, 'spin_max', None):
             stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
@@ -1692,15 +1732,13 @@ class ModelVisualizer:
                 self.spin_min.blockSignals(True); self.spin_min.setValue(float(stats['min'])); self.spin_min.blockSignals(False)
                 self.spin_max.blockSignals(True); self.spin_max.setValue(float(stats['max'])); self.spin_max.blockSignals(False)
 
-        # --- NEW: seed & apply the FILTER range whenever a result changes ---
+        # Seed & apply filter
         self._seed_filter_range_from_stats()
         self._apply_current_filter_to_view()
-        # -------------------------------------------------------------------
-
         self._update_info_widgets(self.left_view)
 
     # ---------------------------------------------------
-    # Init viewers and wire callbacks
+    # Viewers
     # ---------------------------------------------------
     def _prepare_host_container(self, host: QWidget):
         lay = host.layout()
@@ -1741,7 +1779,7 @@ class ModelVisualizer:
 
         # Left viewer
         self.left_container = QWidget()
-        left_v = QVBoxLayout(self.left_container); 
+        left_v = QVBoxLayout(self.left_container)
         left_v.setContentsMargins(0,0,0,0)
         self.left_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.left_plotter = QtInteractor(self.left_container)
@@ -1754,7 +1792,7 @@ class ModelVisualizer:
 
         # Right viewer (hidden by default)
         self.right_container = QWidget()
-        right_v = QVBoxLayout(self.right_container); 
+        right_v = QVBoxLayout(self.right_container)
         right_v.setContentsMargins(0,0,0,0)
         self.right_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.right_plotter = QtInteractor(self.right_container)
@@ -1799,7 +1837,6 @@ class ModelVisualizer:
         except Exception:
             pass
 
-            
         if getattr(self, 'cmb_cmap', None):
             try:
                 name = self.cmb_cmap.currentText() or 'viridis'
@@ -1815,11 +1852,10 @@ class ModelVisualizer:
             self._refresh_visible_tables(view_mesh, vinfo) if self.right_container.isVisible() else None,
             self._update_info_widgets(self.right_view)      if self.right_container.isVisible() else None
         ))
-        # Make the default camera the same as tapping xyzView
         QTimer.singleShot(0, self._apply_default_camera)
 
     # ---------------------------------------------------
-    # Split/compare + view orientation
+    # Split/compare
     # ---------------------------------------------------
     def _activate_split(self, enabled: bool):
         self.right_container.setVisible(enabled)
@@ -1834,90 +1870,6 @@ class ModelVisualizer:
             self._refresh_visible_tables(self.left_view.visible_merged())
             self._update_info_widgets(self.left_view)
 
-    def _on_xy_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_xy(negative=False)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_xy(negative=False)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_yx_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_xy(negative=True)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_xy(negative=True)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_xz_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_xz(negative=False)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_xz(negative=False)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_zx_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_xz(negative=True)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_xz(negative=True)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_yz_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_yz(negative=False)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_yz(negative=False)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_zy_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_yz(negative=True)
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_yz(negative=True)
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
-    def _on_xyz_view(self):
-        if not getattr(self, 'left_view', None) or not self.left_view.mesh: return
-        self.left_plotter.view_isometric()
-        self.left_plotter.reset_camera_clipping_range()
-        self.left_view.camera_state = self.left_plotter.camera_position
-        self.left_plotter.render()
-        if self.right_container.isVisible():
-            self.right_plotter.view_isometric()
-            self.right_plotter.reset_camera_clipping_range()
-            self.right_view.camera_state = self.right_plotter.camera_position
-            self.right_plotter.render()
-
     # ---------------------------------------------------
     # Clipping + scroll
     # ---------------------------------------------------
@@ -1931,18 +1883,6 @@ class ModelVisualizer:
         for view in [self.left_view, self.right_view]:
             if view and view.clipping_axis:
                 view.update_clipping_position(frac)
-
-    # ---------------------------------------------------
-    # Picking toggle
-    # ---------------------------------------------------
-    def _on_toggle_picking(self):
-        picking_enabled = not self.left_view.picking_enabled
-        self.left_view.toggle_picking(picking_enabled)
-        self.right_view.toggle_picking(picking_enabled)
-        status = "enabled" if picking_enabled else "disabled"
-        self._status(f"Node picking {status}")
-        if self.btn_toggle_picking:
-            self.btn_toggle_picking.setText(f"{'Disable' if picking_enabled else 'Enable'} Node Picking")
 
     # ---------------------------------------------------
     # Repo / tree helpers
@@ -2000,7 +1940,6 @@ class ModelVisualizer:
             self._status(f"Loaded model: {display}")
             self.tree.setCurrentItem(item)
 
-            # No result yet -> filter off
             self._apply_filter_off()
         except Exception as e:
             traceback.print_exc()
@@ -2056,10 +1995,10 @@ class ModelVisualizer:
         it = self._current_selection()
         menu = QMenu(self.tree)
 
-        act_show = QAction("Show", menu);              act_show.triggered.connect(lambda: self._show_item(it))
+        act_show = QAction("Show", menu);                  act_show.triggered.connect(lambda: self._show_item(it))
         act_split = QAction("Split show (compare)", menu); act_split.triggered.connect(lambda: self._split_show(it))
-        act_del  = QAction("Delete", menu);            act_del.triggered.connect(lambda: self._delete_item(it))
-        act_ren  = QAction("Rename", menu);            act_ren.triggered.connect(lambda: self._rename_item(it))
+        act_del  = QAction("Delete", menu);                act_del.triggered.connect(lambda: self._delete_item(it))
+        act_ren  = QAction("Rename", menu);                act_ren.triggered.connect(lambda: self._rename_item(it))
         act_add_res = QAction("Add result to model...", menu); act_add_res.triggered.connect(self._on_add_results)
         act_toggle_pick = QAction("Toggle Node Picking", menu); act_toggle_pick.triggered.connect(self._on_toggle_picking)
 
@@ -2096,8 +2035,6 @@ class ModelVisualizer:
             self._update_info_widgets(self.left_view)
             self._activate_split(False)
             self._status(f"Showing mesh: {model_name}")
-
-            # Geometry only -> filter off
             self._apply_filter_off()
             return
 
@@ -2111,7 +2048,9 @@ class ModelVisualizer:
             self.left_view.set_results(rd)
             self.left_view.draw_with_result(set_name, 0)
 
-            # Mirror auto color range into spin boxes
+            self._set_current_result_key(model_name, file_path, set_name)
+            self._remember_initial_range_from_stats()
+
             if getattr(self, 'spin_min', None) and getattr(self, 'spin_max', None):
                 stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
                 if stats:
@@ -2119,10 +2058,8 @@ class ModelVisualizer:
                     self.spin_min.blockSignals(True); self.spin_min.setValue(float(stats['min'])); self.spin_min.blockSignals(False)
                     self.spin_max.blockSignals(True); self.spin_max.setValue(float(stats['max'])); self.spin_max.blockSignals(False)
 
-            # --- NEW: seed & apply the FILTER range on selection ---
             self._seed_filter_range_from_stats()
             self._apply_current_filter_to_view()
-            # -------------------------------------------------------
 
             self._update_results_combo(entry)
             self._update_info_widgets(self.left_view)
@@ -2181,7 +2118,6 @@ class ModelVisualizer:
         self.right_view.set_results(rdB)
         self.right_view.draw_with_result(sB, 0)
 
-        # Apply the same filter settings to both panes
         self._seed_filter_range_from_stats()
         self._apply_current_filter_to_view()
 
@@ -2256,7 +2192,7 @@ class ModelVisualizer:
                 it.setText(0, new)
 
     # ---------------------------------------------------
-    # Info widgets (summary table)
+    # Info widgets
     # ---------------------------------------------------
     def _collect_result_names(self, entry: ModelEntry) -> List[Tuple[str,str,str,str]]:
         items = []
@@ -2342,7 +2278,7 @@ class ModelVisualizer:
             )
 
     # ---------------------------------------------------
-    # NEW: Color range handlers
+    # Color range handlers (sync min/max with filter low/high)
     # ---------------------------------------------------
     def _on_auto_range(self):
         if not hasattr(self, 'left_view') or not self.left_view:
@@ -2357,25 +2293,46 @@ class ModelVisualizer:
                 self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
 
     def _on_manual_range_changed(self, *args):
+        """User changed the color range spins -> keep filter spins in lockstep (when used)."""
         if not (hasattr(self, 'left_view') and self.left_view and self.spin_min and self.spin_max):
             return
+
+        try:
+            sender = getattr(self.parent, 'sender', lambda: None)()
+        except Exception:
+            sender = None
+
         vmin = float(self.spin_min.value())
         vmax = float(self.spin_max.value())
         if vmin > vmax:
-            try:
-                sender = self.parent.sender()
-            except Exception:
-                sender = None
             if sender is self.spin_min:
                 vmax = vmin
                 self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
             else:
                 vmin = vmax
                 self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
+
+        mode = (self.filter_mode_combo.currentText() if self.filter_mode_combo else '').lower()
+        uses_low  = mode in ('between', 'above')
+        uses_high = mode in ('between', 'below')
+
+        if uses_low and self.filter_low_spin and sender is self.spin_min:
+            self.filter_low_spin.blockSignals(True); self.filter_low_spin.setValue(vmin); self.filter_low_spin.blockSignals(False)
+        if uses_high and self.filter_high_spin and sender is self.spin_max:
+            self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(vmax); self.filter_high_spin.blockSignals(False)
+
         self.left_view.set_color_range(vmin, vmax, auto=False)
+        if getattr(self, 'right_view', None) and self.right_container.isVisible():
+            self.right_view.set_color_range(vmin, vmax, auto=False)
+        try:
+            self.left_plotter.render()
+            if self.right_container.isVisible():
+                self.right_plotter.render()
+        except Exception:
+            pass
 
     # ---------------------------------------------------
-    # NEW: Filter handlers
+    # Filter handlers (explicit-bounds-first logic)
     # ---------------------------------------------------
     def _seed_filter_range_from_stats(self):
         """Auto-fill filter low/high from active result stats (prefer visible stats)."""
@@ -2390,53 +2347,116 @@ class ModelVisualizer:
             self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(hi); self.filter_high_spin.blockSignals(False)
 
     def _apply_current_filter_to_view(self):
-        """Push current filter to both viewers. Safety mode is deferred => 'off'."""
+        """Apply filter, force redraw, then set color-range with explicit bounds when present."""
         mode = (self.filter_mode_combo.currentText() if self.filter_mode_combo else 'between').lower()
         lo = float(self.filter_low_spin.value())  if self.filter_low_spin  else None
         hi = float(self.filter_high_spin.value()) if self.filter_high_spin else None
 
         if mode == 'safety':
-            mode = 'off'  # we’ll implement safety later
+            mode = 'off'  # placeholder until safety is implemented
 
-        # Respect enable/disable rules
-        if mode == 'above':
-            hi = None
-        elif mode == 'below':
+        # Which bounds are active for this mode?
+        uses_low  = mode in ('between', 'above')
+        uses_high = mode in ('between', 'below')
+        if not uses_low:
             lo = None
-        elif mode != 'between':
-            lo = None; hi = None
+        if not uses_high:
+            hi = None
 
+        # 1) Apply filter
         if getattr(self, 'left_view', None):
             self.left_view.set_filter(mode, lo, hi)
         if getattr(self, 'right_view', None) and self.right_container.isVisible():
             self.right_view.set_filter(mode, lo, hi)
 
+        # 2) Force redraw so visible stats represent filtered subset
+        try:
+            if hasattr(self, 'left_view'):  self.left_view.redraw_current()
+            if self.right_container.isVisible() and hasattr(self, 'right_view'):
+                self.right_view.redraw_current()
+        except Exception:
+            pass
+
+        # 3) Decide mapper min/max:
+        #    Prefer the explicit filter bounds when active; else use visible stats.
+        vmin = None; vmax = None
+        stats = None
+        if getattr(self, 'left_view', None):
+            stats = self.left_view.visible_result_stats()
+
+        if uses_low and lo is not None:
+            vmin = float(lo)
+        elif stats:
+            vmin = float(stats['min'])
+
+        if uses_high and hi is not None:
+            vmax = float(hi)
+        elif stats:
+            vmax = float(stats['max'])
+
+        # 4) Keep BOTH widget pairs in sync so low=min and high=max visibly match
+        if vmin is not None:
+            if self.spin_min:
+                self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
+            if uses_low and self.filter_low_spin:
+                self.filter_low_spin.blockSignals(True); self.filter_low_spin.setValue(vmin); self.filter_low_spin.blockSignals(False)
+
+        if vmax is not None:
+            if self.spin_max:
+                self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
+            if uses_high and self.filter_high_spin:
+                self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(vmax); self.filter_high_spin.blockSignals(False)
+
+        # 5) Apply mapper range manually and render
+        try:
+            if vmin is not None and vmax is not None:
+                self.left_view.set_color_range(vmin, vmax, auto=False)
+                if self.right_container.isVisible():
+                    self.right_view.set_color_range(vmin, vmax, auto=False)
+            if hasattr(self, 'left_plotter'):  self.left_plotter.render()
+            if self.right_container.isVisible() and hasattr(self, 'right_plotter'):
+                self.right_plotter.render()
+        except Exception:
+            pass
+
     def _on_filter_mode_changed(self, text: str):
         mode = (text or '').lower()
+        self._last_filter_mode_text = text or ""
 
-        # Enable/disable low/high spin boxes
-        if self.filter_low_spin:
-            self.filter_low_spin.setEnabled(mode in ('between', 'above'))
-        if self.filter_high_spin:
-            self.filter_high_spin.setEnabled(mode in ('between', 'below'))
+        # Enable/disable inputs with visible greying
+        self._set_widget_enabled(self.filter_low_spin,  mode in ('between', 'above'))
+        self._set_widget_enabled(self.filter_high_spin, mode in ('between', 'below'))
 
-        # Safety widgets stay disabled for now
-        if self.criteria1_combo: self.criteria1_combo.setEnabled(False)
-        if self.criteria2_combo: self.criteria2_combo.setEnabled(False)
-        if self.safety_spin:     self.safety_spin.setEnabled(False)
+        safety_on = (mode == 'safety')
+        self._set_widget_enabled(self.criteria1_combo, safety_on)
+        self._set_widget_enabled(self.criteria2_combo, safety_on)
+        self._set_widget_enabled(self.safety_spin,     safety_on)
 
-        # Auto-seed range on mode change and apply
+        # Seed range and apply
         self._seed_filter_range_from_stats()
         self._apply_current_filter_to_view()
 
+    def _on_filter_mode_activated(self, *args):
+        """Fires even when the same item is reselected. Handle 'Between' reset."""
+        if not self.filter_mode_combo:
+            return
+        text = self.filter_mode_combo.currentText() or ""
+        if text.lower() == 'between' and self._last_filter_mode_text.lower() == 'between':
+            key = self._get_current_result_key()
+            if key and key in self._initial_filter_ranges:
+                lo, hi = self._initial_filter_ranges[key]
+                if self.filter_low_spin:
+                    self.filter_low_spin.blockSignals(True);  self.filter_low_spin.setValue(lo);  self.filter_low_spin.blockSignals(False)
+                if self.filter_high_spin:
+                    self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(hi); self.filter_high_spin.blockSignals(False)
+                self._apply_current_filter_to_view()
+        self._last_filter_mode_text = text
+
     def _on_filter_values_changed(self, *args):
+        """User changed the filter spins -> apply & sync color range."""
         self._apply_current_filter_to_view()
 
     def _apply_filter_off(self):
-        """Convenience: disable filter when no result is active."""
-        if self.filter_mode_combo and self.filter_mode_combo.findText('between') >= 0:
-            # Keep UI as-is; just push 'off' to viewers
-            pass
         if getattr(self, 'left_view', None):
             self.left_view.set_filter('off', None, None)
         if getattr(self, 'right_view', None) and self.right_container.isVisible():
@@ -2446,12 +2466,16 @@ class ModelVisualizer:
     # Misc helpers
     # ---------------------------------------------------
     def _set_render_mode(self, mode: str):
-        if hasattr(self, 'left_view') and self.left_view:  self.left_view.set_render_mode(mode)
-        if hasattr(self, 'right_view') and self.right_view: self.right_view.set_render_mode(mode)
+        if hasattr(self, 'left_view') and self.left_view:
+            self.left_view.set_render_mode(mode)
+        if hasattr(self, 'right_view') and self.right_view:
+            self.right_view.set_render_mode(mode)
 
     def _set_show_edges(self, show: bool):
-        if hasattr(self, 'left_view') and self.left_view:  self.left_view.set_show_edges(show)
-        if hasattr(self, 'right_view') and self.right_view: self.right_view.set_show_edges(show)
+        if hasattr(self, 'left_view') and self.left_view:
+            self.left_view.set_show_edges(show)
+        if hasattr(self, 'right_view') and self.right_view:
+            self.right_view.set_show_edges(show)
 
     def _status(self, msg: str):
         if hasattr(self.parent, 'statusBar') and callable(getattr(self.parent, 'statusBar')):
@@ -2459,19 +2483,7 @@ class ModelVisualizer:
                 self.parent.statusBar().showMessage(msg, 5000)
             except Exception:
                 pass
-                
-    def _set_render_mode(self, mode: str):
-        if hasattr(self, 'left_view') and self.left_view:
-            self.left_view.set_render_mode(mode)
-        if hasattr(self, 'right_view') and self.right_view:
-            self.right_view.set_render_mode(mode)
-            
-    def _set_show_edges(self, show: bool):
-        if hasattr(self, 'left_view') and self.left_view:
-            self.left_view.set_show_edges(show)
-        if hasattr(self, 'right_view') and self.right_view:
-            self.right_view.set_show_edges(show)
-            
+
     def _apply_default_camera(self):
         """Mimic pressing xyzView on both panes and save camera state."""
         try:
@@ -2488,7 +2500,6 @@ class ModelVisualizer:
                 if hasattr(self, "right_view"):
                     self.right_view.camera_state = self.right_plotter.camera_position
 
-            # Make rotation feel natural and focus the canvas
             try:
                 self.left_plotter.enable_trackball_style()
                 self.right_plotter.enable_trackball_style()
