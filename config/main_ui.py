@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
     QTableWidgetItem, QTreeView, QTreeWidget, QTreeWidgetItem,
     QVBoxLayout, QWidget)
 from . import resources_rc
-
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -1699,7 +1698,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
         self.frame_46 = QFrame(self.frame_28)
         self.frame_46.setObjectName(u"frame_46")
-        self.frame_46.setMinimumSize(QSize(80, 0))
+        self.frame_46.setMinimumSize(QSize(60, 0))
         self.frame_46.setMaximumSize(QSize(100, 16777215))
         self.frame_46.setFrameShape(QFrame.StyledPanel)
         self.frame_46.setFrameShadow(QFrame.Raised)
@@ -1722,7 +1721,7 @@ class Ui_MainWindow(object):
 
         self.frame_30 = QFrame(self.frame_28)
         self.frame_30.setObjectName(u"frame_30")
-        self.frame_30.setMinimumSize(QSize(30, 0))
+        self.frame_30.setMinimumSize(QSize(40, 0))
         self.frame_30.setMaximumSize(QSize(40, 16777215))
         self.frame_30.setFrameShape(QFrame.StyledPanel)
         self.frame_30.setFrameShadow(QFrame.Raised)
@@ -1743,7 +1742,7 @@ class Ui_MainWindow(object):
 
         self.frame_44 = QFrame(self.frame_28)
         self.frame_44.setObjectName(u"frame_44")
-        self.frame_44.setMinimumSize(QSize(100, 0))
+        self.frame_44.setMinimumSize(QSize(90, 0))
         self.frame_44.setFrameShape(QFrame.StyledPanel)
         self.frame_44.setFrameShadow(QFrame.Raised)
         self.verticalLayout_54 = QVBoxLayout(self.frame_44)
@@ -1783,10 +1782,14 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.label_28, 2, 0, 1, 1)
 
-        self.label_29 = QLabel(self.frame_32)
-        self.label_29.setObjectName(u"label_29")
+        self.filterRangeHigh = QDoubleSpinBox(self.frame_32)
+        self.filterRangeHigh.setObjectName(u"filterRangeHigh")
+        self.filterRangeHigh.setDecimals(3)
+        self.filterRangeHigh.setMinimum(-99999999999999.000000000000000)
+        self.filterRangeHigh.setMaximum(99999999999999.000000000000000)
+        self.filterRangeHigh.setValue(0.000000000000000)
 
-        self.gridLayout_4.addWidget(self.label_29, 3, 0, 1, 1)
+        self.gridLayout_4.addWidget(self.filterRangeHigh, 2, 1, 1, 1)
 
         self.criteria1Combo = QComboBox(self.frame_32)
         self.criteria1Combo.setObjectName(u"criteria1Combo")
@@ -1794,21 +1797,15 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.criteria1Combo, 3, 1, 1, 1)
 
-        self.filterRangeHigh = QDoubleSpinBox(self.frame_32)
-        self.filterRangeHigh.setObjectName(u"filterRangeHigh")
-        self.filterRangeHigh.setDecimals(3)
+        self.label_29 = QLabel(self.frame_32)
+        self.label_29.setObjectName(u"label_29")
 
-        self.gridLayout_4.addWidget(self.filterRangeHigh, 2, 1, 1, 1)
+        self.gridLayout_4.addWidget(self.label_29, 3, 0, 1, 1)
 
         self.label_31 = QLabel(self.frame_32)
         self.label_31.setObjectName(u"label_31")
 
         self.gridLayout_4.addWidget(self.label_31, 4, 0, 1, 1)
-
-        self.label_27 = QLabel(self.frame_32)
-        self.label_27.setObjectName(u"label_27")
-
-        self.gridLayout_4.addWidget(self.label_27, 1, 0, 1, 1)
 
         self.filterRangeLow = QDoubleSpinBox(self.frame_32)
         self.filterRangeLow.setObjectName(u"filterRangeLow")
@@ -1817,6 +1814,11 @@ class Ui_MainWindow(object):
         self.filterRangeLow.setMaximum(9999999999999.000000000000000)
 
         self.gridLayout_4.addWidget(self.filterRangeLow, 1, 1, 1, 1)
+
+        self.label_27 = QLabel(self.frame_32)
+        self.label_27.setObjectName(u"label_27")
+
+        self.gridLayout_4.addWidget(self.label_27, 1, 0, 1, 1)
 
         self.filterModeCombo = QComboBox(self.frame_32)
         self.filterModeCombo.addItem("")
@@ -1828,6 +1830,12 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.filterModeCombo, 0, 1, 1, 1)
 
+        self.criteria2Combo = QComboBox(self.frame_32)
+        self.criteria2Combo.setObjectName(u"criteria2Combo")
+        self.criteria2Combo.setMaximumSize(QSize(16777215, 25))
+
+        self.gridLayout_4.addWidget(self.criteria2Combo, 4, 1, 1, 1)
+
         self.label_22 = QLabel(self.frame_32)
         self.label_22.setObjectName(u"label_22")
         self.label_22.setMinimumSize(QSize(95, 0))
@@ -1835,21 +1843,15 @@ class Ui_MainWindow(object):
 
         self.gridLayout_4.addWidget(self.label_22, 0, 0, 1, 1)
 
-        self.criteria2Combo = QComboBox(self.frame_32)
-        self.criteria2Combo.setObjectName(u"criteria2Combo")
-        self.criteria2Combo.setMaximumSize(QSize(16777215, 25))
+        self.label_26 = QLabel(self.frame_32)
+        self.label_26.setObjectName(u"label_26")
 
-        self.gridLayout_4.addWidget(self.criteria2Combo, 4, 1, 1, 1)
+        self.gridLayout_4.addWidget(self.label_26, 5, 0, 1, 1)
 
         self.safetyFactorSpin = QDoubleSpinBox(self.frame_32)
         self.safetyFactorSpin.setObjectName(u"safetyFactorSpin")
 
         self.gridLayout_4.addWidget(self.safetyFactorSpin, 5, 1, 1, 1)
-
-        self.label_26 = QLabel(self.frame_32)
-        self.label_26.setObjectName(u"label_26")
-
-        self.gridLayout_4.addWidget(self.label_26, 5, 0, 1, 1)
 
 
         self.verticalLayout_41.addWidget(self.frame_32)
@@ -3382,8 +3384,8 @@ class Ui_MainWindow(object):
         self.label_21.setText(QCoreApplication.translate("MainWindow", u"Max:", None))
         self.autoRangeBtn.setText("")
         self.label_28.setText(QCoreApplication.translate("MainWindow", u"High:", None))
-        self.label_29.setText(QCoreApplication.translate("MainWindow", u"Criteria 1:", None))
         self.filterRangeHigh.setSuffix("")
+        self.label_29.setText(QCoreApplication.translate("MainWindow", u"Criteria 1:", None))
         self.label_31.setText(QCoreApplication.translate("MainWindow", u"Criteria 2:", None))
         self.label_27.setText(QCoreApplication.translate("MainWindow", u"Low:", None))
         self.filterModeCombo.setItemText(0, QCoreApplication.translate("MainWindow", u"Between", None))

@@ -15,6 +15,7 @@ from PySide6.QtCore import Qt, QPoint, QTimer
 from PySide6.QtGui import QAction, QStandardItemModel, QStandardItem
 import pyvista as pv
 from pyvistaqt import QtInteractor
+from pyvista import _vtk
 
 # =======================
 # Core data containers
@@ -26,6 +27,7 @@ class MeshData:
 
     def add_node(self, nid: int, x: float, y: float, z: float):
         self.nodes[nid] = (x, y, z)
+        
     def add_element(self, etype: str, eid: int, node_ids: List[int]):
         self.elements.setdefault(etype, {})[eid] = node_ids
 
@@ -44,25 +46,50 @@ class MeshData:
             lines.append(f"{t}: {len(es)} elems")
         return "\n".join(lines)
 
-class ResultData:
-    """result_sets[name] = {'ids': np[int], 'values': np[*,C] or (N,), 'components': [str]}"""
-    def __init__(self): self.result_sets: Dict[str, Dict] = {}
-    def names(self): return list(self.result_sets.keys())
-    def components(self, name): return self.result_sets.get(name, {}).get('components', [])
-    def add(self, name, ids, values, components):  # ids: 1D int; values: 1D or 2D
-        self.result_sets[name] = {
-            'ids': np.asarray(ids, dtype=int),
-            'values': np.asarray(values, dtype=float),
-            'components': list(components)
-        }
+    class ResultData:
+        def __init__(self):
+            self.result_sets: Dict[str, Dict] = {}
 
-    def data(self, name, comp_index=0):
-        rs = self.result_sets.get(name)
-        if not rs: return None, None
-        ids, vals = rs['ids'], rs['values']
-        if vals.ndim == 1: return ids, vals
-        if 0 <= comp_index < vals.shape[1]: return ids, vals[:, comp_index]
-        return ids, vals[:, 0]
+        def add(self, name: str, ids: np.ndarray, values: np.ndarray, components: List[str]):
+            """Add a result set with the given name, IDs, values, and component labels."""
+            self.result_sets[name] = {
+                'ids': ids,
+                'values': values,
+                'components': components
+            }
+
+        def names(self) -> List[str]:
+            """Return a list of result set names."""
+            return list(self.result_sets.keys())
+
+        def data(self, name: str, comp_index: int = 0) -> Tuple[Optional[np.ndarray], Optional[np.ndarray]]:
+            """Retrieve IDs and values for a given result set name and component index."""
+            rs = self.result_sets.get(name)
+            if not rs:
+                return None, None
+            ids, vals = rs['ids'], rs['values']
+            if vals.ndim == 1:
+                return ids, vals
+            if 0 <= comp_index < vals.shape[1]:
+                return ids, vals[:, comp_index]
+            return ids, vals[:, 0]
+
+        def components(self, name: str) -> List[str]:
+            """Return the list of component labels for a given result set."""
+            rs = self.result_sets.get(name)
+            return rs.get('components', []) if rs else []
+
+        def data(self, name, comp_index=0):
+            rs = self.result_sets.get(name)
+            if not rs: 
+                return None, None  # Now properly indented with 4 spaces
+            ids, vals = rs['ids'], rs['values']
+            if vals.ndim == 1: 
+                return ids, vals
+            if 0 <= comp_index < vals.shape[1]: 
+                return ids, vals[:, comp_index]
+            return ids, vals[:, 0]
+
 
 # =======================
 # Parsers (DAT & HDF5)
@@ -80,13 +107,15 @@ class DatFileParser:
             for line in block.strip().splitlines():
                 m = pat.match(line.strip())
                 if m:
-                    nid = int(m.group(1)); x,y,z = map(float, m.groups()[1:])
+                    nid = int(m.group(1)); 
+                    x,y,z = map(float, m.groups()[1:])
                     md.add_node(nid, x, y, z)
         # $ELEMENT TYPE = ...
         for m in re.finditer(r'\$ELEMENT\s+TYPE\s*=\s*([A-Za-z0-9_]+).*?\n(.*?)(?=\$|\Z)', txt, re.DOTALL | re.IGNORECASE):
             etype = m.group(1).strip()
             section = m.group(2)
-            current_id = None; current_nodes: List[int] = []
+            current_id = None; 
+            current_nodes: List[int] = []
             for line in [ln.strip() for ln in section.strip().splitlines() if ln.strip()]:
                 if line.startswith('&'):
                     current_nodes.extend([int(t) for t in line[1:].split() if t.isdigit()])
@@ -103,20 +132,21 @@ class DatFileParser:
 
 class HDF5ResultParser:
     @staticmethod
-    def parse(path: str) -> ResultData:
-        rd = ResultData()
+    def parse(path: str) -> MeshData.ResultData:  # Changed ResultData to MeshData.ResultData
+        rd = MeshData.ResultData()  # Changed ResultData() to MeshData.ResultData()
         with h5py.File(path, 'r') as f:
             HDF5ResultParser._walk(f, rd, "")
         return rd
 
     @staticmethod
-    def _walk(group, rd: ResultData, path: str):
+    def _walk(group, rd: MeshData.ResultData, path: str):  # Changed ResultData to MeshData.ResultData
         for k in group.keys():
             item = group[k]
             cur = f"{path}/{k}" if path else k
             if isinstance(item, h5py.Group):
                 gtype = item.attrs.get('type', b'')
-                if isinstance(gtype, bytes): gtype = gtype.decode(errors='ignore')
+                if isinstance(gtype, bytes): 
+                    gtype = gtype.decode(errors='ignore')
                 if gtype == 'XYDATA' or cur.upper().startswith("XYDATA TYPE"):
                     continue
                 has_rowdes = '.RowDes' in item or 'RowDes' in item
@@ -127,9 +157,10 @@ class HDF5ResultParser:
                     HDF5ResultParser._walk(item, rd, cur)
 
     @staticmethod
-    def _extract(g, rd: ResultData, name: str):
+    def _extract(g, rd: MeshData.ResultData, name: str):  # Changed ResultData to MeshData.ResultData
         row = g['.RowDes'][:] if '.RowDes' in g else g['RowDes'][:]
-        if row.ndim > 1: row = row[:, 0]
+        if row.ndim > 1: 
+            row = row[:, 0]
         ids = row.astype(int)
         keys = sorted([k for k in g.keys() if str(k).lower().startswith('column')],
                       key=lambda s: int(re.sub(r'\D+', '', s) or '0'))
@@ -165,7 +196,8 @@ class HDF5ResultParser:
         try:
             if isinstance(text, np.ndarray) and text.size > 0:
                 t0 = text[0]
-                if isinstance(t0, bytes): t0 = t0.decode(errors='ignore')
+                if isinstance(t0, bytes): 
+                    t0 = t0.decode(errors='ignore')
                 clean = f"{clean} ({t0})"
         except Exception:
             pass
@@ -182,24 +214,74 @@ class MeshViewer:
     def __init__(self, plotter: pv.Plotter):
         self.plotter = plotter
         self.mesh: Optional[MeshData] = None
-        self.results: Optional[ResultData] = None
-
+        self.results: Optional[MeshData.ResultData] = None 
         # Rendering state
         self.render_mode = "solid"
         self.show_edges = True
         self.current_result_name: Optional[str] = None
         self.current_comp_index: int = 0
+        self.bounds = None
+        self.clipping_axis = None
+        self.clipping_fraction = 0.5
+        self.clipping_position = None  # Store clipping plane position
+        self.clipping_normal = None   # Store clipping plane normal
+        # For node/element highlighting
+        self.picking_enabled = True  # Control picking state
+        self.selection_mode = "No Selection"
+        self.selected_nodes = set()
+        self.selected_elements = set()
+        self.element_highlight_actors: Dict[int, pv.Actor] = {}
+        self.grids: List[pv.UnstructuredGrid] = []
+        self.camera_state = None
         self.current_colormap: str = 'viridis'
         self.auto_color_range = True # True = auto, False = manual
         self._clim_min: float | None = None # manual/auto-computed min
         self._clim_max: float | None = None # manual/auto-computed max
+        # Pickers for points and cells
+        self.point_picker = _vtk.vtkPointPicker()
+        self.cell_picker = _vtk.vtkCellPicker()
+        self.plotter.picker = self.point_picker  # Default to point picker
+        # Connect hover and click events
+        try:
+            self.plotter.iren.add_observer("MouseMoveEvent", self._on_mouse_move)
+            self.plotter.iren.add_observer("LeftButtonPressEvent", self._on_mouse_click)
+        except Exception:
+            pass
+    
+    def set_selection_mode(self, mode: str):
+        self.selection_mode = mode or "No Selection"
+
+        # Save camera state before changes
+        camera_state = None
+        try:
+            if self.plotter.camera_position is not None:
+                camera_state = self.plotter.camera_position
+        except Exception:
+            pass
+
+        # Switch picker
+        if "Node" in self.selection_mode:
+            self.plotter.picker = self.point_picker
+        elif "Element" in self.selection_mode:
+            self.plotter.picker = self.cell_picker
+
+        # Clear selections but DO NOT reset camera
+        self._clear_highlight(clear_selections=True)
+        self.selected_nodes.clear()
+        self.selected_elements.clear()
+        self.element_highlight_actors.clear()
+        self.picking_enabled = (self.selection_mode != "No Selection")
+
+        try:
+            self.plotter.render()
+            # Restore camera after render
+            if camera_state is not None:
+                self.plotter.camera_position = camera_state
+                self.plotter.reset_camera_clipping_range()
+        except Exception:
+            pass
 
         # View state
-        self.bounds = None
-        self.clipping_axis = None
-        self.clipping_fraction = 0.5
-        self.camera_state = None
-
         # Picking / highlighting (debounced)
         self.highlight_actor = None
         self.last_picked_node = None
@@ -488,9 +570,12 @@ class MeshViewer:
     def set_mesh(self, mesh: MeshData):
         self.mesh = mesh
         self.bounds = self._compute_bounds()
-        self._clear_highlight()
+        self._clear_highlight(clear_selections=True)
         self.camera_state = None  # Reset camera state when new mesh is set
+        self.grids = []
 
+
+        
     def _compute_bounds(self):
         if not self.mesh or not self.mesh.nodes:
             return [0, 0, 0, 0, 0, 0]
@@ -502,6 +587,8 @@ class MeshViewer:
     def set_clipping(self, axis):
         self.clipping_axis = axis.lower() if axis else None
         self.clipping_fraction = 0.5
+        self.clipping_position = None
+        self.clipping_normal = None
         self.redraw_current()
 
     def update_clipping_position(self, frac):
@@ -519,7 +606,22 @@ class MeshViewer:
         center = [(self.bounds[2 * j] + self.bounds[2 * j + 1]) / 2 for j in range(3)]
         origin = center.copy()
         origin[i] = position
-        return ug.clip(normal=normal, origin=origin, invert=True)
+        self.clipping_position = origin
+        self.clipping_normal = normal
+        clipped = ug.clip(normal=normal, origin=origin, invert=True)
+        if 'node_id_order' in ug.field_data:
+            orig_points = ug.points
+            orig_node_ids = ug.field_data['node_id_order']
+            clipped_points = clipped.points
+            new_node_ids = []
+            for pt in clipped_points:
+                distances = np.linalg.norm(orig_points - pt, axis=1)
+                closest_idx = np.argmin(distances)
+                new_node_ids.append(orig_node_ids[closest_idx])
+            clipped.field_data['node_id_order'] = np.array(new_node_ids, dtype=np.int64)
+        if 'element_id_order' in ug.field_data:
+            clipped.field_data['element_id_order'] = ug.field_data['element_id_order']
+        return clipped
 
     def _style_kwargs(self):
         style = 'wireframe' if str(self.render_mode).lower().startswith('wire') else 'surface'
@@ -529,16 +631,26 @@ class MeshViewer:
                         edge_color='black' if self.show_edges else None)
         else:
             return dict(style='wireframe')
+        
 
     def redraw_current(self):
-        # Store current camera state before redrawing
-        if self.plotter.camera_position is not None:
-            self.camera_state = self.plotter.camera_position
+        try:
+            if self.plotter.camera_position is not None:
+                self.camera_state = self.plotter.camera_position
+        except Exception:
+            pass
+        
         if self.current_result_name is None:
             self.draw_mesh_only()
         else:
             self.draw_with_result(self.current_result_name, self.current_comp_index)
+        
+        # Store current camera state before redrawing
+        if self.plotter.camera_position is not None:
+            self.camera_state = self.plotter.camera_position
+        
         # draw_* will call _notify_redraw()
+
 
     def apply_cross_sections(self):
         self.redraw_current()
@@ -580,7 +692,7 @@ class MeshViewer:
             2: pv.CellType.LINE,
         }.get(n, None)
 
-    def set_results(self, rd: Optional[ResultData]):
+    def set_results(self, rd: Optional[MeshData.ResultData]):  # Changed ResultData to MeshData.ResultData
         self.results = rd
         self.redraw_current()
 
@@ -676,9 +788,10 @@ class MeshViewer:
             return
         self.current_result_name = None
         self.plotter.clear()
-        self._clear_highlight()
+        self._clear_highlight(clear_selections=True)
+        self.grids = []
 
-        self._last_drawn = []  # reset what's visible
+        # self._last_drawn = []  # reset what's visible
         for et, es in self.mesh.elements.items():
             ug = self._build_grid_for_type(et, es, self.mesh.nodes)
             if ug is None:
@@ -692,15 +805,30 @@ class MeshViewer:
                 pickable=True,
                 **self._style_kwargs(),
             )
-            self._record_drawn(et, clipped)
+            self.grids.append(clipped)
 
         self.plotter.add_axes()
         if self.camera_state is None:
-            self.plotter.reset_camera()
+            try:
+                self.plotter.reset_camera()
+            except Exception:
+                pass
         else:
-            self.plotter.camera_position = self.camera_state
-        self.plotter.render()
-        self._notify_redraw()
+            try:
+                self.plotter.camera_position = self.camera_state
+            except Exception:
+                pass
+        try:
+            self.plotter.render()
+        except Exception:
+            pass
+
+        
+            #self.plotter.reset_camera()
+        #else:
+            #self.plotter.camera_position = self.camera_state
+        #self.plotter.render()
+        #self._notify_redraw()
 
     def map_and_add(self, ug: pv.UnstructuredGrid, ids: np.ndarray, vals: np.ndarray, label: str, etype: Optional[str] = None):
         # Decide point vs cell mapping
@@ -708,7 +836,6 @@ class MeshViewer:
         elem_order = ug.field_data.get('element_id_order')
         node_set = set(node_order.ravel().astype(int)) if node_order is not None else set()
         elem_set = set(elem_order.ravel().astype(int)) if elem_order is not None else set()
-
         node_hits = sum(1 for k in ids if k in node_set)
         elem_hits = sum(1 for k in ids if k in elem_set)
         target = 'point' if node_hits >= elem_hits else 'cell'
@@ -847,17 +974,92 @@ class MeshViewer:
         """Toggle node picking on or off."""
         self.picking_enabled = enabled
         if not enabled:
-            self._clear_highlight()
+            self._clear_highlight(clear_selections=True)
+            self.plotter.render()
 
     def _on_mouse_move(self, obj, event):
         """Handle mouse move events to pick nodes on hover."""
         if not self.mesh or not self.picking_enabled:
             return
-        pos = obj.GetEventPosition()
-        self.plotter.picker.Pick(pos[0], pos[1], 0, self.plotter.renderer)
-        point_id = self.plotter.picker.GetPointId()
-        self.pending_point_id = point_id
-        self.highlight_timer.start(100)  # debounce
+        try:
+            pos = obj.GetEventPosition()
+            self.plotter.picker.Pick(pos[0], pos[1], 0, self.plotter.renderer)
+        except Exception:
+            return
+            
+        # Clear only hover highlights, preserving selections
+        self._clear_highlight(render_after=False, clear_selections=False)
+
+        # Highlight based on selection mode
+        if "Node" in self.selection_mode:
+            try:
+                point_id = self.plotter.picker.GetPointId()
+            except Exception:
+                point_id = -1
+            if point_id >= 0:
+                self._highlight_node(point_id)
+        elif "Element" in self.selection_mode:
+            try:
+                cell_id = self.plotter.picker.GetCellId()
+            except Exception:
+                cell_id = -1
+            if cell_id >= 0:
+                self._highlight_element(cell_id)
+
+        # Redraw selections to ensure they persist
+        self._redraw_selections()
+
+        try:
+            self.plotter.render()
+        except Exception:
+            pass
+            
+    def _on_mouse_click(self, obj, event):
+        """Handle mouse click events to select nodes or elements, or deselect if clicking outside."""
+        if not self.mesh or not self.picking_enabled:
+            self._clear_highlight(clear_selections=True)
+            self.plotter.render()
+            return
+        try:
+            pos = obj.GetEventPosition()
+            self.plotter.picker.Pick(pos[0], pos[1], 0, self.plotter.renderer)
+        except Exception:
+            self._clear_highlight(clear_selections=True)
+            self.plotter.render()
+            return
+            
+        if "Node" in self.selection_mode:
+            try:
+                point_id = self.plotter.picker.GetPointId()
+            except Exception:
+                point_id = -1
+            if point_id >= 0:
+                self._select_node(point_id)
+            else:
+                self._clear_highlight(clear_selections=True)
+        elif "Element" in self.selection_mode:
+            try:
+                cell_id = self.plotter.picker.GetCellId()
+            except Exception:
+                cell_id = -1
+            if cell_id >= 0:
+                self._select_element(cell_id)
+            else:
+                self._clear_highlight(clear_selections=True)
+        try:
+            self.plotter.render()
+        except Exception:
+            pass
+            
+    def _is_point_on_clipping_plane(self, point: Tuple[float, float, float]) -> bool:
+        if not self.clipping_axis or self.clipping_position is None or self.clipping_normal is None:
+            return True
+        point = np.array(point)
+        origin = np.array(self.clipping_position)
+        normal = np.array(self.clipping_normal)
+        distance = abs(np.dot(point - origin, normal))
+        tolerance = 1e-4 * (self.bounds[1] - self.bounds[0]) if self.bounds and self.bounds[1] > self.bounds[0] else 1e-4
+        return distance < tolerance
 
     def _delayed_highlight(self):
         """Perform highlight after debounce delay."""
@@ -881,35 +1083,194 @@ class MeshViewer:
         if node_order is None or point_id >= len(node_order):
             return
         node_id = int(node_order[point_id])
-        if node_id == self.last_picked_node:
+        if node_id < 0 or node_id not in self.mesh.nodes:
             return
-        self._clear_highlight()
-        if node_id in self.mesh.nodes:
-            pos = self.mesh.nodes[node_id]
-            radius = 0.02 * (self.bounds[1] - self.bounds[0]) if self.bounds and self.bounds[1] > self.bounds[0] else 0.1
-            sphere = pv.Sphere(radius=radius, center=pos)
-            self.highlight_actor = self.plotter.add_mesh(
+        if self.clipping_axis and not self._is_point_on_clipping_plane(self.mesh.nodes[node_id]):
+            return
+        radius = 0.003 * (self.bounds[1] - self.bounds[0]) if self.bounds and self.bounds[1] > self.bounds[0] else 0.1
+        try:
+            sphere = pv.Sphere(radius=radius, center=self.mesh.nodes[node_id])
+            self.plotter.add_mesh(
                 sphere,
-                color='red',
+                color='yellow',
                 style='surface',
                 pickable=False,
                 name='highlight_node'
             )
-            self.last_picked_node = node_id
-            self.plotter.add_text(f"Node ID: {node_id}", position='upper_left', font_size=12, name='node_label')
-            self.camera_state = self.plotter.camera_position
-            self.plotter.render()
+            self.plotter.add_text(f"Hover Node ID: {node_id}", position='upper_left', font_size=12, name='hover_label')
+        except Exception:
+            pass
+        self.camera_state = self.plotter.camera_position
+        
+    def _highlight_element(self, cell_id: int):
+        """Highlight element by cell id from the picked dataset without selecting it."""
+        if cell_id < 0 or not self.mesh:
+            return
+        picked_dataset = self.plotter.picker.GetDataSet()
+        if picked_dataset is None:
+            return
+        elem_order = picked_dataset.field_data.get('element_id_order')
+        if elem_order is None or cell_id >= len(elem_order):
+            return
+        eid = int(elem_order[cell_id])
+        if eid < 0:
+            return
+        found = False
+        for grid in self.grids:
+            elem_order = grid.field_data.get('element_id_order')
+            if elem_order is not None:
+                cell_idx = np.where(elem_order == eid)[0]
+                if len(cell_idx) > 0:
+                    sel_cell_id = int(cell_idx[0])
+                    cell = grid.extract_cells([sel_cell_id])
+                    self.plotter.add_mesh(
+                        cell,
+                        color='yellow',
+                        style='wireframe',
+                        line_width=3,
+                        pickable=False,
+                        name='highlight_elem'
+                    )
+                    found = True
+                    break
+        if not found:
+            return
+        try:
+            self.plotter.add_text(f"Hover Element ID: {eid}", position='upper_left', font_size=12, name='hover_label')
+        except Exception:
+            pass
+        self.camera_state = self.plotter.camera_position
+        
+    def _select_node(self, point_id: int):
+        """Select a node based on point ID, respecting selection mode."""
+        if point_id < 0 or not self.mesh:
+            return
+        picked_dataset = self.plotter.picker.GetDataSet()
+        if picked_dataset is None:
+            return
+        node_order = picked_dataset.field_data.get('node_id_order')
+        if node_order is None or point_id >= len(node_order):
+            return
+        node_id = int(node_order[point_id])
+        if node_id < 0 or node_id not in self.mesh.nodes:
+            return
+        if self.clipping_axis and not self._is_point_on_clipping_plane(self.mesh.nodes[node_id]):
+            return
+        # Clear previous visualizations and selections for Single Node mode
+        if "Single Node" in self.selection_mode:
+            self._clear_highlight(clear_selections=True)
+            self.selected_nodes.clear()
+            self.selected_nodes.add(node_id)
+        elif "Multiple Nodes" in self.selection_mode:
+            self.selected_nodes.add(node_id)
+        # Redraw only the current selections
+        self._redraw_selections()
+        self.camera_state = self.plotter.camera_position
+    
+    def _select_element(self, cell_id: int):
+        """Select an element based on cell ID, respecting selection mode."""
+        if cell_id < 0 or not self.mesh:
+            return
+        picked_dataset = self.plotter.picker.GetDataSet()
+        if picked_dataset is None:
+            return
+        elem_order = picked_dataset.field_data.get('element_id_order')
+        if elem_order is None or cell_id >= len(elem_order):
+            return
+        eid = int(elem_order[cell_id])
+        if eid < 0:
+            return
+        # Clear previous visualizations and selections for Single Element mode
+        if "Single Element" in self.selection_mode:
+            self._clear_highlight(clear_selections=True)
+            self.selected_elements.clear()
+            self.element_highlight_actors.clear()
+            self.selected_elements.add(eid)
+        elif "Multiple Elements" in self.selection_mode:
+            if len(self.selected_elements) >= 50:
+                self._clear_highlight(clear_selections=True)
+                self.selected_elements.clear()
+                self.element_highlight_actors.clear()
+            self.selected_elements.add(eid)
+        # Redraw only the current selections
+        self._redraw_selections()
+        self.camera_state = self.plotter.camera_position
+    
+    def _redraw_selections(self):
+        """Redraw all selected nodes and elements."""
+        radius = 0.003 * (self.bounds[1] - self.bounds[0]) if self.bounds and self.bounds[1] > self.bounds[0] else 0.1
+        for nid in self.selected_nodes:
+            try:
+                sphere = pv.Sphere(radius=radius, center=self.mesh.nodes[nid])
+                self.plotter.add_mesh(
+                    sphere,
+                    color='red',
+                    style='surface',
+                    pickable=False,
+                    name=f'selected_node_{nid}'
+                )
+            except Exception:
+                pass
+        if self.selected_nodes:
+            try:
+                self.plotter.add_text(f"Selected Node ID(s): {', '.join(map(str, sorted(self.selected_nodes)))}", position='upper_left', font_size=12, name='node_label')
+            except Exception:
+                pass
+        for sel_eid in self.selected_elements:
+            found = False
+            for grid in self.grids:
+                elem_order = grid.field_data.get('element_id_order')
+                if elem_order is not None:
+                    cell_idx = np.where(elem_order == sel_eid)[0]
+                    if len(cell_idx) > 0:
+                        sel_cell_id = int(cell_idx[0])
+                        cell = grid.extract_cells([sel_cell_id])
+                        actor = self.plotter.add_mesh(
+                            cell,
+                            color='red',
+                            style='wireframe',
+                            line_width=3,
+                            pickable=False,
+                            name=f'selected_elem_{sel_eid}'
+                        )
+                        self.element_highlight_actors[sel_eid] = actor
+                        found = True
+                        break
+            if not found:
+                pass
+        if self.selected_elements:
+            label_text = f"Selected Element ID(s): {', '.join(map(str, sorted(self.selected_elements)))}"
+            try:
+                self.plotter.add_text(label_text, position='upper_right', font_size=12, name='elem_label')
+            except Exception:
+                pass
+        self.camera_state = self.plotter.camera_position
 
-    def _clear_highlight(self):
-        """Remove the highlighted node."""
-        if self.highlight_actor is not None:
-            self.plotter.remove_actor(self.highlight_actor)
-            self.highlight_actor = None
-        self.last_picked_node = None
-        self.plotter.remove_actor('node_label')
-        if self.plotter.renderer.GetActors().GetNumberOfItems() > 0:
-            self.camera_state = self.plotter.camera_position
-            self.plotter.render()
+    def _clear_highlight(self, render_after: bool = True, clear_selections: bool = False):
+        """Remove highlighted and optionally selected node/element overlays."""
+        try:
+            # Remove hover labels and actors
+            for actor_name in ['hover_label', 'highlight_node', 'highlight_elem']:
+                self.plotter.remove_actor(actor_name, render=False)
+            # Remove selections if requested
+            if clear_selections:
+                self.plotter.remove_actor('node_label', render=False)
+                self.plotter.remove_actor('elem_label', render=False)
+                # Explicitly remove all node and element actors
+                for nid in list(self.selected_nodes):
+                    self.plotter.remove_actor(f"selected_node_{nid}", render=False)
+                for eid in list(self.selected_elements):
+                    self.plotter.remove_actor(f"selected_elem_{eid}", render=False)
+                    if eid in self.element_highlight_actors:
+                        self.plotter.remove_actor(self.element_highlight_actors[eid], render=False)
+                self.element_highlight_actors.clear()
+                self.selected_nodes.clear()
+                self.selected_elements.clear()
+            if render_after and self.plotter.renderer.GetActors().GetNumberOfItems() > 0:
+                self.camera_state = self.plotter.camera_position
+                self.plotter.render()
+        except Exception as e:
+            print(f"Error clearing highlights: {e}")
 
 # =======================
 # Repository for models/results
@@ -921,7 +1282,7 @@ class ModelEntry:
         self.mesh = mesh
         self.results: Dict[str, ResultData] = {}
 
-    def add_results(self, file_name: str, rd: ResultData):
+    def add_results(self, file_name: str, rd: MeshData.ResultData):  # Changed ResultData to MeshData.ResultData
         self.results[file_name] = rd
 
     def all_result_names(self) -> List[str]:
@@ -997,10 +1358,14 @@ class ModelVisualizer:
         self.tree.itemDoubleClicked.connect(self._on_tree_double_clicked)
 
         # Buttons
-        if self.btn_add_model:   self.btn_add_model.clicked.connect(self._on_add_model)
-        if self.btn_add_results: self.btn_add_results.clicked.connect(self._on_add_results)
-        if self.btn_show:        self.btn_show.clicked.connect(self._on_show_clicked)
-        if self.btn_delete:      self.btn_delete.clicked.connect(self._on_delete_selected_items)
+        if self.btn_add_model:
+            self.btn_add_model.clicked.connect(self._on_add_model)
+        if self.btn_add_results:
+            self.btn_add_results.clicked.connect(self._on_add_results)
+        if self.btn_show:
+            self.btn_show.clicked.connect(self._on_show_clicked)
+        if self.btn_delete:
+            self.btn_delete.clicked.connect(self._on_delete_selected_items)
 
         # Rendering toggles
         self.rbtn_wire  = getattr(parent, 'wireFrameRBtn', None)
@@ -1021,13 +1386,20 @@ class ModelVisualizer:
         self.btn_yz_view  = getattr(parent, 'yzView', None)
         self.btn_zy_view  = getattr(parent, 'zyView', None)
         self.btn_xyz_view = getattr(parent, 'xyzView', None)
-        if self.btn_xy_view:  self.btn_xy_view.clicked.connect(self._on_xy_view)
-        if self.btn_yx_view:  self.btn_yx_view.clicked.connect(self._on_yx_view)
-        if self.btn_xz_view:  self.btn_xz_view.clicked.connect(self._on_xz_view)
-        if self.btn_zx_view:  self.btn_zx_view.clicked.connect(self._on_zx_view)
-        if self.btn_yz_view:  self.btn_yz_view.clicked.connect(self._on_yz_view)
-        if self.btn_zy_view:  self.btn_zy_view.clicked.connect(self._on_zy_view)
-        if self.btn_xyz_view: self.btn_xyz_view.clicked.connect(self._on_xyz_view)
+        if self.btn_xy_view:
+            self.btn_xy_view.clicked.connect(self._on_xy_view)
+        if self.btn_yx_view:
+            self.btn_yx_view.clicked.connect(self._on_yx_view)
+        if self.btn_xz_view:
+            self.btn_xz_view.clicked.connect(self._on_xz_view)
+        if self.btn_zx_view:
+            self.btn_zx_view.clicked.connect(self._on_zx_view)
+        if self.btn_yz_view:
+            self.btn_yz_view.clicked.connect(self._on_yz_view)
+        if self.btn_zy_view:
+            self.btn_zy_view.clicked.connect(self._on_zy_view)
+        if self.btn_xyz_view:
+            self.btn_xyz_view.clicked.connect(self._on_xyz_view)
 
         # Clipping controls
         self.rbtn_x_cross    = getattr(parent, 'xAxisCrossRbtn', None)
@@ -1035,11 +1407,16 @@ class ModelVisualizer:
         self.rbtn_z_cross    = getattr(parent, 'radioButton_2', None)
         self.rbtn_none_cross = getattr(parent, 'noneAxisCrossRbtn', None)
         self.scroll_bar      = getattr(parent, 'horizontalScrollBar', None)
-        if self.rbtn_x_cross:    self.rbtn_x_cross.toggled.connect(lambda checked: checked and self._set_clipping('x'))
-        if self.rbtn_y_cross:    self.rbtn_y_cross.toggled.connect(lambda checked: checked and self._set_clipping('y'))
-        if self.rbtn_z_cross:    self.rbtn_z_cross.toggled.connect(lambda checked: checked and self._set_clipping('z'))
-        if self.rbtn_none_cross: self.rbtn_none_cross.toggled.connect(lambda checked: checked and self._set_clipping(None))
-        if self.scroll_bar:      self.scroll_bar.valueChanged.connect(self._on_scroll_changed)
+        if self.rbtn_x_cross:    
+            self.rbtn_x_cross.toggled.connect(lambda checked: checked and self._set_clipping('x'))
+        if self.rbtn_y_cross:    
+            self.rbtn_y_cross.toggled.connect(lambda checked: checked and self._set_clipping('y'))
+        if self.rbtn_z_cross:    
+            self.rbtn_z_cross.toggled.connect(lambda checked: checked and self._set_clipping('z'))
+        if self.rbtn_none_cross: 
+            self.rbtn_none_cross.toggled.connect(lambda checked: checked and self._set_clipping(None))
+        if self.scroll_bar:      
+            self.scroll_bar.valueChanged.connect(self._on_scroll_changed)
 
         # Picking toggle
         self.btn_toggle_picking = getattr(parent, 'togglePicking', None)
@@ -1098,12 +1475,120 @@ class ModelVisualizer:
         # --------------------------------------
 
         # Build viewers
+        self.selection_combo: QComboBox = getattr(parent, 'selectionComboBox', None)
+        if self.selection_combo:
+            self.selection_combo.currentIndexChanged.connect(self._on_selection_mode_changed)
         QTimer.singleShot(0, self._init_viewers)
 
         # Initialize filter UI state once basic setup is done
         if self.filter_mode_combo:
             self._on_filter_mode_changed(self.filter_mode_combo.currentText())
+            
+    def _on_toggle_picking(self):
+        if not hasattr(self, 'left_view'):
+            return
+        picking_enabled = not getattr(self.left_view, 'picking_enabled', True)
+        if hasattr(self, 'left_view') and self.left_view:
+            self.left_view.toggle_picking(picking_enabled)
+        if hasattr(self, 'right_view') and self.right_view:
+            self.right_view.toggle_picking(picking_enabled)
+        status = "enabled" if picking_enabled else "disabled"
+        self._status(f"Picking {status}")
+        if self.btn_toggle_picking:
+            self.btn_toggle_picking.setText(f"{'Disable' if picking_enabled else 'Enable'} Picking")
+            
+    def _on_xy_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_xy(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_xy(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
 
+    def _on_yx_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_xy(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_xy(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
+	
+    def _on_xz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_xz(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_xz(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
+
+    def _on_zx_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_xz(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_xz(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render
+            
+    def _on_yz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_yz(negative=False)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_yz(negative=False)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
+            
+    def _on_zy_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_yz(negative=True)
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_yz(negative=True)
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
+            
+    def _on_xyz_view(self):
+        if not hasattr(self, 'left_view') or not self.left_view or not self.left_view.mesh:
+            return
+        self.left_plotter.view_isometric()
+        self.left_plotter.reset_camera_clipping_range()
+        self.left_view.camera_state = self.left_plotter.camera_position
+        self.left_plotter.render()
+        if getattr(self, 'right_container', None) and self.right_container.isVisible():
+            self.right_plotter.view_isometric()
+            self.right_plotter.reset_camera_clipping_range()
+            self.right_view.camera_state = self.right_plotter.camera_position
+            self.right_plotter.render()
+            
+                
     # ---------------------------------------------------
     # New: refresh visible labels/table from a dataset
     # ---------------------------------------------------
@@ -1221,7 +1706,7 @@ class ModelVisualizer:
         lay = host.layout()
         if lay is None:
             lay = QVBoxLayout(host)
-            lay.setContentsMargins(0,0,0,0)
+            lay.setContentsMargins(0, 0, 0, 0)
             lay.setSpacing(0)
         else:
             for i in reversed(range(lay.count())):
@@ -1256,7 +1741,8 @@ class ModelVisualizer:
 
         # Left viewer
         self.left_container = QWidget()
-        left_v = QVBoxLayout(self.left_container); left_v.setContentsMargins(0,0,0,0)
+        left_v = QVBoxLayout(self.left_container); 
+        left_v.setContentsMargins(0,0,0,0)
         self.left_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.left_plotter = QtInteractor(self.left_container)
         left_widget = getattr(self.left_plotter, 'interactor', self.left_plotter)
@@ -1268,7 +1754,8 @@ class ModelVisualizer:
 
         # Right viewer (hidden by default)
         self.right_container = QWidget()
-        right_v = QVBoxLayout(self.right_container); right_v.setContentsMargins(0,0,0,0)
+        right_v = QVBoxLayout(self.right_container); 
+        right_v.setContentsMargins(0,0,0,0)
         self.right_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.right_plotter = QtInteractor(self.right_container)
         right_widget = getattr(self.right_plotter, 'interactor', self.right_plotter)
@@ -1303,6 +1790,16 @@ class ModelVisualizer:
         except Exception:
             pass
 
+        try:
+            if self.selection_combo and hasattr(self, 'left_view'):
+                cur_text = self.selection_combo.currentText()
+                self.left_view.set_selection_mode(cur_text)
+                if hasattr(self, 'right_view'):
+                    self.right_view.set_selection_mode(cur_text)
+        except Exception:
+            pass
+
+            
         if getattr(self, 'cmb_cmap', None):
             try:
                 name = self.cmb_cmap.currentText() or 'viridis'
@@ -1459,7 +1956,7 @@ class ModelVisualizer:
         it.setExpanded(True)
         return it
 
-    def _add_result_items(self, parent_item: QTreeWidgetItem, model: ModelEntry, file_name: str, rd: ResultData):
+    def _add_result_items(self, parent_item: QTreeWidgetItem, model: ModelEntry, file_name: str, rd: MeshData.ResultData):
         group = QTreeWidgetItem([Path(file_name).name, 'ResultFile'])
         group.setData(0, self.ROLE_KIND, 'result-file')
         group.setData(0, self.ROLE_KEY,  f"{model.name}|{file_name}")
@@ -1486,7 +1983,8 @@ class ModelVisualizer:
     # ---------------------------------------------------
     def _on_add_model(self):
         path, _ = QFileDialog.getOpenFileName(self.parent, "Open .dat model", "", "DAT files (*.dat);;All files (*)")
-        if not path: return
+        if not path: 
+            return
         try:
             mesh = DatFileParser.parse(path)
             display = Path(path).stem
@@ -1507,7 +2005,7 @@ class ModelVisualizer:
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self.parent, "DAT error", str(e))
-
+    
     def _choose_target_model(self) -> Optional[ModelEntry]:
         it = self._current_selection()
         if it and it.data(0, self.ROLE_KIND) in ('model', 'result-file', 'result'):
@@ -1526,7 +2024,7 @@ class ModelVisualizer:
         if ok and name:
             return self.repo.models.get(name)
         return None
-
+    
     def _on_add_results(self):
         model = self._choose_target_model()
         if not model: return
@@ -1961,6 +2459,18 @@ class ModelVisualizer:
                 self.parent.statusBar().showMessage(msg, 5000)
             except Exception:
                 pass
+                
+    def _set_render_mode(self, mode: str):
+        if hasattr(self, 'left_view') and self.left_view:
+            self.left_view.set_render_mode(mode)
+        if hasattr(self, 'right_view') and self.right_view:
+            self.right_view.set_render_mode(mode)
+            
+    def _set_show_edges(self, show: bool):
+        if hasattr(self, 'left_view') and self.left_view:
+            self.left_view.set_show_edges(show)
+        if hasattr(self, 'right_view') and self.right_view:
+            self.right_view.set_show_edges(show)
             
     def _apply_default_camera(self):
         """Mimic pressing xyzView on both panes and save camera state."""
@@ -1990,3 +2500,20 @@ class ModelVisualizer:
                 self.right_plotter.render()
         except Exception:
             pass
+
+    def _on_selection_mode_changed(self, index):
+        if not hasattr(self, 'left_view'):
+            return
+        try:
+            mode = self.selection_combo.currentText()
+        except Exception:
+            return
+        for view in [getattr(self, 'left_view', None), getattr(self, 'right_view', None)]:
+            if view:
+                try:
+                    view.set_selection_mode(mode)
+                    if mode == "No Selection":
+                        view._clear_highlight(clear_selections=True, render_after=True)
+                except Exception as e:
+                    print(f"Error setting selection mode for view: {e}")
+        self._status(f"Selection mode changed to: {mode}")
