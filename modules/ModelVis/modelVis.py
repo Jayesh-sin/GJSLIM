@@ -3754,7 +3754,7 @@ class ModelVisualizer:
         for view in [getattr(self, 'left_view', None), getattr(self, 'right_view', None)]:
             if view:
                 try:
-                    view.set_selection_mode(mode)
+                    view.set_selection_node(mode)
                     if mode == "No Selection":
                         view._clear_highlight(clear_selections=True, render_after=True)
                 except Exception as e:
