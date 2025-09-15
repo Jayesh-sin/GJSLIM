@@ -4,6 +4,9 @@ from typing import Dict, List, Tuple, Optional
 import numpy as np
 import h5py
 
+from typing import Optional, List, Dict, Tuple
+from collections.abc import Iterable  # <-- add this
+
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QSplitter,
     QPushButton, QFileDialog, QGroupBox, QFormLayout, QComboBox, QCheckBox,
@@ -209,6 +212,13 @@ class HDF5ResultParser:
 class MeshViewer:
     """Wraps a pyvista plotter and knows how to draw meshes and map results.
        Now emits a callback with the *currently visible* merged dataset after every redraw.
+
+       Additions:
+         - show_field_only(name, comp_index=0): renders entire model colored by that field
+         - apply_ratio_safety_filter(...): keeps elements where (C1/C2) < SafetyFactor
+             * works with node- or element-based result sets
+             * can use manual constants for C1 and/or C2
+             * optional aggregation for node->element: 'mean' (default), 'max', 'min'
     """
 
     def __init__(self, plotter: pv.Plotter):
@@ -247,50 +257,16 @@ class MeshViewer:
             self.plotter.iren.add_observer("LeftButtonPressEvent", self._on_mouse_click)
         except Exception:
             pass
-    
-    def set_selection_mode(self, mode: str):
-        self.selection_mode = mode or "No Selection"
-
-        # Save camera state before changes
-        camera_state = None
-        try:
-            if self.plotter.camera_position is not None:
-                camera_state = self.plotter.camera_position
-        except Exception:
-            pass
-
-        # Switch picker
-        if "Node" in self.selection_mode:
-            self.plotter.picker = self.point_picker
-        elif "Element" in self.selection_mode:
-            self.plotter.picker = self.cell_picker
-
-        # Clear selections but DO NOT reset camera
-        self._clear_highlight(clear_selections=True)
-        self.selected_nodes.clear()
-        self.selected_elements.clear()
-        self.element_highlight_actors.clear()
-        self.picking_enabled = (self.selection_mode != "No Selection")
-
-        try:
-            self.plotter.render()
-            # Restore camera after render
-            if camera_state is not None:
-                self.plotter.camera_position = camera_state
-                self.plotter.reset_camera_clipping_range()
-        except Exception:
-            pass
-
-        # View state
-        # Picking / highlighting (debounced)
-        self.highlight_actor = None
-        self.last_picked_node = None
-        self.picking_enabled = True
-        self.pending_point_id = None
-        self.highlight_timer = QTimer()
-        self.highlight_timer.setSingleShot(True)
-        self.highlight_timer.timeout.connect(self._delayed_highlight)
         
+        self.threshold_overlay_enabled = False
+        self.show_scalar_bar = True  # <-- default ON
+        
+        # --------- Visibility mask (per element-id) for Safety mode ----------
+        # If None => no masking. Otherwise a set of element IDs to keep.
+        self._element_keep_ids: Optional[set[int]] = None
+        # ---------------------------------------------------------------------
+
+        # Filter state (value thresholds on 'results')
         self.filter_mode = 'between'   # 'between' | 'above' | 'below' | 'off'
         self.filter_low:  float | None = None
         self.filter_high: float | None = None
@@ -298,87 +274,110 @@ class MeshViewer:
         # Track currently visible (post-clipping) pieces as (etype, grid)
         self._last_drawn: list[tuple[str, pv.UnstructuredGrid]] = []
 
-        # Callback fired after each redraw: fn(visible_mesh: pv.DataSet|None)
+        # Callback fired after each redraw: fn(visible_mesh: pv.DataSet|None, visible_info: dict)
         self.on_redraw = None  # will be called like on_redraw(visible_mesh, visible_info)
-        # Connect hover event for picking
-        self.plotter.iren.add_observer("MouseMoveEvent", self._on_mouse_move)
 
-
-    def set_filter(self, mode: str, low: float | None, high: float | None):
-        mode = (mode or '').lower()
-        if mode not in ('between', 'above', 'below', 'off'):
-            mode = 'off'
-        self.filter_mode = mode
-        self.filter_low  = float(low)  if low  is not None else None
-        self.filter_high = float(high) if high is not None else None
-        self.redraw_current()
-    
-    def _apply_result_filter(self, ds: pv.UnstructuredGrid) -> pv.UnstructuredGrid | None:
-        """Keep only cells that have at least one *node* with 'results' inside the chosen range."""
-        if ds is None or self.filter_mode == 'off':
-            return ds
-
-        # Ensure the scalar exists on points; convert from cell->point if needed
-        has_point = 'results' in ds.point_data and ds.point_data['results'] is not None
-        work = ds
-        if not has_point:
-            try:
-                work = ds.cell_data_to_point_data()
-            except Exception:
-                return ds  # fail-open: draw unfiltered if conversion fails
-
-        # Build thresholds
-        mode = self.filter_mode
-        lo = self.filter_low
-        hi = self.filter_high
-
+    def set_threshold_overlay(self, enabled: bool):
+        """Enable/disable the 'threshold overlay' mode and redraw."""
+        self.threshold_overlay_enabled = bool(enabled)
+        # Overlay hides scalar bars by design
+        self.show_scalar_bar = False
         try:
-            if mode == 'between' and lo is not None and hi is not None:
-                # keep values in [lo, hi]
-                out = work.threshold(value=[float(lo), float(hi)], scalars='results', preference='point')
-            elif mode == 'above' and lo is not None:
-                # keep >= lo
-                out = work.threshold(value=float(lo), scalars='results', preference='point')
-            elif mode == 'below' and hi is not None:
-                # keep <= hi  (invert of "above hi")
-                out = work.threshold(value=float(hi), scalars='results', preference='point', invert=True)
+            if hasattr(self.plotter, "scalar_bars") and self.plotter.scalar_bars:
+                for key in list(self.plotter.scalar_bars.keys()):
+                    try:
+                        self.plotter.remove_scalar_bar(key)
+                    except Exception:
+                        pass
             else:
-                return ds  # incomplete range -> no filtering
-
-            # If threshold eliminated everything, return empty (so nothing is drawn)
-            if (hasattr(out, 'n_cells') and int(out.n_cells) == 0) or (hasattr(out, 'n_points') and int(out.n_points) == 0):
-                return None
-            return out
+                self.plotter.remove_scalar_bar()
         except Exception:
-            # Any failure -> fail-open
-            return ds
-
-        
-    def set_color_range(self, vmin: float | None, vmax: float | None, auto: bool = False):
-        """Set/enable color range. If auto=True, vmin/vmax ignored and computed on draw."""
-        self.auto_color_range = bool(auto)
-        if not auto:
-            self._clim_min = float(vmin) if vmin is not None else None
-            self._clim_max = float(vmax) if vmax is not None else None
+            pass
         self.redraw_current()
-
-    def enable_auto_color_range(self):
-        self.set_color_range(None, None, auto=True)
-
-    def _current_clim(self):
-        """Return (vmin, vmax) for add_mesh(clim=...) or None for PyVista auto."""
-        if self.auto_color_range:
-            stats = self.visible_result_stats() or self.current_result_stats()
-            if stats:
-                return float(stats["min"]), float(stats["max"])
+        
+    def _selected_grid_from_ug(self, ug: pv.UnstructuredGrid) -> Optional[pv.UnstructuredGrid]:
+        """
+        Return the grid (per element type) after applying clipping, Safety mask,
+        and the current value filter. Scalars are attached on CELLS to avoid
+        point-length mismatches after clipping.
+        """
+        if ug is None:
             return None
-        if self._clim_min is None or self._clim_max is None:
+
+        # 1) Clip
+        clipped = self._apply_clipping(ug)
+        if clipped is None or int(clipped.n_cells) == 0:
             return None
-        if self._clim_min == self._clim_max:
-            eps = 1e-12 if self._clim_min == 0 else abs(self._clim_min) * 1e-6
-            return self._clim_min - eps, self._clim_max + eps
-        return self._clim_min, self._clim_max
-    
+
+        # 2) Apply Safety element-ID mask
+        clipped = self._apply_element_visibility_mask(clipped)
+        if clipped is None or int(clipped.n_cells) == 0:
+            return None
+
+        # 3) Attach 'results' as a CELL array (robust to clipping)
+        out = clipped
+        if self.current_result_name and self.results:
+            try:
+                elem_vals = self._result_to_element_values(
+                    self.current_result_name, self.current_comp_index, aggregate="mean"
+                )
+            except Exception:
+                elem_vals = None
+
+            if elem_vals:
+                out = clipped.copy(deep=True)
+                eids = out.field_data.get('element_id_order')
+                if eids is not None:
+                    eids = np.asarray(eids).ravel()
+                    n = int(out.n_cells)
+                    carr = np.zeros(n, float)
+                    for i, eid in enumerate(eids[:n]):
+                        carr[i] = float(elem_vals.get(int(eid), 0.0))
+                    out.cell_data['results'] = carr
+                    if 'results' in out.point_data:
+                        del out.point_data['results']
+
+        # 4) Apply value filter (Between / Above / Below).
+        #    _apply_result_filter() will map cell->point internally if it needs point scalars.
+        out = self._apply_result_filter(out)
+        if out is None or int(out.n_cells) == 0:
+            return None
+
+        # 5) After filtering, rebuild element_id_order using vtkOriginalCellIds
+        try:
+            base_eids = np.asarray(clipped.field_data['element_id_order']).ravel()
+            if 'vtkOriginalCellIds' in out.cell_data:
+                oids = np.asarray(out.cell_data['vtkOriginalCellIds']).astype(int).ravel()
+                out.field_data['element_id_order'] = base_eids[oids]
+            else:
+                # conservative fallback: truncate to new cell count
+                n = int(out.n_cells)
+                if base_eids.size >= n:
+                    out.field_data['element_id_order'] = base_eids[:n]
+        except Exception:
+            pass
+
+        return out
+
+
+    def set_show_scalar_bar(self, show: bool):
+        """Show/hide the scalar bar and redraw."""
+        self.show_scalar_bar = bool(show)
+        # If turning OFF, remove any existing scalar bars from this plotter
+        try:
+            # Newer pyvista has a dict; fall back to single remove if not present
+            if hasattr(self.plotter, "scalar_bars") and self.plotter.scalar_bars:
+                for key in list(self.plotter.scalar_bars.keys()):
+                    try:
+                        self.plotter.remove_scalar_bar(key)
+                    except Exception:
+                        pass
+            else:
+                # Removes the most-recent scalar bar
+                self.plotter.remove_scalar_bar()
+        except Exception:
+            pass
+        self.redraw_current()
 
     # ---------------------------
     # Redraw callback plumbing
@@ -563,6 +562,48 @@ class MeshViewer:
     # ---------------------------
     # External controls
     # ---------------------------
+    def set_selection_mode(self, mode: str):
+        self.selection_mode = mode or "No Selection"
+
+        # Save camera state before changes
+        camera_state = None
+        try:
+            if self.plotter.camera_position is not None:
+                camera_state = self.plotter.camera_position
+        except Exception:
+            pass
+
+        # Switch picker
+        if "Node" in self.selection_mode:
+            self.plotter.picker = self.point_picker
+        elif "Element" in self.selection_mode:
+            self.plotter.picker = self.cell_picker
+
+        # Clear selections but DO NOT reset camera
+        self._clear_highlight(clear_selections=True)
+        self.selected_nodes.clear()
+        self.selected_elements.clear()
+        self.element_highlight_actors.clear()
+        self.picking_enabled = (self.selection_mode != "No Selection")
+
+        try:
+            self.plotter.render()
+            # Restore camera after render
+            if camera_state is not None:
+                self.plotter.camera_position = camera_state
+                self.plotter.reset_camera_clipping_range()
+        except Exception:
+            pass
+
+        # View state
+        self.highlight_actor = None
+        self.last_picked_node = None
+        self.picking_enabled = True
+        self.pending_point_id = None
+        self.highlight_timer = QTimer()
+        self.highlight_timer.setSingleShot(True)
+        self.highlight_timer.timeout.connect(self._delayed_highlight)
+
     def set_colormap(self, colormap_name: str):
         self.current_colormap = colormap_name
         self.redraw_current()
@@ -573,9 +614,345 @@ class MeshViewer:
         self._clear_highlight(clear_selections=True)
         self.camera_state = None  # Reset camera state when new mesh is set
         self.grids = []
+        # clear mask whenever mesh changes
+        self._element_keep_ids = None
 
+    def set_results(self, rd: Optional[MeshData.ResultData]):
+        self.results = rd
+        self.redraw_current()
 
-        
+    # ----- Safety/visibility masks (public API expected by ModelVisualizer) -----
+    def clear_visibility_mask(self):
+        """Remove any Safety/visibility masking."""
+        self._element_keep_ids = None
+        self.redraw_current()
+
+    def clear_boolean_mask(self):
+        """Alias expected by ModelVisualizer."""
+        self.clear_visibility_mask()
+
+    def clear_custom_filters(self):
+        """Alias: clear element mask AND value filter."""
+        self._element_keep_ids = None
+        self.filter_mode, self.filter_low, self.filter_high = 'off', None, None
+        self.redraw_current()
+
+    def clear_filter(self):
+        """Alias: clear both Safety and range filters."""
+        self.clear_custom_filters()
+
+    def set_visibility_mask_by_ids(self, keep_ids: Optional[Iterable[int]]):
+        """
+        Keep only elements whose *global element IDs* are in keep_ids.
+        Pass None to clear the mask.
+        """
+        if keep_ids is None:
+            self._element_keep_ids = None
+        else:
+            self._element_keep_ids = set(int(i) for i in keep_ids)
+        self.redraw_current()
+
+    def apply_boolean_mask(self, mask: np.ndarray):
+        """
+        Accepts a boolean mask aligned to the *currently drawn* cells (concatenation
+        of each clipped grid's element_id_order). Converts it to element IDs and
+        installs a visibility mask.
+        """
+        if mask is None or not len(mask):
+            self.clear_visibility_mask()
+            return
+        # Build the current "visible" element id list in the draw order
+        vis_eids: list[int] = []
+        for _, grid in self._last_drawn:
+            if grid is None:
+                continue
+            # ensure element_id_order matches the clipped cell ordering
+            eids = grid.field_data.get('element_id_order')
+            if eids is None:
+                continue
+            n = int(grid.n_cells)
+            eflat = np.asarray(eids).ravel()
+            if eflat.size >= n:
+                vis_eids.extend([int(x) for x in eflat[:n]])
+        m = np.asarray(mask).astype(bool).ravel()
+        keep = [eid for ok, eid in zip(m, vis_eids) if ok]
+        self.set_visibility_mask_by_ids(keep)
+
+    def set_visibility_mask(self, mask):
+        """Alias that accepts either a boolean mask (over visible cells) or iterable of element IDs."""
+        if mask is None:
+            self.clear_visibility_mask()
+            return
+        if isinstance(mask, np.ndarray) and mask.dtype == bool:
+            self.apply_boolean_mask(mask)
+            return
+        try:
+            ids = list(int(x) for x in mask)
+        except Exception:
+            ids = None
+        if ids is not None:
+            self.set_visibility_mask_by_ids(ids)
+
+    def filter_by_mask(self, mask):
+        """Alias to set_visibility_mask (kept for compatibility)."""
+        self.set_visibility_mask(mask)
+
+    def set_custom_mask(self, mask):
+        """Alias to set_visibility_mask (kept for compatibility)."""
+        self.set_visibility_mask(mask)
+
+    def keep_cells_where(self, indices: Iterable[int]):
+        """
+        Compatibility helper used by ModelVisualizer's fallback path:
+        given cell indices (w.r.t. the concatenated visible cells across grids),
+        convert to element IDs and install a mask.
+        """
+        idxs = list(int(i) for i in indices)
+        if not idxs:
+            self.clear_visibility_mask()
+            return
+        keep_eids: list[int] = []
+        offset = 0
+        for _, grid in self._last_drawn:
+            if grid is None:
+                continue
+            n = int(grid.n_cells)
+            eids = grid.field_data.get('element_id_order')
+            if eids is None:
+                offset += n
+                continue
+            eflat = np.asarray(eids).ravel()
+            # collect indices that fall in this block
+            in_block = [i - offset for i in idxs if offset <= i < offset + n]
+            keep_eids.extend(int(eflat[k]) for k in in_block if 0 <= k < n)
+            offset += n
+        self.set_visibility_mask_by_ids(keep_eids)
+
+    def show_elements_where(self, indices: Iterable[int]):
+        """Alias to keep_cells_where (compatibility name)."""
+        self.keep_cells_where(indices)
+    # ---------------------------------------------------------------------------
+
+    # ---------------------------
+    # NEW: Safety ratio filter + "show only field"
+    # ---------------------------
+    def show_field_only(self, name: str, comp_index: int = 0):
+        """
+        Render the entire model colored by a single field (e.g., 'Fatigue', 'Temperature', 'Stress').
+        Respects clipping and any previously installed visibility mask.
+        """
+        self.draw_with_result(name, comp_index)
+
+    # --- in class MeshViewer -----------------------------------------------------
+    def apply_ratio_safety_filter(
+        self,
+        c1_name: Optional[str],
+        c2_name: Optional[str],
+        safety_factor: float,
+        c1_comp: int = 0,
+        c2_comp: int = 0,
+        *,
+        c1_constant: float | None = None,
+        c2_constant: float | None = None,
+        aggregate: str = "mean",
+        color_by: Optional[str] = None,
+        color_comp: int = 0,
+    ):
+        """
+        Keep elements where 0 < (C1 / C2) < SafetyFactor.
+        Works for node- or element-based fields; constants supported.
+        Optionally recolor by `color_by` (e.g., C2) after masking.
+        """
+        if not self.mesh:
+            return
+        if c1_constant is None and (not self.results or not c1_name):
+            return
+        if c2_constant is None and (not self.results or not c2_name):
+            return
+
+        # Build per-element values
+        if c1_constant is not None:
+            c1_elem = {eid: float(c1_constant) for eid in self.mesh.element_ids()}
+        else:
+            c1_elem = self._result_to_element_values(c1_name, c1_comp, aggregate=aggregate)
+            if not c1_elem:
+                self.set_visibility_mask_by_ids(None)
+                return
+
+        if c2_constant is not None:
+            c2_elem = {eid: float(c2_constant) for eid in self.mesh.element_ids()}
+        else:
+            c2_elem = self._result_to_element_values(c2_name, c2_comp, aggregate=aggregate)
+            if not c2_elem:
+                self.set_visibility_mask_by_ids(None)
+                return
+
+        keep: list[int] = []
+        sf  = float(safety_factor)
+        eps = 1e-12
+
+        for eid in self.mesh.element_ids():
+            v1 = c1_elem.get(eid, np.nan)
+            v2 = c2_elem.get(eid, np.nan)
+            if not np.isfinite(v1) or not np.isfinite(v2):
+                continue
+            if abs(v2) < eps:
+                continue  # avoid div-by-zero
+            ratio = v1 / v2
+            # STRICT window: 0 < ratio < SF
+            if (ratio > 0.0) and (ratio < sf):
+                keep.append(int(eid))
+
+        # Install mask and (optionally) recolor
+        self.set_visibility_mask_by_ids(keep)
+
+        if color_by:
+            try:
+                self.draw_with_result(color_by, color_comp)
+            except Exception:
+                pass
+
+    # ---------------------------
+    # Helpers for ratio filter
+    # ---------------------------
+    def _result_to_element_values(self, name: str, comp_index: int = 0, *, aggregate: str = "mean") -> Optional[Dict[int, float]]:
+        """
+        Convert a result field (node- or element-based) to an element->value dict.
+        If node-based, aggregate node values over each element.
+        aggregate: 'mean' | 'max' | 'min'
+        """
+        if not (self.mesh and self.results and name):
+            return None
+
+        ids, vals = self.results.data(name, comp_index)
+        if ids is None or vals is None:
+            return None
+
+        ids = np.asarray(ids).ravel()
+        vals = np.asarray(vals).ravel()
+        finite_mask = np.isfinite(vals)
+        ids = ids[finite_mask]
+        vals = vals[finite_mask]
+
+        node_set = self.mesh.node_ids()
+        elem_set = self.mesh.element_ids()
+        node_hits = sum(1 for k in ids if k in node_set)
+        elem_hits = sum(1 for k in ids if k in elem_set)
+        target = 'node' if node_hits >= elem_hits else 'element'
+
+        if target == 'element':
+            # Direct map
+            out: Dict[int, float] = {}
+            for k, v in zip(ids.tolist(), vals.tolist()):
+                if k in elem_set:
+                    out[int(k)] = float(v)
+            return out
+
+        # node-based: aggregate per element
+        node_val: Dict[int, float] = {}
+        for k, v in zip(ids.tolist(), vals.tolist()):
+            if k in node_set:
+                node_val[int(k)] = float(v)
+
+        def _agg(seq):
+            if not seq:
+                return None
+            if aggregate == 'max':
+                return float(np.max(seq))
+            if aggregate == 'min':
+                return float(np.min(seq))
+            return float(np.mean(seq))
+
+        elem_out: Dict[int, float] = {}
+        for _, elems in self.mesh.elements.items():
+            for eid, nlist in elems.items():
+                vals_here = [node_val[nid] for nid in nlist if nid in node_val and np.isfinite(node_val[nid])]
+                v = _agg(vals_here)
+                if v is not None and np.isfinite(v):
+                    elem_out[int(eid)] = v
+
+        return elem_out or None
+
+    # ---------------------------
+    # Value filter (range) and color scaling
+    # ---------------------------
+    def set_filter(self, mode: str, low: float | None, high: float | None):
+        mode = (mode or '').lower()
+        if mode not in ('between', 'above', 'below', 'off'):
+            mode = 'off'
+        self.filter_mode = mode
+        self.filter_low  = float(low)  if low  is not None else None
+        self.filter_high = float(high) if high is not None else None
+        self.redraw_current()
+
+    def _apply_result_filter(self, ds: pv.UnstructuredGrid) -> pv.UnstructuredGrid | None:
+        """Keep only cells that have at least one *node* with 'results' inside the chosen range."""
+        if ds is None or self.filter_mode == 'off':
+            return ds
+
+        # Ensure the scalar exists on points; convert from cell->point if needed
+        has_point = 'results' in ds.point_data and ds.point_data['results'] is not None
+        work = ds
+        if not has_point:
+            try:
+                work = ds.cell_data_to_point_data()
+            except Exception:
+                return ds  # fail-open: draw unfiltered if conversion fails
+
+        # Build thresholds
+        mode = self.filter_mode
+        lo = self.filter_low
+        hi = self.filter_high
+
+        try:
+            if mode == 'between' and lo is not None and hi is not None:
+                # keep values in [lo, hi]
+                out = work.threshold(value=[float(lo), float(hi)], scalars='results', preference='point')
+            elif mode == 'above' and lo is not None:
+                # keep >= lo
+                out = work.threshold(value=float(lo), scalars='results', preference='point')
+            elif mode == 'below' and hi is not None:
+                # keep <= hi  (invert of "above hi")
+                out = work.threshold(value=float(hi), scalars='results', preference='point', invert=True)
+            else:
+                return ds  # incomplete range -> no filtering
+
+            # If threshold eliminated everything, return empty (so nothing is drawn)
+            if (hasattr(out, 'n_cells') and int(out.n_cells) == 0) or (hasattr(out, 'n_points') and int(out.n_points) == 0):
+                return None
+            return out
+        except Exception:
+            # Any failure -> fail-open
+            return ds
+
+    def set_color_range(self, vmin: float | None, vmax: float | None, auto: bool = False):
+        """Set/enable color range. If auto=True, vmin/vmax ignored and computed on draw."""
+        self.auto_color_range = bool(auto)
+        if not auto:
+            self._clim_min = float(vmin) if vmin is not None else None
+            self._clim_max = float(vmax) if vmax is not None else None
+        self.redraw_current()
+
+    def enable_auto_color_range(self):
+        self.set_color_range(None, None, auto=True)
+
+    def _current_clim(self):
+        """Return (vmin, vmax) for add_mesh(clim=...) or None for PyVista auto."""
+        if self.auto_color_range:
+            stats = self.visible_result_stats() or self.current_result_stats()
+            if stats:
+                return float(stats["min"]), float(stats["max"])
+            return None
+        if self._clim_min is None or self._clim_max is None:
+            return None
+        if self._clim_min == self._clim_max:
+            eps = 1e-12 if self._clim_min == 0 else abs(self._clim_min) * 1e-6
+            return self._clim_min - eps, self._clim_max + eps
+        return self._clim_min, self._clim_max
+
+    # ---------------------------
+    # Clipping
+    # ---------------------------
     def _compute_bounds(self):
         if not self.mesh or not self.mesh.nodes:
             return [0, 0, 0, 0, 0, 0]
@@ -608,48 +985,156 @@ class MeshViewer:
         origin[i] = position
         self.clipping_position = origin
         self.clipping_normal = normal
+
+        # Perform clip
         clipped = ug.clip(normal=normal, origin=origin, invert=True)
+
+        # --- Propagate ID orders to clipped grid (best-effort) ---
+        # Points
         if 'node_id_order' in ug.field_data:
-            orig_points = ug.points
-            orig_node_ids = ug.field_data['node_id_order']
-            clipped_points = clipped.points
-            new_node_ids = []
-            for pt in clipped_points:
-                distances = np.linalg.norm(orig_points - pt, axis=1)
-                closest_idx = np.argmin(distances)
-                new_node_ids.append(orig_node_ids[closest_idx])
-            clipped.field_data['node_id_order'] = np.array(new_node_ids, dtype=np.int64)
+            try:
+                if 'vtkOriginalPointIds' in clipped.point_data:
+                    oids = np.asarray(clipped.point_data['vtkOriginalPointIds']).astype(int).ravel()
+                    base_ids = np.asarray(ug.field_data['node_id_order']).ravel()
+                    clipped.field_data['node_id_order'] = base_ids[oids]
+                else:
+                    # fallback (approximate): nearest mapping as you had before
+                    orig_points = ug.points
+                    orig_node_ids = ug.field_data['node_id_order']
+                    clipped_points = clipped.points
+                    new_node_ids = []
+                    for pt in clipped_points:
+                        distances = np.linalg.norm(orig_points - pt, axis=1)
+                        closest_idx = np.argmin(distances)
+                        new_node_ids.append(orig_node_ids[closest_idx])
+                    clipped.field_data['node_id_order'] = np.array(new_node_ids, dtype=np.int64)
+            except Exception:
+                pass
+
+        # Cells
         if 'element_id_order' in ug.field_data:
-            clipped.field_data['element_id_order'] = ug.field_data['element_id_order']
+            try:
+                base_eids = np.asarray(ug.field_data['element_id_order']).ravel()
+                if 'vtkOriginalCellIds' in clipped.cell_data:
+                    oids = np.asarray(clipped.cell_data['vtkOriginalCellIds']).astype(int).ravel()
+                    if oids.size:
+                        clipped.field_data['element_id_order'] = base_eids[oids]
+                else:
+                    # fallback: truncate to new cell count (order preserved by many filters)
+                    n = int(clipped.n_cells)
+                    if base_eids.size >= n:
+                        clipped.field_data['element_id_order'] = base_eids[:n]
+            except Exception:
+                pass
+
         return clipped
 
-    def _style_kwargs(self):
-        style = 'wireframe' if str(self.render_mode).lower().startswith('wire') else 'surface'
-        if style == 'surface':
-            return dict(style='surface',
-                        show_edges=bool(self.show_edges),
-                        edge_color='black' if self.show_edges else None)
-        else:
-            return dict(style='wireframe')
-        
-
+    # ---------------------------
+    # Render controls
+    # ---------------------------
     def redraw_current(self):
         try:
             if self.plotter.camera_position is not None:
                 self.camera_state = self.plotter.camera_position
         except Exception:
             pass
-        
+
+        if self.threshold_overlay_enabled:
+            # ---- OVERLAY MODE: draw "selected" as RED, "others" as BLUE, no scalar bar ----
+            if not self.mesh:
+                return
+            self.plotter.clear()
+            self._clear_highlight()
+            self._last_drawn = []
+            selected_eids_global = set()
+
+            # First compute the selected piece for each element type; collect EIDs
+            per_type_selected = {}
+            per_type_full = {}
+
+            for et, es in self.mesh.elements.items():
+                ug = self._build_grid_for_type(et, es, self.mesh.nodes)
+                if ug is None:
+                    continue
+
+                full_clipped = self._apply_clipping(ug)
+                if full_clipped is None or int(full_clipped.n_cells) == 0:
+                    continue
+                per_type_full[et] = full_clipped
+
+                sel = self._selected_grid_from_ug(ug)
+                if sel is not None and int(sel.n_cells) > 0:
+                    per_type_selected[et] = sel
+                    # Collect selected EIDs for complement split
+                    eids = sel.field_data.get('element_id_order')
+                    if eids is not None:
+                        eflat = np.asarray(eids).ravel()
+                        n = int(sel.n_cells)
+                        selected_eids_global.update(int(x) for x in eflat[:n])
+
+            # Draw complement (others) in BLUE, then selected in RED
+            # Complement ignores value filter but respects clipping (by definition) and is global complement of selection.
+            for et, full in per_type_full.items():
+                try:
+                    eids_full = np.asarray(full.field_data.get('element_id_order')).ravel()
+                    n = int(full.n_cells)
+                    keep_idx = [i for i, eid in enumerate(eids_full[:n]) if int(eid) not in selected_eids_global]
+                    if keep_idx:
+                        others = full.extract_cells(np.array(keep_idx, dtype=np.int64))
+                        if int(others.n_cells) > 0:
+                            self.plotter.add_mesh(
+                                others,
+                                color='blue',
+                                opacity=0.35,
+                                pickable=True,
+                                show_scalar_bar=False,
+                                **self._style_kwargs(),
+                            )
+                            # Track
+                            self._record_drawn(et, others)
+                except Exception:
+                    pass
+
+            for et, sel in per_type_selected.items():
+                try:
+                    self.plotter.add_mesh(
+                        sel,
+                        color='red',
+                        opacity=1.0,
+                        pickable=True,
+                        show_scalar_bar=False,
+                        **self._style_kwargs(),
+                    )
+                    self._record_drawn(et, sel)
+                except Exception:
+                    pass
+
+            self.plotter.add_axes()
+            if self.camera_state is None:
+                try:
+                    self.plotter.reset_camera()
+                except Exception:
+                    pass
+            else:
+                try:
+                    self.plotter.camera_position = self.camera_state
+                except Exception:
+                    pass
+            try:
+                self.plotter.render()
+            except Exception:
+                pass
+            self._notify_redraw()
+            return  # overlay handled
+
+        # ---- NORMAL PATH ----
         if self.current_result_name is None:
             self.draw_mesh_only()
         else:
             self.draw_with_result(self.current_result_name, self.current_comp_index)
-        
-        # Store current camera state before redrawing
+
         if self.plotter.camera_position is not None:
             self.camera_state = self.plotter.camera_position
-        
-        # draw_* will call _notify_redraw()
 
 
     def apply_cross_sections(self):
@@ -662,6 +1147,15 @@ class MeshViewer:
     def set_show_edges(self, show: bool):
         self.show_edges = bool(show)
         self.redraw_current()
+
+    def _style_kwargs(self):
+        style = 'wireframe' if str(self.render_mode).lower().startswith('wire') else 'surface'
+        if style == 'surface':
+            return dict(style='surface',
+                        show_edges=bool(self.show_edges),
+                        edge_color='black' if self.show_edges else None)
+        else:
+            return dict(style='wireframe')
 
     # ---------------------------
     # Grid building
@@ -691,10 +1185,6 @@ class MeshViewer:
             3: pv.CellType.TRIANGLE,
             2: pv.CellType.LINE,
         }.get(n, None)
-
-    def set_results(self, rd: Optional[MeshData.ResultData]):  # Changed ResultData to MeshData.ResultData
-        self.results = rd
-        self.redraw_current()
 
     @staticmethod
     def _hex20_reorder_to_vtk(ids: List[int]) -> List[int]:
@@ -784,20 +1274,34 @@ class MeshViewer:
     # Drawing
     # ---------------------------
     def draw_mesh_only(self):
+        
+        if not self.show_scalar_bar:
+            try:
+                if hasattr(self.plotter, "scalar_bars") and self.plotter.scalar_bars:
+                    for key in list(self.plotter.scalar_bars.keys()):
+                        try: self.plotter.remove_scalar_bar(key)
+                        except Exception: pass
+                else:
+                    self.plotter.remove_scalar_bar()
+            except Exception:
+                pass
+            
         if not self.mesh:
             return
         self.current_result_name = None
         self.plotter.clear()
         self._clear_highlight(clear_selections=True)
         self.grids = []
+        self._last_drawn = []
 
-        # self._last_drawn = []  # reset what's visible
         for et, es in self.mesh.elements.items():
             ug = self._build_grid_for_type(et, es, self.mesh.nodes)
             if ug is None:
                 continue
             clipped = self._apply_clipping(ug)
-            
+            clipped = self._apply_element_visibility_mask(clipped)
+            if clipped is None or int(clipped.n_cells) == 0:
+                continue
             self.plotter.add_mesh(
                 clipped,
                 color='lightblue',
@@ -806,6 +1310,7 @@ class MeshViewer:
                 **self._style_kwargs(),
             )
             self.grids.append(clipped)
+            self._record_drawn(et, clipped)
 
         self.plotter.add_axes()
         if self.camera_state is None:
@@ -822,13 +1327,25 @@ class MeshViewer:
             self.plotter.render()
         except Exception:
             pass
+        self._notify_redraw()
 
-        
-            #self.plotter.reset_camera()
-        #else:
-            #self.plotter.camera_position = self.camera_state
-        #self.plotter.render()
-        #self._notify_redraw()
+    def _apply_element_visibility_mask(self, grid: pv.UnstructuredGrid) -> Optional[pv.UnstructuredGrid]:
+        """Filter grid by self._element_keep_ids (global element IDs)."""
+        if self._element_keep_ids is None or grid is None or grid.n_cells == 0:
+            return grid
+        eids = grid.field_data.get('element_id_order')
+        if eids is None:
+            return grid
+        eids = np.asarray(eids).ravel()
+        # Keep indices whose element id is in the keep set
+        keep_idx = [i for i, eid in enumerate(eids[:int(grid.n_cells)]) if int(eid) in self._element_keep_ids]
+        if not keep_idx:
+            return None
+        try:
+            return grid.extract_cells(np.array(keep_idx, dtype=np.int64))
+        except Exception:
+            # graceful fallback: nothing
+            return None
 
     def map_and_add(self, ug: pv.UnstructuredGrid, ids: np.ndarray, vals: np.ndarray, label: str, etype: Optional[str] = None):
         # Decide point vs cell mapping
@@ -846,17 +1363,18 @@ class MeshViewer:
         # Fill scalars on the *unclipped* grid
         if target == 'point':
             if node_order is None:
-                # Nothing to map against => bail out safely
-                return
+                return  # nothing to map against
             order = node_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
             for i, nid in enumerate(order):
                 if nid in rm:
                     scal[i] = rm[nid]
             ug.point_data['results'] = scal
+            # make sure no stray cell array with same name exists
+            if 'results' in ug.cell_data:
+                del ug.cell_data['results']
         else:
             if elem_order is None:
-                # Nothing to map against => bail out safely
                 return
             order = elem_order.ravel().astype(int)
             scal = np.zeros(order.size, float)
@@ -864,14 +1382,78 @@ class MeshViewer:
                 if eid in rm:
                     scal[i] = rm[eid]
             ug.cell_data['results'] = scal
+            if 'results' in ug.point_data:
+                del ug.point_data['results']
 
-        # Apply clipping (keeps arrays in VTK filters)
+        # Apply clipping (keeps arrays in VTK filters; we propagate ID orders)
         clipped = self._apply_clipping(ug)
-        clipped = self._apply_result_filter(clipped)
-
-        # Skip if clipping produced an empty dataset
-        if clipped is None or (hasattr(clipped, 'n_cells') and int(clipped.n_cells) == 0) or (hasattr(clipped, 'n_points') and int(clipped.n_points) == 0):
+        if clipped is None:
             return
+
+        # Apply Safety element mask (by element ids) before value-thresholding
+        clipped = self._apply_element_visibility_mask(clipped)
+        if clipped is None:
+            return
+
+        # Now apply value-based filtering if any
+        clipped = self._apply_result_filter(clipped)
+        if clipped is None or int(clipped.n_cells) == 0 or int(clipped.n_points) == 0:
+            return
+
+        # ---------------- SANITIZE SCALARS ON THE CLIPPED DATASET ----------------
+        npt = int(clipped.n_points)
+        ncl = int(clipped.n_cells)
+
+        arr_p = clipped.point_data.get('results', None)
+        arr_c = clipped.cell_data.get('results', None)
+
+        def _trim_or_drop(arr, want_len):
+            if arr is None:
+                return None
+            a = np.asarray(arr).ravel()
+            if a.size == want_len:
+                return a
+            # if longer (common after clipping/filters), trim; if shorter/empty, drop
+            if a.size > want_len and want_len > 0:
+                return a[:want_len]
+            return None
+
+        fixed_p = _trim_or_drop(arr_p, npt)
+        fixed_c = _trim_or_drop(arr_c, ncl)
+
+        pref = target  # 'point' or 'cell' intended earlier
+
+        if pref == 'point':
+            if fixed_p is not None:
+                clipped.point_data['results'] = fixed_p
+                if 'results' in clipped.cell_data:
+                    del clipped.cell_data['results']
+            elif fixed_c is not None:
+                pref = 'cell'
+                clipped.cell_data['results'] = fixed_c
+                if 'results' in clipped.point_data:
+                    del clipped.point_data['results']
+            else:
+                if 'results' in clipped.point_data:
+                    del clipped.point_data['results']
+                if 'results' in clipped.cell_data:
+                    del clipped.cell_data['results']
+        else:  # pref == 'cell'
+            if fixed_c is not None:
+                clipped.cell_data['results'] = fixed_c
+                if 'results' in clipped.point_data:
+                    del clipped.point_data['results']
+            elif fixed_p is not None:
+                pref = 'point'
+                clipped.point_data['results'] = fixed_p
+                if 'results' in clipped.cell_data:
+                    del clipped.cell_data['results']
+            else:
+                if 'results' in clipped.point_data:
+                    del clipped.point_data['results']
+                if 'results' in clipped.cell_data:
+                    del clipped.cell_data['results']
+        # -------------------------------------------------------------------------
 
         # Determine color limits (if any)
         clim_vals = self._current_clim()  # may be None
@@ -879,8 +1461,8 @@ class MeshViewer:
         # Build kwargs (only include clim if present)
         draw_kwargs = dict(
             scalars='results',
-            preference=target,
-            show_scalar_bar=True,
+            preference=pref,
+            show_scalar_bar=self.show_scalar_bar,   # <-- add this line
             cmap=self.current_colormap,
             opacity=1.0,
             label=label,
@@ -890,36 +1472,15 @@ class MeshViewer:
         if clim_vals is not None:
             draw_kwargs['clim'] = clim_vals
 
-        # Ensure the 'results' array survived the clip and sizes match
-        try:
-            if target == 'point':
-                arr = clipped.point_data.get('results', None)
-                if arr is None:
-                    # Some odd backends may drop arrays—fall back to PyVista auto (no scalars)
-                    # but we prefer to keep the scalar bar; if dropped, reattach if length matches.
-                    base = ug.point_data.get('results', None)
-                    if base is not None and len(base) >= int(clipped.n_points):
-                        clipped.point_data['results'] = base[:int(clipped.n_points)]
-                    else:
-                        # Give up on scalars for this draw
-                        draw_kwargs.pop('scalars', None)
-            else:
-                arr = clipped.cell_data.get('results', None)
-                if arr is None:
-                    base = ug.cell_data.get('results', None)
-                    if base is not None and len(base) >= int(clipped.n_cells):
-                        clipped.cell_data['results'] = base[:int(clipped.n_cells)]
-                    else:
-                        draw_kwargs.pop('scalars', None)
-        except Exception:
-            # If anything goes sideways, drop scalars so at least geometry draws
+        # If there is no valid 'results' array left, drop scalar coloring entirely
+        if (pref == 'point' and 'results' not in clipped.point_data) or \
+           (pref == 'cell'  and 'results' not in clipped.cell_data):
             draw_kwargs.pop('scalars', None)
 
         # Final add_mesh with compatibility fallbacks
         try:
             self.plotter.add_mesh(clipped, **draw_kwargs)
         except TypeError as e:
-            # Older PyVista may not support 'clim'
             if 'clim' in draw_kwargs:
                 draw_kwargs.pop('clim', None)
                 self.plotter.add_mesh(clipped, **draw_kwargs)
@@ -932,13 +1493,11 @@ class MeshViewer:
                 warnings.warn(f"add_mesh failed for '{label}': {type(e).__name__}: {e}")
             except Exception:
                 pass
-            # Try drawing just the geometry so the app continues
             safe_kwargs = {k: v for k, v in draw_kwargs.items() if k not in ('scalars', 'clim')}
             self.plotter.add_mesh(clipped, **safe_kwargs)
 
         # Track what is visible for stats
         self._record_drawn(etype or label, clipped)
-
 
     def draw_with_result(self, name: str, comp_index: int = 0):
         if not (self.mesh and self.results):
@@ -1050,7 +1609,7 @@ class MeshViewer:
             self.plotter.render()
         except Exception:
             pass
-            
+
     def _is_point_on_clipping_plane(self, point: Tuple[float, float, float]) -> bool:
         if not self.clipping_axis or self.clipping_position is None or self.clipping_normal is None:
             return True
@@ -1272,6 +1831,32 @@ class MeshViewer:
         except Exception as e:
             print(f"Error clearing highlights: {e}")
 
+    # ---------------------------
+    # Helper mapping
+    # ---------------------------
+    def point_to_cell(self, point_array: np.ndarray) -> Optional[np.ndarray]:
+        """
+        Best-effort mapper: average point values per cell for the currently visible mesh.
+        Returns a concatenated per-cell array aligned with the current draw order.
+        """
+        if not self._last_drawn:
+            return None
+        out_parts: list[np.ndarray] = []
+        for _, grid in self._last_drawn:
+            if grid is None or grid.n_points == 0 or grid.n_cells == 0:
+                continue
+            tmp = grid.copy(deep=True)
+            try:
+                tmp.point_data['__tmp__'] = np.asarray(point_array)[:int(tmp.n_points)]
+                ctmp = tmp.point_data_to_cell_data(pass_point_data=False)
+                arr = np.asarray(ctmp.cell_data['__tmp__']).ravel()
+                out_parts.append(arr)
+            except Exception:
+                return None
+        if not out_parts:
+            return None
+        return np.concatenate(out_parts)
+
 # =======================
 # Repository for models/results
 # =======================
@@ -1327,6 +1912,44 @@ class ModelRepository:
 # =======================
 # ModelVisualizer (UI integration)
 # =======================
+
+
+# --- Helper dialog for manual criterion --------------------------------------
+from PySide6.QtWidgets import (
+    QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QDoubleSpinBox
+)
+
+class ManualCriterionDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Manual Criterion")
+
+        self.name_edit = QLineEdit(self)
+        self.value_spin = QDoubleSpinBox(self)
+        self.value_spin.setRange(-1e12, 1e12)
+        self.value_spin.setDecimals(6)
+        self.value_spin.setSingleStep(0.1)
+        self.value_spin.setValue(1.0)
+
+        form = QFormLayout(self)
+        form.addRow("User name:", self.name_edit)
+        form.addRow("Constant value:", self.value_spin)
+
+        btns = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, parent=self)
+        btns.accepted.connect(self.accept)
+        btns.rejected.connect(self.reject)
+        form.addRow(btns)
+
+    @property
+    def user_name(self) -> str:
+        return self.name_edit.text().strip()
+
+    @property
+    def static_value(self) -> float:
+        return float(self.value_spin.value())
+
+
+# --- Modified ModelVisualizer -------------------------------------------------
 class ModelVisualizer:
     ROLE_KIND = Qt.UserRole + 1
     ROLE_KEY  = Qt.UserRole + 2
@@ -1378,6 +2001,9 @@ class ModelVisualizer:
         if self.chk_edges:
             self.chk_edges.toggled.connect(self._set_show_edges)
 
+        self.chk_colorbar = getattr(parent, 'showColotBarCheck', None)  # your checkbox
+        if self.chk_colorbar:
+            self.chk_colorbar.toggled.connect(self._on_toggle_colorbar)
         # View buttons
         self.btn_xy_view  = getattr(parent, 'xyView', None)
         self.btn_yx_view  = getattr(parent, 'yxView', None)
@@ -1411,7 +2037,14 @@ class ModelVisualizer:
         if self.btn_toggle_picking:
             self.btn_toggle_picking.clicked.connect(self._on_toggle_picking)
 
-        # Optional “visible” UI bits
+        
+        self.chk_threshold = getattr(parent, 'showThresholdCheck', None)
+        if self.chk_threshold:
+            self.chk_threshold.toggled.connect(self._on_toggle_threshold_overlay)
+
+        # If you also have the colorbar checkbox:
+        self.chk_colorbar = getattr(parent, 'showColotBarCheck', None)
+                # Optional “visible” UI bits
         self.visible_elements_label: QLabel      = getattr(parent, 'visibleElementsLabel', None)
         self.visible_nodes_label: QLabel         = getattr(parent, 'visibleNodesLabel', None)
         self.visible_table: QTableWidget         = getattr(parent, 'visibleTable', None)
@@ -1468,7 +2101,27 @@ class ModelVisualizer:
             self.filter_low_spin.valueChanged.connect(self._on_filter_values_changed)
         if self.filter_high_spin and hasattr(self.filter_high_spin, 'valueChanged'):
             self.filter_high_spin.valueChanged.connect(self._on_filter_values_changed)
-        # ----------------------------------
+
+        # ==== SAFETY MODE ADDITIONS =========================================
+        # Registry for user-defined static criteria (name -> np.ndarray per cell)
+        self.static_criteria: Dict[str, np.ndarray] = {}
+        # Cache of currently available dynamic result names for the active model
+        self._dynamic_result_names: List[str] = []
+        # Keep full option lists (without "Manual…") so we can rebuild easily
+        self._criteria_all_options: List[str] = []
+
+        # Local signals wiring
+        if self.criteria1_combo:
+            self.criteria1_combo.currentTextChanged.connect(lambda _: self._on_criteria_changed(which=1))
+            # NEW: open Manual dialog when selected
+            self.criteria1_combo.currentTextChanged.connect(lambda t: self._on_criteria_manual_guard(1, t))
+        if self.criteria2_combo:
+            self.criteria2_combo.currentTextChanged.connect(lambda _: self._on_criteria_changed(which=2))
+            # NEW: open Manual dialog when selected
+            self.criteria2_combo.currentTextChanged.connect(lambda t: self._on_criteria_manual_guard(2, t))
+        if self.safety_spin and hasattr(self.safety_spin, 'valueChanged'):
+            self.safety_spin.valueChanged.connect(lambda *_: self._apply_safety_filter_if_active())
+        # ====================================================================
 
         # Build viewers
         self.selection_combo: QComboBox = getattr(parent, 'selectionComboBox', None)
@@ -1476,15 +2129,152 @@ class ModelVisualizer:
             self.selection_combo.currentIndexChanged.connect(self._on_selection_mode_changed)
         QTimer.singleShot(0, self._init_viewers)
 
-        # Initialize filter UI state
-        if self.filter_mode_combo:
-            self._on_filter_mode_changed(self.filter_mode_combo.currentText())
+    def _on_toggle_threshold_overlay(self, checked: bool):
+        """
+        When ON: show filtered elements in RED, others in BLUE, hide colorbar.
+        Also uncheck the colorbar checkbox (it has no meaning in this mode).
+        When OFF: return to normal rendering.
+        """
+        # Turn off colorbar UI & viewer flag when overlay is on
+        if checked and getattr(self, 'chk_colorbar', None):
+            try:
+                self.chk_colorbar.blockSignals(True)
+                self.chk_colorbar.setChecked(False)
+                self.chk_colorbar.blockSignals(False)
+            except Exception:
+                pass
+
+        # Apply to viewers
+        for v in (getattr(self, 'left_view', None),
+                getattr(self, 'right_view', None) if getattr(self, 'right_container', None) and self.right_container.isVisible() else None):
+            if not v:
+                continue
+            try:
+                v.set_threshold_overlay(bool(checked))
+            except Exception:
+                pass
+
+        # Render
+        try:
+            if getattr(self, 'left_plotter', None):
+                self.left_plotter.render()
+            if getattr(self, 'right_plotter', None) and self.right_container.isVisible():
+                self.right_plotter.render()
+        except Exception:
+            pass
+
+    def _on_toggle_colorbar(self, checked: bool):
+        """Checkbox handler to show/hide scalar bar(s)."""
+        if getattr(self, 'left_view', None):
+            try:
+                self.left_view.set_show_scalar_bar(bool(checked))
+            except Exception:
+                pass
+        if getattr(self, 'right_view', None) and getattr(self, 'right_container', None) and self.right_container.isVisible():
+            try:
+                self.right_view.set_show_scalar_bar(bool(checked))
+            except Exception:
+                pass
+        # Optional UI refresh
+        try:
+            if getattr(self, 'left_plotter', None):
+                self.left_plotter.render()
+            if getattr(self, 'right_plotter', None) and self.right_container.isVisible():
+                self.right_plotter.render()
+        except Exception:
+            pass
+
+    def _reset_safety_to_show_all(self):
+        """Clear the Safety (element-ID) mask and show all elements again, staying in Safety mode."""
+        lv = getattr(self, 'left_view', None)
+        rv = getattr(self, 'right_view', None)
+
+        for v in (lv, rv):
+            if not v:
+                continue
+            try:
+                # Clear any element-visibility mask (Safety)
+                if hasattr(v, 'clear_visibility_mask'):
+                    v.clear_visibility_mask()
+                # Make sure value filter is off while in Safety
+                v.set_filter('off', None, None)
+                v.redraw_current()
+            except Exception:
+                pass
+
+        try:
+            if lv:
+                self._refresh_visible_tables(lv.visible_merged(), lv.visible_info())
+                self._update_info_widgets(lv)
+            if getattr(self, 'left_plotter', None):
+                self.left_plotter.render()
+        except Exception:
+            pass
+
+        self._status("Safety: reset to all elements.")
+
+
+
+    def _ensure_active_result_for_value_filter(self) -> bool:
+        """
+        Ensure left_view has an active scalar field so Between/Above/Below can threshold.
+        Returns True if a result is active after this call, else False.
+        """
+        lv = getattr(self, 'left_view', None)
+        if lv is None or getattr(lv, 'mesh', None) is None:
+            return False
+
+        # Already have an active result?
+        if getattr(lv, 'current_result_name', None):
+            return True
+
+        # Try current selection in the results combo
+        if getattr(self, "results_combo", None) and self.results_combo.currentIndex() > 0:
+            disp = self.results_combo.currentText()
+            tup = self._result_lookup.get(disp)
+            if tup:
+                mname, fpath, sname = tup
+                entry = self.repo.models.get(mname)
+                if entry:
+                    rd = entry.results.get(fpath)
+                    if rd:
+                        lv.set_mesh(entry.mesh)
+                        lv.set_results(rd)
+                        lv.draw_with_result(sname, 0)
+                        self._set_current_result_key(mname, fpath, sname)
+                        return True
+
+        # Fallback: pick the first available result under the current model
+        it = self._current_selection()
+        while it and it.data(0, self.ROLE_KIND) != 'model':
+            it = it.parent()
+        entry = None
+        if it:
+            entry = self.repo.models.get(it.data(0, self.ROLE_KEY))
+        elif len(self.repo.models) == 1:
+            entry = next(iter(self.repo.models.values()))
+
+        if not entry or not entry.results:
+            return False
+
+        fpath, rd = next(iter(entry.results.items()))
+        names = rd.names()
+        if not names:
+            return False
+
+        sname = names[0]
+        lv.set_mesh(entry.mesh)
+        lv.set_results(rd)
+        lv.draw_with_result(sname, 0)
+        self._set_current_result_key(entry.name, fpath, sname)
+        return True
+
+
 
     # ---------------------------------------------------
     # Helpers for UI enable/disable with visible greying
     # ---------------------------------------------------
     def _set_widget_enabled(self, w, enabled: bool):
-        """Disable/enable and enforce disabled appearance even under global stylesheets."""
         if not w:
             return
         w.setEnabled(enabled)
@@ -1514,7 +2304,6 @@ class ModelVisualizer:
         return self._current_result_key
 
     def _remember_initial_range_from_stats(self):
-        """Remember unfiltered (full) stats for current result (left pane)."""
         key = self._get_current_result_key()
         if not key:
             return
@@ -1523,6 +2312,19 @@ class ModelVisualizer:
             stats = self.left_view.current_result_stats()
         if stats:
             self._initial_filter_ranges[key] = (float(stats['min']), float(stats['max']))
+
+    # ---------------------------------------------------
+    # ==== SAFETY MODE: public helpers ======================================
+    def register_static_criterion(self, name: str, values: np.ndarray):
+        if not isinstance(values, np.ndarray):
+            values = np.asarray(values)
+        self.static_criteria[name] = values
+        self._refresh_criteria_options()  # will noop if combos are not visible
+
+    def unregister_static_criterion(self, name: str):
+        self.static_criteria.pop(name, None)
+        self._refresh_criteria_options()
+    # =======================================================================
 
     # ---------------------------------------------------
     # Picking
@@ -1703,6 +2505,9 @@ class ModelVisualizer:
             self._update_results_combo(entry)
             self._update_info_widgets(self.left_view)
             self._apply_filter_off()
+
+            # SAFETY: refresh dynamic result options
+            self._refresh_criteria_options()
             return
 
         tup = self._result_lookup.get(text)
@@ -1720,11 +2525,9 @@ class ModelVisualizer:
         self.left_view.set_results(rd)
         self.left_view.draw_with_result(set_name, 0)
 
-        # Track current result & remember initial full range
         self._set_current_result_key(model_name, file_path, set_name)
         self._remember_initial_range_from_stats()
 
-        # Mirror auto color range into spin boxes
         if getattr(self, 'spin_min', None) and getattr(self, 'spin_max', None):
             stats = self.left_view.visible_result_stats() or self.left_view.current_result_stats()
             if stats:
@@ -1732,10 +2535,12 @@ class ModelVisualizer:
                 self.spin_min.blockSignals(True); self.spin_min.setValue(float(stats['min'])); self.spin_min.blockSignals(False)
                 self.spin_max.blockSignals(True); self.spin_max.setValue(float(stats['max'])); self.spin_max.blockSignals(False)
 
-        # Seed & apply filter
         self._seed_filter_range_from_stats()
         self._apply_current_filter_to_view()
         self._update_info_widgets(self.left_view)
+
+        # SAFETY: refresh dynamic result options
+        self._refresh_criteria_options()
 
     # ---------------------------------------------------
     # Viewers
@@ -1804,7 +2609,14 @@ class ModelVisualizer:
         self.right_container.setVisible(False)
         self.right_view = MeshViewer(self.right_plotter)
         self.splitter.setSizes([1, 0])
-
+        
+        if getattr(self, 'filter_mode_combo', None):
+            try:
+                self._on_filter_mode_changed(self.filter_mode_combo.currentText())
+            except Exception:
+                pass
+            
+            
         try:
             parent_layout = self.split_host.parentWidget().layout()
             if isinstance(parent_layout, QBoxLayout):
@@ -1896,7 +2708,7 @@ class ModelVisualizer:
         it.setExpanded(True)
         return it
 
-    def _add_result_items(self, parent_item: QTreeWidgetItem, model: ModelEntry, file_name: str, rd: MeshData.ResultData):
+    def _add_result_items(self, parent_item: QTreeWidgetItem, model: ModelEntry, file_name: str, rd: 'MeshData.ResultData'):
         group = QTreeWidgetItem([Path(file_name).name, 'ResultFile'])
         group.setData(0, self.ROLE_KIND, 'result-file')
         group.setData(0, self.ROLE_KEY,  f"{model.name}|{file_name}")
@@ -1941,11 +2753,12 @@ class ModelVisualizer:
             self.tree.setCurrentItem(item)
 
             self._apply_filter_off()
+            self._refresh_criteria_options()  # SAFETY refresh
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self.parent, "DAT error", str(e))
     
-    def _choose_target_model(self) -> Optional[ModelEntry]:
+    def _choose_target_model(self) -> Optional['ModelEntry']:
         it = self._current_selection()
         if it and it.data(0, self.ROLE_KIND) in ('model', 'result-file', 'result'):
             while it and it.data(0, self.ROLE_KIND) != 'model':
@@ -1977,6 +2790,7 @@ class ModelVisualizer:
                 self._add_result_items(model_item, model, p, rd)
             model_item.setExpanded(True)
             self._status(f"Added {len(paths)} result file(s) to {model.name}")
+            self._refresh_criteria_options()  # SAFETY refresh
         except Exception as e:
             traceback.print_exc()
             QMessageBox.critical(self.parent, "HDF5 error", str(e))
@@ -2036,6 +2850,7 @@ class ModelVisualizer:
             self._activate_split(False)
             self._status(f"Showing mesh: {model_name}")
             self._apply_filter_off()
+            self._refresh_criteria_options()  # SAFETY
             return
 
         if kind == 'result':
@@ -2065,6 +2880,7 @@ class ModelVisualizer:
             self._update_info_widgets(self.left_view)
             self._activate_split(False)
             self._status(f"Showing: {model_name} -> {Path(file_path).name} / {set_name}")
+            self._refresh_criteria_options()  # SAFETY
             return
 
         if kind == 'result-file':
@@ -2194,7 +3010,7 @@ class ModelVisualizer:
     # ---------------------------------------------------
     # Info widgets
     # ---------------------------------------------------
-    def _collect_result_names(self, entry: ModelEntry) -> List[Tuple[str,str,str,str]]:
+    def _collect_result_names(self, entry: 'ModelEntry') -> List[Tuple[str,str,str,str]]:
         items = []
         for fpath, rd in entry.results.items():
             base = Path(fpath).name
@@ -2203,7 +3019,7 @@ class ModelVisualizer:
                 items.append((disp, entry.name, fpath, set_name))
         return items
 
-    def _update_results_combo(self, entry: ModelEntry):
+    def _update_results_combo(self, entry: 'ModelEntry'):
         if not self.results_combo:
             return
         self.results_combo.blockSignals(True)
@@ -2221,7 +3037,7 @@ class ModelVisualizer:
         else:
             self.results_combo.setCurrentIndex(0)
 
-    def _update_info_widgets(self, viewer: MeshViewer):
+    def _update_info_widgets(self, viewer: 'MeshViewer'):
         from PySide6.QtGui import QStandardItemModel, QStandardItem
         from PySide6.QtWidgets import QHeaderView
 
@@ -2256,6 +3072,7 @@ class ModelVisualizer:
                 f"{rstats['mean']:.6g}",
                 rstats.get("colormap", ""),
             ]
+
 
         model = QStandardItemModel(1, len(headers), self.info_table)
         model.setHorizontalHeaderLabels(headers)
@@ -2293,7 +3110,6 @@ class ModelVisualizer:
                 self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
 
     def _on_manual_range_changed(self, *args):
-        """User changed the color range spins -> keep filter spins in lockstep (when used)."""
         if not (hasattr(self, 'left_view') and self.left_view and self.spin_min and self.spin_max):
             return
 
@@ -2335,7 +3151,6 @@ class ModelVisualizer:
     # Filter handlers (explicit-bounds-first logic)
     # ---------------------------------------------------
     def _seed_filter_range_from_stats(self):
-        """Auto-fill filter low/high from active result stats (prefer visible stats)."""
         if not (self.filter_low_spin and self.filter_high_spin):
             return
         stats = None
@@ -2347,75 +3162,58 @@ class ModelVisualizer:
             self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(hi); self.filter_high_spin.blockSignals(False)
 
     def _apply_current_filter_to_view(self):
-        """Apply filter, force redraw, then set color-range with explicit bounds when present."""
+        """
+        Apply Between/Above/Below range filters without clearing any active Safety mask.
+        If no scalar is active yet, try to activate one.
+        """
         mode = (self.filter_mode_combo.currentText() if self.filter_mode_combo else 'between').lower()
+
+        # Safety handled elsewhere
+        if mode == 'safety':
+            self._apply_safety_filter_if_active()
+            return
+
+        lv = getattr(self, 'left_view', None)
+        if lv is None:
+            return  # viewers not ready yet
+
+        # Make sure a scalar is active; otherwise thresholding does nothing.
+        if not self._ensure_active_result_for_value_filter():
+            lv.redraw_current()
+            return
+
         lo = float(self.filter_low_spin.value())  if self.filter_low_spin  else None
         hi = float(self.filter_high_spin.value()) if self.filter_high_spin else None
 
-        if mode == 'safety':
-            mode = 'off'  # placeholder until safety is implemented
-
-        # Which bounds are active for this mode?
         uses_low  = mode in ('between', 'above')
         uses_high = mode in ('between', 'below')
-        if not uses_low:
-            lo = None
-        if not uses_high:
-            hi = None
+        if not uses_low:  lo = None
+        if not uses_high: hi = None
 
-        # 1) Apply filter
-        if getattr(self, 'left_view', None):
-            self.left_view.set_filter(mode, lo, hi)
-        if getattr(self, 'right_view', None) and self.right_container.isVisible():
-            self.right_view.set_filter(mode, lo, hi)
-
-        # 2) Force redraw so visible stats represent filtered subset
+        lv.set_filter(mode, lo, hi)
         try:
-            if hasattr(self, 'left_view'):  self.left_view.redraw_current()
-            if self.right_container.isVisible() and hasattr(self, 'right_view'):
-                self.right_view.redraw_current()
+            lv.redraw_current()
         except Exception:
             pass
 
-        # 3) Decide mapper min/max:
-        #    Prefer the explicit filter bounds when active; else use visible stats.
-        vmin = None; vmax = None
-        stats = None
-        if getattr(self, 'left_view', None):
-            stats = self.left_view.visible_result_stats()
+        # Sync color limits to visible stats
+        vmin = vmax = None
+        stats = lv.visible_result_stats()
+        if uses_low  and lo is not None:  vmin = float(lo)
+        elif stats:                       vmin = float(stats['min'])
+        if uses_high and hi is not None:  vmax = float(hi)
+        elif stats:                       vmax = float(stats['max'])
 
-        if uses_low and lo is not None:
-            vmin = float(lo)
-        elif stats:
-            vmin = float(stats['min'])
+        if vmin is not None and getattr(self, 'spin_min', None):
+            self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
+        if vmax is not None and getattr(self, 'spin_max', None):
+            self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
 
-        if uses_high and hi is not None:
-            vmax = float(hi)
-        elif stats:
-            vmax = float(stats['max'])
-
-        # 4) Keep BOTH widget pairs in sync so low=min and high=max visibly match
-        if vmin is not None:
-            if self.spin_min:
-                self.spin_min.blockSignals(True); self.spin_min.setValue(vmin); self.spin_min.blockSignals(False)
-            if uses_low and self.filter_low_spin:
-                self.filter_low_spin.blockSignals(True); self.filter_low_spin.setValue(vmin); self.filter_low_spin.blockSignals(False)
-
-        if vmax is not None:
-            if self.spin_max:
-                self.spin_max.blockSignals(True); self.spin_max.setValue(vmax); self.spin_max.blockSignals(False)
-            if uses_high and self.filter_high_spin:
-                self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(vmax); self.filter_high_spin.blockSignals(False)
-
-        # 5) Apply mapper range manually and render
         try:
             if vmin is not None and vmax is not None:
-                self.left_view.set_color_range(vmin, vmax, auto=False)
-                if self.right_container.isVisible():
-                    self.right_view.set_color_range(vmin, vmax, auto=False)
-            if hasattr(self, 'left_plotter'):  self.left_plotter.render()
-            if self.right_container.isVisible() and hasattr(self, 'right_plotter'):
-                self.right_plotter.render()
+                lv.set_color_range(vmin, vmax, auto=False)
+            if getattr(self, 'left_plotter', None):
+                self.left_plotter.render()
         except Exception:
             pass
 
@@ -2423,7 +3221,6 @@ class ModelVisualizer:
         mode = (text or '').lower()
         self._last_filter_mode_text = text or ""
 
-        # Enable/disable inputs with visible greying
         self._set_widget_enabled(self.filter_low_spin,  mode in ('between', 'above'))
         self._set_widget_enabled(self.filter_high_spin, mode in ('between', 'below'))
 
@@ -2432,35 +3229,473 @@ class ModelVisualizer:
         self._set_widget_enabled(self.criteria2_combo, safety_on)
         self._set_widget_enabled(self.safety_spin,     safety_on)
 
-        # Seed range and apply
+        if safety_on:
+            self._refresh_criteria_options()
+            self._apply_safety_filter_if_active()
+            return
+
         self._seed_filter_range_from_stats()
         self._apply_current_filter_to_view()
 
     def _on_filter_mode_activated(self, *args):
-        """Fires even when the same item is reselected. Handle 'Between' reset."""
+        """
+        Called when the user picks an item in the filter-mode combo — even if it's the same one.
+        - Re-selecting 'Between' resets low/high to the initial full range (your old behavior).
+        - Re-selecting 'Safety' clears the element-ID mask and shows all elements again.
+        """
         if not self.filter_mode_combo:
             return
-        text = self.filter_mode_combo.currentText() or ""
-        if text.lower() == 'between' and self._last_filter_mode_text.lower() == 'between':
+
+        text = (self.filter_mode_combo.currentText() or "")
+        cur  = text.lower()
+        last = (self._last_filter_mode_text or "").lower()
+
+        # Re-select 'Between' -> restore initial full range
+        if cur == 'between' and last == 'between':
             key = self._get_current_result_key()
-            if key and key in self._initial_filter_ranges:
+            if key and key in getattr(self, '_initial_filter_ranges', {}):
                 lo, hi = self._initial_filter_ranges[key]
                 if self.filter_low_spin:
                     self.filter_low_spin.blockSignals(True);  self.filter_low_spin.setValue(lo);  self.filter_low_spin.blockSignals(False)
                 if self.filter_high_spin:
                     self.filter_high_spin.blockSignals(True); self.filter_high_spin.setValue(hi); self.filter_high_spin.blockSignals(False)
                 self._apply_current_filter_to_view()
+            self._last_filter_mode_text = text
+            return
+
+        # NEW: Re-select 'Safety' -> clear mask and show everything
+        if cur == 'safety' and last == 'safety':
+            self._reset_safety_to_show_all()
+            # keep mode as 'Safety' but with no mask; user can select criteria again if they want
+            self._last_filter_mode_text = text
+            return
+
+        # Default path (first time picking a mode or switching between modes)
         self._last_filter_mode_text = text
+        # For Safety, _on_filter_mode_changed will call _apply_safety_filter_if_active.
+        # For others, apply range filter as usual.
+        if cur == 'safety':
+            self._apply_safety_filter_if_active()
+        else:
+            self._apply_current_filter_to_view()
+
 
     def _on_filter_values_changed(self, *args):
-        """User changed the filter spins -> apply & sync color range."""
         self._apply_current_filter_to_view()
 
     def _apply_filter_off(self):
         if getattr(self, 'left_view', None):
             self.left_view.set_filter('off', None, None)
+            for meth in ('clear_boolean_mask','clear_visibility_mask','clear_custom_filters','clear_filter'):
+                if hasattr(self.left_view, meth):
+                    try: getattr(self.left_view, meth)()
+                    except Exception: pass
         if getattr(self, 'right_view', None) and self.right_container.isVisible():
             self.right_view.set_filter('off', None, None)
+            for meth in ('clear_boolean_mask','clear_visibility_mask','clear_custom_filters','clear_filter'):
+                if hasattr(self.right_view, meth):
+                    try: getattr(self.right_view, meth)()
+                    except Exception: pass
+
+    # ---------------------------------------------------
+    # ==== SAFETY MODE: core logic =================================================
+    def _refresh_criteria_options(self):
+        """Build the union of static criteria + dynamic result names for the current model."""
+        if not (self.criteria1_combo and self.criteria2_combo):
+            return
+
+        # Dynamic result names: collect unique set names available under the currently shown model
+        self._dynamic_result_names = self._gather_dynamic_result_names_for_current_model()
+
+        # Combine (real options only; 'Manual…' appended later)
+        base_opts = sorted(set(list(self.static_criteria.keys()) + self._dynamic_result_names))
+        self._criteria_all_options = base_opts
+
+        def repopulate(combo: QComboBox, forbidden: Optional[str]=None):
+            prev = combo.currentText()
+            combo.blockSignals(True)
+            combo.clear()
+            allowed = [name for name in base_opts if (not forbidden or name != forbidden)]
+
+            if not allowed:
+                combo.addItem("(no criteria available)")
+                combo.setEnabled(False)
+            else:
+                combo.setEnabled(True)
+                for name in allowed:
+                    combo.addItem(name)
+
+            # Always append 'Manual…' at the end
+            combo.addItem("Manual…")
+
+            # try to restore previous selection
+            if prev and (prev in allowed or prev == "Manual…"):
+                idx = combo.findText(prev)
+                if idx >= 0:
+                    combo.setCurrentIndex(idx)
+            else:
+                combo.setCurrentIndex(0)
+            combo.blockSignals(False)
+
+        # Mutual exclusion (ignore 'Manual…' if it was selected)
+        forbid1 = self.criteria2_combo.currentText()
+        forbid2 = self.criteria1_combo.currentText()
+        if forbid1 == "Manual…":
+            forbid1 = None
+        if forbid2 == "Manual…":
+            forbid2 = None
+
+        repopulate(self.criteria1_combo, forbidden=forbid1)
+        repopulate(self.criteria2_combo, forbidden=forbid2)
+
+        # If both ended up equal (and not 'Manual…'), adjust #2
+        if self.criteria1_combo.isEnabled() and self.criteria2_combo.isEnabled():
+            t1 = self.criteria1_combo.currentText()
+            t2 = self.criteria2_combo.currentText()
+            if t1 == t2 and t1 != "Manual…" and self.criteria2_combo.count() > 1:
+                self.criteria2_combo.blockSignals(True)
+                # pick the first different real option
+                for i in range(self.criteria2_combo.count()):
+                    ti = self.criteria2_combo.itemText(i)
+                    if ti not in (t1, "(no criteria available)"):
+                        self.criteria2_combo.setCurrentIndex(i)
+                        break
+                self.criteria2_combo.blockSignals(False)
+
+        # Keep Manual… as last item for both
+        self._append_manual_option_if_missing()
+
+    def _on_criteria_changed(self, which: int):
+        """Update the opposite combo so the selected item disappears there, then re-apply."""
+        if not (self.criteria1_combo and self.criteria2_combo):
+            return
+        if not (self.criteria1_combo.isEnabled() and self.criteria2_combo.isEnabled()):
+            return
+
+        if which == 1:
+            chosen = self.criteria1_combo.currentText()
+            self._rebuild_combo_excluding(self.criteria2_combo, chosen)
+        else:
+            chosen = self.criteria2_combo.currentText()
+            self._rebuild_combo_excluding(self.criteria1_combo, chosen)
+
+        # If both equal after rebuild (e.g., only one option), try to shift #2.
+        if self.criteria1_combo.currentText() == self.criteria2_combo.currentText() and self.criteria2_combo.count() > 1:
+            self.criteria2_combo.blockSignals(True)
+            self.criteria2_combo.setCurrentIndex(1)
+            self.criteria2_combo.blockSignals(False)
+
+        self._apply_safety_filter_if_active()
+
+    def _rebuild_combo_excluding(self, combo: QComboBox, forbidden: Optional[str]):
+        cur = combo.currentText()
+        combo.blockSignals(True)
+        combo.clear()
+
+        # Use the last-built real options; then append Manual…
+        allowed = [name for name in self._criteria_all_options if (not forbidden or name != forbidden)]
+        if not allowed:
+            combo.addItem("(no criteria available)")
+            combo.setEnabled(False)
+        else:
+            combo.setEnabled(True)
+            for name in allowed:
+                combo.addItem(name)
+
+        combo.addItem("Manual…")
+
+        # try to keep previous if still valid
+        if cur and (cur in allowed or cur == "Manual…"):
+            idx = combo.findText(cur)
+            if idx >= 0:
+                combo.setCurrentIndex(idx)
+        else:
+            combo.setCurrentIndex(0)
+        combo.blockSignals(False)
+
+    # --- in class ModelVisualizer -------------------------------------------------
+    def _apply_safety_filter_if_active(self):
+        """Apply 0 < C1/C2 < SF and keep that element-ID mask in the viewer."""
+        if (self.filter_mode_combo is None) or (self.filter_mode_combo.currentText().lower() != 'safety'):
+            return
+        lv = getattr(self, 'left_view', None)
+        if lv is None or getattr(lv, 'mesh', None) is None:
+            return
+
+        if not (self.criteria1_combo and self.criteria2_combo and self.safety_spin):
+            return
+
+        name1 = (self.criteria1_combo.currentText() or "").strip()
+        name2 = (self.criteria2_combo.currentText() or "").strip()
+        if (not name1) or (not name2) or "(no criteria" in name1 or "(no criteria" in name2:
+            return
+        if name1 == "Manual…" or name2 == "Manual…":
+            return
+
+        # Convert Manual/static picks to constants; dynamic names stay as names
+        const1 = const2 = None
+        if hasattr(self, 'static_criteria') and name1 in self.static_criteria:
+            a = np.asarray(self.static_criteria[name1]).ravel()
+            const1 = float(a[0]) if a.size else None
+            name1 = None
+        if hasattr(self, 'static_criteria') and name2 in self.static_criteria:
+            a = np.asarray(self.static_criteria[name2]).ravel()
+            const2 = float(a[0]) if a.size else None
+            name2 = None
+
+        # Ensure ResultData includes any dynamic fields we need
+        need = [n for n in (name1, name2) if n]
+        if need:
+            it = self._current_selection()
+            while it and it.data(0, self.ROLE_KIND) != 'model':
+                it = it.parent()
+            entry = None
+            if it:
+                entry = self.repo.models.get(it.data(0, self.ROLE_KEY))
+            elif len(self.repo.models) == 1:
+                entry = next(iter(self.repo.models.values()))
+
+            def rd_has_all(rd, names):
+                try:
+                    return all(n in set(rd.names()) for n in names)
+                except Exception:
+                    return False
+
+            if entry:
+                ok = bool(lv.results and rd_has_all(lv.results, need))
+                if not ok:
+                    for rd in entry.results.values():
+                        if rd_has_all(rd, need):
+                            lv.set_results(rd)
+                            break
+                    else:
+                        self._status("Safety: selected criteria are not in the same results file.")
+                        return
+
+        # Apply mask; color by C2 if dynamic (else by C1 if dynamic)
+        sf = float(self.safety_spin.value())
+        color_by = name2 if name2 else (name1 if name1 else None)
+
+        lv.apply_ratio_safety_filter(
+            c1_name=name1,
+            c2_name=name2,
+            safety_factor=sf,
+            c1_comp=0,
+            c2_comp=0,
+            c1_constant=const1,
+            c2_constant=const2,
+            aggregate="mean",
+            color_by=color_by,
+            color_comp=0,
+        )
+
+        # Refresh UI
+        try:
+            self._refresh_visible_tables(lv.visible_merged(), lv.visible_info())
+            self._update_info_widgets(lv)
+            if getattr(self, 'left_plotter', None):
+                self.left_plotter.render()
+        except Exception:
+            pass
+
+
+    # ---- SAFETY: data access plumbing -------------------------------------
+    def _gather_dynamic_result_names_for_current_model(self) -> List[str]:
+        names: List[str] = []
+        it = self._current_selection()
+        if it and it.data(0, self.ROLE_KIND) in ('model', 'result-file', 'result'):
+            while it and it.data(0, self.ROLE_KIND) != 'model':
+                it = it.parent()
+        if not it and len(self.repo.models) == 1:
+            m = next(iter(self.repo.models.values()))
+            for fpath, rd in m.results.items():
+                try:
+                    names.extend(list(rd.names()))
+                except Exception:
+                    pass
+            return sorted(set(names))
+        if not it:
+            return []
+
+        model_name = it.data(0, self.ROLE_KEY)
+        entry = self.repo.models.get(model_name)
+        if not entry:
+            return []
+
+        for fpath, rd in entry.results.items():
+            try:
+                names.extend(list(rd.names()))
+            except Exception:
+                pass
+        return sorted(set(names))
+
+    def _fetch_criterion_array(self, name: str) -> Optional[np.ndarray]:
+        # Static first
+        if name in self.static_criteria:
+            return self.static_criteria[name]
+
+        # Dynamic: search under current model
+        it = self._current_selection()
+        if it and it.data(0, self.ROLE_KIND) in ('model', 'result-file', 'result'):
+            while it and it.data(0, self.ROLE_KIND) != 'model':
+                it = it.parent()
+        entry = None
+        if it:
+            entry = self.repo.models.get(it.data(0, self.ROLE_KEY))
+        elif len(self.repo.models) == 1:
+            entry = next(iter(self.repo.models.values()))
+        if entry is None:
+            return None
+
+        for fpath, rd in entry.results.items():
+            try:
+                if hasattr(rd, 'get_array'):
+                    arr = rd.get_array(name)
+                    if arr is not None and not callable(arr):
+                        return np.asarray(arr)
+                rs = getattr(rd, 'result_sets', None)
+                if isinstance(rs, dict) and name in rs:
+                    candidate = rs[name]
+                    if hasattr(candidate, 'values') and not callable(candidate.values):
+                        return np.asarray(candidate.values)
+                    if hasattr(candidate, 'cell_data') and isinstance(candidate.cell_data, dict):
+                        for k in (name, 'values', 'data'):
+                            if k in candidate.cell_data and not callable(candidate.cell_data[k]):
+                                return np.asarray(candidate.cell_data[k])
+                        if len(candidate.cell_data):
+                            val = next(iter(candidate.cell_data.values()))
+                            if not callable(val):
+                                return np.asarray(val)
+                if hasattr(rd, 'array_for'):
+                    try:
+                        arr = rd.array_for(name, on='cells')
+                        if arr is not None and not callable(arr):
+                            return np.asarray(arr)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+        return None
+
+    def _safe_float_array(self, arr_like) -> np.ndarray:
+        if arr_like is None:
+            raise ValueError("empty array")
+        if callable(arr_like):
+            raise TypeError("got callable instead of array")
+        arr = np.asarray(arr_like)
+        if arr.dtype == object:
+            flat = []
+            for x in arr.ravel():
+                if callable(x):
+                    raise TypeError("callable element in array")
+                flat.append(float(x))
+            return np.asarray(flat, dtype=float)
+        return arr.astype(float, copy=False).ravel()
+
+    def _map_field_to_cells_if_needed(self, arr: np.ndarray) -> Optional[np.ndarray]:
+        try:
+            vm = getattr(self, 'left_view', None)
+            if vm and hasattr(vm, 'point_to_cell'):
+                return np.asarray(vm.point_to_cell(arr))
+            mesh = getattr(self, 'left_view', None).visible_merged() if hasattr(self, 'left_view') else None
+            if mesh is not None and hasattr(mesh, 'point_data') and hasattr(mesh, 'cell_data'):
+                pass
+        except Exception:
+            pass
+        return None
+
+    def _apply_visibility_mask(self, mask: np.ndarray):
+        if not hasattr(self, 'left_view') or self.left_view is None:
+            return
+        tried = False
+        for meth in ('apply_boolean_mask', 'set_visibility_mask', 'filter_by_mask', 'set_custom_mask'):
+            if hasattr(self.left_view, meth):
+                tried = True
+                try:
+                    getattr(self.left_view, meth)(mask)
+                    return
+                except Exception:
+                    pass
+        if not tried:
+            for meth in ('show_elements_where', 'keep_cells_where'):
+                if hasattr(self.left_view, meth):
+                    try:
+                        idx = np.where(mask)[0].astype(int)
+                        getattr(self.left_view, meth)(idx)
+                        return
+                    except Exception:
+                        pass
+        self._status("Safety: viewer does not expose a visibility-mask API; implement _apply_visibility_mask to integrate.")
+
+    # --- NEW: keep 'Manual…' as last option in both combos ------------------
+    def _append_manual_option_if_missing(self):
+        for combo in (self.criteria1_combo, self.criteria2_combo):
+            if combo and combo.count() >= 0:
+                if combo.findText("Manual…") < 0:
+                    combo.addItem("Manual…")
+                # ensure it is last
+                idx = combo.findText("Manual…")
+                if idx >= 0 and idx != combo.count() - 1:
+                    texts = [combo.itemText(i) for i in range(combo.count()) if i != idx]
+                    combo.blockSignals(True)
+                    combo.clear()
+                    for t in texts:
+                        combo.addItem(t)
+                    combo.addItem("Manual…")
+                    combo.blockSignals(False)
+
+    # --- NEW: open dialog and create static array when "Manual…" picked -----
+    def _on_criteria_manual_guard(self, which: int, text: str):
+        if text != "Manual…":
+            return
+        dlg = ManualCriterionDialog(getattr(self, 'parent', None))
+        if dlg.exec() != QDialog.Accepted or not dlg.user_name:
+            combo = self.criteria1_combo if which == 1 else self.criteria2_combo
+            if combo and combo.count() > 1:
+                combo.blockSignals(True)
+                combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+            return
+
+        new_name = f"Manual:{dlg.user_name}"
+
+        # How many cells?
+        n_cells = 0
+        try:
+            vis = self.left_view.visible_merged()
+            n_cells = int(getattr(vis, 'n_cells', 0) or 0)
+            if n_cells <= 0 and getattr(self, 'left_view', None) and getattr(self.left_view, 'mesh', None):
+                n_cells = int(getattr(self.left_view.mesh, 'n_cells', 0) or 0)
+        except Exception:
+            pass
+
+        if n_cells <= 0:
+            self._status("Manual criterion: no active mesh to size the array.")
+            combo = self.criteria1_combo if which == 1 else self.criteria2_combo
+            if combo and combo.count() > 1:
+                combo.blockSignals(True)
+                combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+            return
+
+        arr = np.full(n_cells, float(dlg.static_value), dtype=float)
+        self.register_static_criterion(new_name, arr)
+
+        # Refresh options and keep Manual… last
+        self._refresh_criteria_options()
+        self._append_manual_option_if_missing()
+
+        # Select the newly created option on the picked combo
+        combo = self.criteria1_combo if which == 1 else self.criteria2_combo
+        if combo:
+            combo.blockSignals(True)
+            idx = combo.findText(new_name)
+            if idx >= 0:
+                combo.setCurrentIndex(idx)
+            combo.blockSignals(False)
+
+        self._apply_safety_filter_if_active()
+    # =============================================================================
 
     # ---------------------------------------------------
     # Misc helpers
@@ -2485,15 +3720,12 @@ class ModelVisualizer:
                 pass
 
     def _apply_default_camera(self):
-        """Mimic pressing xyzView on both panes and save camera state."""
         try:
-            # Left
             self.left_plotter.view_isometric()
             self.left_plotter.reset_camera_clipping_range()
             if hasattr(self, "left_view"):
                 self.left_view.camera_state = self.left_plotter.camera_position
 
-            # Right (only matters when visible)
             if getattr(self, "right_container", None) and self.right_container.isVisible():
                 self.right_plotter.view_isometric()
                 self.right_plotter.reset_camera_clipping_range()

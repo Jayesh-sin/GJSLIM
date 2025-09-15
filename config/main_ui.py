@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
     QTableWidgetItem, QTreeView, QTreeWidget, QTreeWidgetItem,
     QVBoxLayout, QWidget)
 from . import resources_rc
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         if not MainWindow.objectName():
@@ -1760,6 +1761,8 @@ class Ui_MainWindow(object):
         self.limitRangeMax = QDoubleSpinBox(self.frame_44)
         self.limitRangeMax.setObjectName(u"limitRangeMax")
         self.limitRangeMax.setDecimals(3)
+        self.limitRangeMax.setMinimum(-9999999999999.000000000000000)
+        self.limitRangeMax.setMaximum(99999999999999.000000000000000)
 
         self.verticalLayout_54.addWidget(self.limitRangeMax)
 
@@ -1850,6 +1853,9 @@ class Ui_MainWindow(object):
 
         self.safetyFactorSpin = QDoubleSpinBox(self.frame_32)
         self.safetyFactorSpin.setObjectName(u"safetyFactorSpin")
+        self.safetyFactorSpin.setMinimum(-999999999999.000000000000000)
+        self.safetyFactorSpin.setMaximum(99999999999.000000000000000)
+        self.safetyFactorSpin.setSingleStep(0.500000000000000)
 
         self.gridLayout_4.addWidget(self.safetyFactorSpin, 5, 1, 1, 1)
 
@@ -1868,14 +1874,17 @@ class Ui_MainWindow(object):
         self.gridLayout_2.setContentsMargins(5, 0, 0, 0)
         self.showColotBarCheck = QCheckBox(self.frame_29)
         self.showColotBarCheck.setObjectName(u"showColotBarCheck")
+        font1 = QFont()
+        font1.setFamilies([u"Segoe UI"])
+        font1.setPointSize(10)
+        font1.setBold(False)
+        font1.setItalic(False)
+        font1.setUnderline(False)
+        font1.setStrikeOut(False)
+        self.showColotBarCheck.setFont(font1)
+        self.showColotBarCheck.setChecked(True)
 
         self.gridLayout_2.addWidget(self.showColotBarCheck, 0, 1, 1, 1)
-
-        self.hoverCheck = QCheckBox(self.frame_29)
-        self.hoverCheck.setObjectName(u"hoverCheck")
-        self.hoverCheck.setFont(font)
-
-        self.gridLayout_2.addWidget(self.hoverCheck, 3, 1, 1, 1)
 
         self.showThresholdCheck = QCheckBox(self.frame_29)
         self.showThresholdCheck.setObjectName(u"showThresholdCheck")
@@ -3396,7 +3405,6 @@ class Ui_MainWindow(object):
         self.label_22.setText(QCoreApplication.translate("MainWindow", u"Filter Mode:", None))
         self.label_26.setText(QCoreApplication.translate("MainWindow", u"Safety Factor:", None))
         self.showColotBarCheck.setText(QCoreApplication.translate("MainWindow", u"Show Color Bar", None))
-        self.hoverCheck.setText(QCoreApplication.translate("MainWindow", u"Hover", None))
         self.showThresholdCheck.setText(QCoreApplication.translate("MainWindow", u"Show Threshold", None))
         self.informationGB.setTitle(QCoreApplication.translate("MainWindow", u"Information", None))
         self.topoPlotImportFile.setText(QCoreApplication.translate("MainWindow", u"Import Files", None))

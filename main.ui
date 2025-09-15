@@ -3600,6 +3600,12 @@ background-position: center center;</string>
                                      <property name="decimals">
                                       <number>3</number>
                                      </property>
+                                     <property name="minimum">
+                                      <double>-9999999999999.000000000000000</double>
+                                     </property>
+                                     <property name="maximum">
+                                      <double>99999999999999.000000000000000</double>
+                                     </property>
                                     </widget>
                                    </item>
                                   </layout>
@@ -3772,7 +3778,17 @@ background-position: center center;</string>
                                  </widget>
                                 </item>
                                 <item row="5" column="1">
-                                 <widget class="QDoubleSpinBox" name="safetyFactorSpin"/>
+                                 <widget class="QDoubleSpinBox" name="safetyFactorSpin">
+                                  <property name="minimum">
+                                   <double>-999999999999.000000000000000</double>
+                                  </property>
+                                  <property name="maximum">
+                                   <double>99999999999.000000000000000</double>
+                                  </property>
+                                  <property name="singleStep">
+                                   <double>0.500000000000000</double>
+                                  </property>
+                                 </widget>
                                 </item>
                                </layout>
                               </widget>
@@ -3812,13 +3828,6 @@ background-position: center center;</string>
                                 </property>
                                 <item row="0" column="1">
                                  <widget class="QCheckBox" name="showColotBarCheck">
-                                  <property name="text">
-                                   <string>Show Color Bar</string>
-                                  </property>
-                                 </widget>
-                                </item>
-                                <item row="3" column="1">
-                                 <widget class="QCheckBox" name="hoverCheck">
                                   <property name="font">
                                    <font>
                                     <family>Segoe UI</family>
@@ -3826,10 +3835,15 @@ background-position: center center;</string>
                                     <weight>50</weight>
                                     <italic>false</italic>
                                     <bold>false</bold>
+                                    <underline>false</underline>
+                                    <strikeout>false</strikeout>
                                    </font>
                                   </property>
                                   <property name="text">
-                                   <string>Hover</string>
+                                   <string>Show Color Bar</string>
+                                  </property>
+                                  <property name="checked">
+                                   <bool>true</bool>
                                   </property>
                                  </widget>
                                 </item>
